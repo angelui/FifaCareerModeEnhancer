@@ -7,8 +7,19 @@ const POLL_MS = 400;
 
 function formatNumber(value) {
   if (value == null) return null;
-  return Number(value).toLocaleString();
+  return Number(value).toLocaleString("es-ES");
 }
+
+// El servidor manda los nombres de los pasos en inglés: aquí se muestran en español.
+function stepLabel(label = "") {
+  if (label === "API connection") return "Conexión con el servidor";
+  if (label === "Global club index") return "Índice de clubes";
+  const match = /^FIFA (\d+) players$/.exec(label);
+  if (match) return `Jugadores de FIFA ${match[1]}`;
+  return label;
+}
+
+const BACKEND_CMD = "uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000";
 
 function formatStepMeta(step) {
   if (step.state === "error" && step.message) {
@@ -16,22 +27,22 @@ function formatStepMeta(step) {
   }
 
   if (step.state === "active") {
-    return "Loading…";
+    return "Cargando…";
   }
 
   if (step.state === "pending") {
-    return "Waiting";
+    return "En espera";
   }
 
   const parts = [];
   if (step.rows != null) {
-    parts.push(`${formatNumber(step.rows)} players`);
+    parts.push(`${formatNumber(step.rows)} jugadores`);
   }
   if (step.clubs != null) {
-    parts.push(`${formatNumber(step.clubs)} clubs`);
+    parts.push(`${formatNumber(step.clubs)} clubes`);
   }
 
-  return parts.length ? parts.join(" · ") : "Ready";
+  return parts.length ? parts.join(" · ") : "Listo";
 }
 
 function renderStepIcon(state) {
@@ -52,7 +63,7 @@ function renderBootstrapPage(config, status) {
   const completed = status?.progress?.completedSteps ?? 0;
   const total = status?.progress?.totalSteps ?? 0;
   const elapsedSec =
-    status?.elapsedMs != null ? (status.elapsedMs / 1000).toFixed(1) : "0.0";
+    status?.elapsedMs != null ? (status.elapsedMs / 1000).toFixed(1).replace(".", ",") : "0,0";
   const steps = status?.steps ?? [];
   const isError = status?.status === "error";
   const isReady = status?.status === "ready";
@@ -63,7 +74,7 @@ function renderBootstrapPage(config, status) {
         <li class="bootstrap-step bootstrap-step-${step.state}">
           ${renderStepIcon(step.state)}
           <div class="bootstrap-step-body">
-            <strong>${escapeHtml(step.label)}</strong>
+            <strong>${escapeHtml(stepLabel(step.label))}</strong>
             <span>${escapeHtml(formatStepMeta(step))}</span>
           </div>
         </li>
@@ -72,16 +83,16 @@ function renderBootstrapPage(config, status) {
     .join("");
 
   const headline = isReady
-    ? "Datasets ready"
+    ? "Datos listos"
     : isError
-      ? "Could not load datasets"
-      : "Preparing offline datasets…";
+      ? "No se pudieron cargar los datos"
+      : "Preparando los datos…";
 
   const subline = isReady
-    ? "All editions are cached. Opening the app…"
+    ? "Todas las ediciones están cargadas. Abriendo la app…"
     : isError
-      ? escapeHtml(status?.errorMessage || "Check that the backend is running, then retry.")
-      : "Loading FIFA 15–20 player data into memory. First start can take a few seconds.";
+      ? escapeHtml(status?.errorMessage || "Comprueba que el servidor está arrancado y pulsa Reintentar.")
+      : "Cargando los jugadores de FIFA 15–20 en memoria. La primera vez puede tardar unos segundos.";
 
   return `
     <div class="page bootstrap-page">
@@ -89,29 +100,25 @@ function renderBootstrapPage(config, status) {
       <div class="ambient ambient-b"></div>
 
       <header class="bootstrap-header">
-        <p class="eyebrow">Offline career companion</p>
+        <p class="eyebrow">Compañero de modo carrera</p>
         <h1>${escapeHtml(config.appName)}</h1>
         <p class="lead bootstrap-lead">${headline}</p>
         <p class="bootstrap-subline">${subline}</p>
+        ${isError ? `<div class="bootstrap-actions"><button type="button" class="btn btn-primary" data-bootstrap-retry>Reintentar</button></div>` : ""}
       </header>
 
       <section class="panel bootstrap-panel">
         <div class="bootstrap-progress-head">
-          <span>${completed} of ${total} steps</span>
+          <span>${completed} de ${total} pasos</span>
           <span>${percent}%</span>
         </div>
         <div class="bootstrap-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
           <div class="bootstrap-progress-fill" style="width: ${percent}%"></div>
         </div>
-        <p class="bootstrap-elapsed">${elapsedSec}s elapsed</p>
+        <p class="bootstrap-elapsed">${elapsedSec} s</p>
 
         <ol class="bootstrap-steps">${stepRows}</ol>
 
-        <div class="bootstrap-actions">
-          <button type="button" class="btn btn-ghost" id="bootstrap-retry" ${isError ? "" : "hidden"}>
-            Retry loading
-          </button>
-        </div>
       </section>
     </div>
   `;
@@ -160,14 +167,18 @@ function progressFromSteps(steps) {
 }
 
 function formatBootstrapError(error) {
-  const message = error?.message || "Unknown error";
+  const message = error?.message || "Error desconocido";
 
   if (message === "Not Found" || message.includes("404")) {
-    return "Bootstrap API not found. Stop the backend (Ctrl+C) and restart it: uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000";
+    return `El servidor no tiene la ruta de arranque. Páralo (Ctrl+C) y vuelve a arrancarlo: ${BACKEND_CMD}`;
   }
 
   if (message.includes("Failed to fetch") || message.includes("NetworkError")) {
-    return "Cannot reach the backend API. Start it with: uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000";
+    return `No se puede conectar con el servidor. Arráncalo con: ${BACKEND_CMD}`;
+  }
+
+  if (message.includes("tardó más de")) {
+    return `El servidor está encendido pero no responde a tiempo; puede estar ocupado (por ejemplo, generando textos con la IA). Espera un momento y pulsa Reintentar. Si sigue igual, reinícialo: ${BACKEND_CMD}`;
   }
 
   return message;
@@ -267,7 +278,7 @@ export async function runBootstrap() {
 
   const paint = () => {
     app.innerHTML = renderBootstrapPage(config, status);
-    document.getElementById("bootstrap-retry")?.addEventListener("click", () => retryHandler?.());
+    app.querySelectorAll("[data-bootstrap-retry]").forEach((btn) => btn.addEventListener("click", () => retryHandler?.()));
   };
 
   const waitForRetry = () =>

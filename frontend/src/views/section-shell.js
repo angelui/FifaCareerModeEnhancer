@@ -1,7 +1,8 @@
 import { isCareerReady } from "../state.js";
-import { escapeHtml, icon } from "../ui.js";
+import { escapeHtml, icon, ratingBadge } from "../ui.js";
 import { mountCombobox, renderCombobox } from "../ui/combobox.js";
 import { renderSectionNav } from "../ui/section-nav.js";
+import { playerLink } from "../ui/player-detail.js";
 
 export function renderSectionShell({
   career,
@@ -12,32 +13,34 @@ export function renderSectionShell({
   defaultPane,
   navId = "section-nav",
   origin = null,
+  actions = "",
 }) {
-  const backRoute = origin === "setup" ? "setup" : isCareerReady(career) ? "home" : "setup";
-  const context = isCareerReady(career)
-    ? `${escapeHtml(career.team)} · FIFA ${career.edition}`
-    : "Reference";
-
   const body = panes?.length ? renderSectionNav(panes, defaultPane, navId) : content;
+  const inShell = isCareerReady(career) && origin !== "setup" && !window.location.hash.includes("origin=setup");
+
+  const header = `
+    <header class="view-header">
+      <div class="view-header-text">
+        ${inShell ? "" : `<p class="eyebrow">Consulta</p>`}
+        <h1 class="view-title">${escapeHtml(title)}</h1>
+        ${description ? `<p class="view-description">${escapeHtml(description)}</p>` : ""}
+      </div>
+      <div class="view-header-side">
+        <div class="view-notices" data-view-notices></div>
+        ${actions ? `<div class="view-header-actions">${actions}</div>` : ""}
+      </div>
+    </header>`;
+
+  if (inShell) {
+    return `<div class="view">${header}${body}</div>`;
+  }
 
   return `
-    <div class="page section-page">
-      <div class="ambient ambient-a"></div>
-      <div class="ambient ambient-b"></div>
-
-      <header class="section-header">
-        <button type="button" class="btn btn-ghost btn-back" data-nav="${backRoute}">
-          ${icon("back", "icon-inline")}
-          Back
-        </button>
-        <div>
-          <p class="eyebrow">${context}</p>
-          <p class="section-title">${escapeHtml(title)}</p>
-          <p class="lead section-description">${escapeHtml(description)}</p>
-        </div>
-      </header>
-
-      ${body}
+    <div class="page section-page standalone-page">
+      <button type="button" class="btn btn-ghost btn-back" data-nav="setup">
+        ${icon("back", "icon-inline")} Volver
+      </button>
+      <div class="view">${header}${body}</div>
     </div>
   `;
 }
@@ -45,16 +48,9 @@ export function renderSectionShell({
 export function formatMoney(value) {
   const amount = Number(value);
   if (!Number.isFinite(amount) || amount <= 0) return "—";
-
-  if (amount >= 1_000_000) {
-    return `€${(amount / 1_000_000).toFixed(1)}M`;
-  }
-
-  if (amount >= 1_000) {
-    return `€${Math.round(amount / 1_000)}K`;
-  }
-
-  return `€${amount}`;
+  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(1).replace(".", ",")} M€`;
+  if (amount >= 1_000) return `${Math.round(amount / 1_000)} mil €`;
+  return `${amount} €`;
 }
 
 export function renderStatus(message, variant = "muted") {
@@ -66,8 +62,8 @@ export function renderClubPicker({
   clubs,
   selectedClub,
   label = "Club",
-  placeholder = "Type a club name and press Enter...",
-  hint = "Type to search clubs across all editions.",
+  placeholder = "Escribe un club y pulsa Enter…",
+  hint = "Busca clubes de todas las ediciones.",
   disabled = false,
 }) {
   return renderCombobox({
@@ -92,7 +88,7 @@ export function bindClubPicker(idPrefix, onChange, { items = [], selectedValue =
 
 export function renderPlayerTable(players, { highlightClub } = {}) {
   if (players.length === 0) {
-    return `<div class="empty-state">No players matched your search.</div>`;
+    return `<div class="empty-state">Ningún jugador coincide con la búsqueda.</div>`;
   }
 
   const rows = players
@@ -101,14 +97,14 @@ export function renderPlayerTable(players, { highlightClub } = {}) {
       return `
         <tr class="${isCurrentClub ? "row-highlight" : ""}">
           <td>
-            <strong>${escapeHtml(player.name)}</strong>
+            ${playerLink(player)}
             <span class="table-sub">${escapeHtml(player.fullName)}</span>
           </td>
           <td>${escapeHtml(player.club)}</td>
           <td>${escapeHtml(player.positions)}</td>
           <td>${escapeHtml(player.nationality || "—")}</td>
           <td>${player.age}</td>
-          <td><span class="rating">${player.overall}</span></td>
+          <td>${ratingBadge(player.overall)}</td>
           <td>${player.potential}</td>
           <td>${formatMoney(player.value)}</td>
           <td>${formatMoney(player.wage)}</td>
@@ -122,15 +118,15 @@ export function renderPlayerTable(players, { highlightClub } = {}) {
       <table class="data-table">
         <thead>
           <tr>
-            <th>Player</th>
+            <th>Jugador</th>
             <th>Club</th>
-            <th>Positions</th>
-            <th>Nationality</th>
-            <th>Age</th>
-            <th>OVR</th>
+            <th>Posición</th>
+            <th>Nacionalidad</th>
+            <th>Edad</th>
+            <th>MED</th>
             <th>POT</th>
-            <th>Value</th>
-            <th>Wage</th>
+            <th>Valor</th>
+            <th>Sueldo</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>

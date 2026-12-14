@@ -1,0 +1,558 @@
+[
+ {
+  "id": "sr-848ac8a166",
+  "at": "2026-12-14T19:24:59.178910+00:00",
+  "seen": true,
+  "closedOffset": 0,
+  "closedSeason": "2016/17",
+  "careerSeason": 1,
+  "newSeason": "2017/18",
+  "newOffset": 1,
+  "league": "Liga Premier de Rusia",
+  "standings": {
+   "position": 5,
+   "teams": 16,
+   "champion": "Zenit St. Petersburg",
+   "top": [
+    "Zenit St. Petersburg",
+    "Lokomotiv Moscow",
+    "PFC CSKA Moscow",
+    "FC Krasnodar"
+   ],
+   "predicted": 13,
+   "winterPosition": 5
+  },
+  "cups": [],
+  "stats": null,
+  "matches": null,
+  "rules": {
+   "difficulty": "Media",
+   "story": null,
+   "active": [
+    {
+     "title": "Ventanas de fichajes",
+     "level": "Media",
+     "limit": "2 en verano y 1 en invierno (3 en total)",
+     "state": "ok",
+     "stateLabel": "Cumples",
+     "text": "0 de 1 fichajes en el mercado de invierno"
+    },
+    {
+     "title": "Presupuesto usable",
+     "level": "Media",
+     "limit": "Gastas como máximo el 80% de tu presupuesto (1,8 M€)",
+     "state": "ok",
+     "stateLabel": "Cumples",
+     "text": "Te quedan 1,8 M€ por gastar de 1,8 M€"
+    },
+    {
+     "title": "Jerarquía salarial",
+     "level": "Media",
+     "limit": "Nadie nuevo cobra más de 6 mil €/semana: el 120% de tu mejor pagado (5 mil €/sem)",
+     "state": "ok",
+     "stateLabel": "Cumples",
+     "text": "Tope de 6 mil €/sem para fichajes"
+    },
+    {
+     "title": "Respeta el prestigio",
+     "level": "Media",
+     "limit": "Solo Viables y Difíciles; los Improbables no aceptarían",
+     "state": "ok",
+     "stateLabel": "Cumples",
+     "text": "Todos los fichajes respetan la viabilidad"
+    },
+    {
+     "title": "Un solo fichaje estrella",
+     "level": "Media",
+     "limit": "Ningún traspaso supera 1,4 M€ (60% del presupuesto)",
+     "state": "ok",
+     "stateLabel": "Cumples",
+     "text": "Ningún fichaje supera 1,4 M€"
+    },
+    {
+     "title": "Vender a tus estrellas",
+     "level": "Media",
+     "limit": "Si llega una oferta de 1,75× su valor o más, aceptas vender",
+     "state": "ok",
+     "stateLabel": "Cumplido (según tú)",
+     "text": "A tu criterio: no puede comprobarse sola"
+    },
+    {
+     "title": "Tamaño y edad de la plantilla",
+     "level": "Media",
+     "limit": "Entre 21 y 28 jugadores y como mucho 7 mayores de 30",
+     "state": "bad",
+     "stateLabel": "Te pasas",
+     "text": "30 jugadores y el máximo es 28"
+    },
+    {
+     "title": "Identidad de cantera",
+     "level": "Media",
+     "limit": "Al menos 3 sub-21 (21 años o menos) en plantilla",
+     "state": "ok",
+     "stateLabel": "Cumples",
+     "text": "11 sub-21 en plantilla (mínimo 3)"
+    },
+    {
+     "title": "Identidad nacional",
+     "level": "Media",
+     "limit": "Al menos el 51% de la plantilla es de Russia",
+     "state": "ok",
+     "stateLabel": "Cumples",
+     "text": "Russia: 63% (mínimo 51%)"
+    },
+    {
+     "title": "Cupo de extranjeros",
+     "level": "Media",
+     "limit": "Máximo 6 extranjeros a la vez en el campo. Se aplica en cada partido: tu plantilla puede tener más.",
+     "state": "ok",
+     "stateLabel": "Cumplido (según tú)",
+     "text": "Tienes 11 extranjeros; máximo 6 a la vez en el campo"
+    },
+    {
+     "title": "Renovaciones de veteranos",
+     "level": "Media",
+     "limit": "A partir de 33 años, renovaciones de un solo año (se aplica solo al pasar de temporada)",
+     "state": "ok",
+     "stateLabel": "Cumplido (según tú)",
+     "text": "2 jugadores de 33+ años: sus renovaciones serán de 1 año"
+    },
+    {
+     "title": "Castigo de la junta",
+     "level": "Media",
+     "limit": "Si no cumples los objetivos críticos de la junta, al pasar de temporada pierdes el 20% del presupuesto",
+     "state": "manual",
+     "stateLabel": "A tu criterio",
+     "text": "Se decide al pasar de temporada en el Editor"
+    }
+   ],
+   "failing": [
+    {
+     "title": "Tamaño y edad de la plantilla",
+     "text": "30 jugadores y el máximo es 28"
+    }
+   ],
+   "atRisk": [],
+   "board": [
+    {
+     "text": "Evitar el descenso en Liga Premier de Rusia",
+     "importance": "Crítico",
+     "state": null,
+     "stateLabel": "Sin seguimiento automático",
+     "detail": null
+    },
+    {
+     "text": "Hacer una buena ronda en la copa nacional",
+     "importance": "Bajo",
+     "state": null,
+     "stateLabel": "Sin seguimiento automático",
+     "detail": null
+    },
+    {
+     "text": "Mantener la masa salarial semanal por debajo de 52.800 €",
+     "importance": "Alto",
+     "state": "done",
+     "stateLabel": "Cumplido",
+     "detail": "Masa salarial actual 48.000 €/sem"
+    },
+    {
+     "text": "Dar minutos a 2 jugadores sub-21 de la plantilla",
+     "importance": "Alto",
+     "state": "done",
+     "stateLabel": "Cumplido (según tú)",
+     "detail": null
+    },
+    {
+     "text": "Firmar a un jugador del país de la liga para conectar con la afición",
+     "importance": "Bajo",
+     "state": "done",
+     "stateLabel": "Cumplido (según tú)",
+     "detail": null
+    }
+   ]
+  },
+  "objectives": [],
+  "boardMet": true,
+  "boardPenalty": null,
+  "market": {
+   "windows": [],
+   "spent": 0,
+   "earned": 0
+  },
+  "meters": {
+   "Junta": 51,
+   "Vestuario": 50,
+   "Afición": 50
+  },
+  "storyRules": [],
+  "closingAnswers": [
+   {
+    "kind": "rule",
+    "text": "Vender a tus estrellas",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +1"
+    ],
+    "at": "2026-12-14T19:24:51.426140+00:00"
+   },
+   {
+    "kind": "rule",
+    "text": "Cupo de extranjeros",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +1"
+    ],
+    "at": "2026-12-14T19:24:53.314637+00:00"
+   },
+   {
+    "kind": "rule",
+    "text": "Renovaciones de veteranos",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +1"
+    ],
+    "at": "2026-12-14T19:24:54.908821+00:00"
+   },
+   {
+    "kind": "board",
+    "text": "Dar minutos a 2 jugadores sub-21 de la plantilla",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +4 al cerrar la temporada"
+    ],
+    "at": "2026-12-14T19:24:56.496911+00:00"
+   },
+   {
+    "kind": "board",
+    "text": "Firmar a un jugador del país de la liga para conectar con la afición",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +4 al cerrar la temporada"
+    ],
+    "at": "2026-12-14T19:24:58.099845+00:00"
+   }
+  ],
+  "evolution": {
+   "risers": [
+    {
+     "id": "234812",
+     "name": "D. Dinga",
+     "age": 19,
+     "positions": "CB",
+     "from": 64,
+     "winter": 66,
+     "to": 68,
+     "delta": 4,
+     "potential": 79,
+     "fromAcademy": false
+    },
+    {
+     "id": "202475",
+     "name": "G. Chanturia",
+     "age": 24,
+     "positions": "RM",
+     "from": 69,
+     "winter": 70,
+     "to": 72,
+     "delta": 3,
+     "potential": 76,
+     "fromAcademy": false
+    },
+    {
+     "id": "228099",
+     "name": "A. Shubin",
+     "age": 21,
+     "positions": "GK",
+     "from": 57,
+     "winter": 58,
+     "to": 60,
+     "delta": 3,
+     "potential": 73,
+     "fromAcademy": false
+    },
+    {
+     "id": "234052",
+     "name": "D. Chernov",
+     "age": 21,
+     "positions": "CB",
+     "from": 55,
+     "winter": 56,
+     "to": 58,
+     "delta": 3,
+     "potential": 61,
+     "fromAcademy": false
+    },
+    {
+     "id": "229170",
+     "name": "M. Merkulov",
+     "age": 23,
+     "positions": "LB, RB",
+     "from": 63,
+     "winter": 64,
+     "to": 65,
+     "delta": 2,
+     "potential": 74,
+     "fromAcademy": false
+    },
+    {
+     "id": "228045",
+     "name": "S. Serchenkov",
+     "age": 21,
+     "positions": "RM, LM",
+     "from": 61,
+     "winter": 62,
+     "to": 63,
+     "delta": 2,
+     "potential": 77,
+     "fromAcademy": false
+    },
+    {
+     "id": "233518",
+     "name": "A. Guliev",
+     "age": 22,
+     "positions": "ST",
+     "from": 59,
+     "winter": 60,
+     "to": 61,
+     "delta": 2,
+     "potential": 67,
+     "fromAcademy": false
+    },
+    {
+     "id": "236275",
+     "name": "A. Yusupov",
+     "age": 20,
+     "positions": "ST",
+     "from": 57,
+     "winter": 58,
+     "to": 59,
+     "delta": 2,
+     "potential": 71,
+     "fromAcademy": false
+    },
+    {
+     "id": "210870",
+     "name": "G. Zhukov",
+     "age": 23,
+     "positions": "CAM, RW",
+     "from": 68,
+     "winter": null,
+     "to": 69,
+     "delta": 1,
+     "potential": 76,
+     "fromAcademy": false
+    },
+    {
+     "id": "234813",
+     "name": "R. Pankov",
+     "age": 22,
+     "positions": "CB, RB",
+     "from": 64,
+     "winter": 65,
+     "to": 65,
+     "delta": 1,
+     "potential": 80,
+     "fromAcademy": false
+    }
+   ],
+   "fallers": [
+    {
+     "id": "147614",
+     "name": "R. Pavlyuchenko",
+     "age": 36,
+     "positions": "ST, CF",
+     "from": 71,
+     "winter": null,
+     "to": 68,
+     "delta": -3,
+     "potential": 69,
+     "fromAcademy": false
+    },
+    {
+     "id": "147537",
+     "name": "A. Dantsev",
+     "age": 33,
+     "positions": "LB",
+     "from": 69,
+     "winter": null,
+     "to": 67,
+     "delta": -2,
+     "potential": 67,
+     "fromAcademy": false
+    },
+    {
+     "id": "187580",
+     "name": "A. Stavpets",
+     "age": 28,
+     "positions": "LM, RM",
+     "from": 65,
+     "winter": null,
+     "to": 64,
+     "delta": -1,
+     "potential": 64,
+     "fromAcademy": false
+    }
+   ],
+   "same": 11,
+   "avgDelta": 0.76,
+   "counted": 29
+  },
+  "rollover": {
+   "renewed": [
+    {
+     "id": "193783",
+     "name": "P. Fontanello",
+     "until": 2018,
+     "short": true
+    },
+    {
+     "id": "209911",
+     "name": "C. Lungu",
+     "until": 2019,
+     "short": false
+    },
+    {
+     "id": "147614",
+     "name": "R. Pavlyuchenko",
+     "until": 2018,
+     "short": true
+    },
+    {
+     "id": "205954",
+     "name": "R. Emelyanov",
+     "until": 2019,
+     "short": false
+    },
+    {
+     "id": "201436",
+     "name": "D. Kulakov",
+     "until": 2019,
+     "short": false
+    },
+    {
+     "id": "147537",
+     "name": "A. Dantsev",
+     "until": 2018,
+     "short": true
+    }
+   ],
+   "leaving": [
+    {
+     "id": "147557",
+     "name": "A. Novikov",
+     "overall": 65,
+     "age": 32
+    }
+   ],
+   "retiring": [],
+   "loansEnded": [],
+   "loansBack": []
+  },
+  "numbers": {
+   "before": {
+    "size": 30,
+    "avgAge": 24.3,
+    "avgOverall": 64.8,
+    "best11": 70.3,
+    "value": 25104000,
+    "wageBill": 48000
+   },
+   "after": {
+    "size": 29,
+    "avgAge": 25.1,
+    "avgOverall": 65.2,
+    "best11": 70.2,
+    "value": 24798000,
+    "wageBill": 48700
+   }
+  },
+  "next": {
+   "season": "2017/18",
+   "budget": null,
+   "wageBudget": null,
+   "expiring": [
+    {
+     "id": "193783",
+     "name": "P. Fontanello",
+     "age": 33,
+     "overall": 76,
+     "until": 2018
+    },
+    {
+     "id": "147613",
+     "name": "A. Pavlenko",
+     "age": 32,
+     "overall": 69,
+     "until": 2018
+    },
+    {
+     "id": "147614",
+     "name": "R. Pavlyuchenko",
+     "age": 36,
+     "overall": 68,
+     "until": 2018
+    },
+    {
+     "id": "147537",
+     "name": "A. Dantsev",
+     "age": 33,
+     "overall": 67,
+     "until": 2018
+    },
+    {
+     "id": "215952",
+     "name": "D. Arapov",
+     "age": 24,
+     "overall": 65,
+     "until": 2018
+    },
+    {
+     "id": "187580",
+     "name": "A. Stavpets",
+     "age": 28,
+     "overall": 64,
+     "until": 2018
+    },
+    {
+     "id": "206514",
+     "name": "G. Nurov",
+     "age": 25,
+     "overall": 62,
+     "until": 2018
+    }
+   ],
+   "expiringUntil": 2018,
+   "turning30": [],
+   "academy": 0
+  },
+  "celebration": {
+   "titles": [],
+   "finals": [],
+   "position": 5,
+   "teams": 16,
+   "league": "Liga Premier de Rusia",
+   "predicted": 13,
+   "overPerformed": true,
+   "continental": {
+    "tier": 2,
+    "name": "UEFA Europa League",
+    "season": "2017/18",
+    "via": "liga",
+    "reason": "5º en la liga",
+    "also": []
+   }
+  },
+  "bridge": [
+   "La 2016/17 se cierra 5º de 16 en Liga Premier de Rusia, por encima de lo que se esperaba (13º). Un paso adelante que ya es historia.",
+   "D. Dinga se despide de la temporada como el que más ha crecido (64→68): ya se nota en la plantilla.",
+   "El vestuario despide a A. Novikov.",
+   "Todo eso queda atrás. Ahora toca mirar adelante: empieza la 2017/18. Antes de fichar o vender a nadie, fija el presupuesto con el que afrontas el mercado de verano."
+  ],
+  "seenAt": "2026-12-14T19:25:09.418955+00:00"
+ }
+]

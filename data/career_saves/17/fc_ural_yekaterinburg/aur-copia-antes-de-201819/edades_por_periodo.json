@@ -1,0 +1,740 @@
+{
+ "periods": [
+  {
+   "seasonOffset": 0,
+   "window": "summer",
+   "label": "2016/17 verano",
+   "referenceDate": "2016-08-01",
+   "players": [
+    {
+     "id": "193783",
+     "name": "P. Fontanello",
+     "dob": "1984-09-26",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "209911",
+     "name": "C. Lungu",
+     "dob": "1991-01-31",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147614",
+     "name": "R. Pavlyuchenko",
+     "dob": "1981-12-15",
+     "age": 34,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "205954",
+     "name": "R. Emelyanov",
+     "dob": "1992-05-08",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "201436",
+     "name": "D. Kulakov",
+     "dob": "1986-05-01",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202475",
+     "name": "G. Chanturia",
+     "dob": "1993-04-11",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147537",
+     "name": "A. Dantsev",
+     "dob": "1984-10-14",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147613",
+     "name": "A. Pavlenko",
+     "dob": "1985-01-20",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "174425",
+     "name": "A. Fidler",
+     "dob": "1983-07-14",
+     "age": 33,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210870",
+     "name": "G. Zhukov",
+     "dob": "1994-11-19",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "194872",
+     "name": "N. Zabolotnyy",
+     "dob": "1990-04-16",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210591",
+     "name": "V. Khozin",
+     "dob": "1989-07-03",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "232717",
+     "name": "D. Korobov",
+     "dob": "1994-06-01",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147557",
+     "name": "A. Novikov",
+     "dob": "1984-10-12",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "187580",
+     "name": "A. Stavpets",
+     "dob": "1989-07-04",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234813",
+     "name": "R. Pankov",
+     "dob": "1995-08-05",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234812",
+     "name": "D. Dinga",
+     "dob": "1998-04-07",
+     "age": 18,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "215952",
+     "name": "D. Arapov",
+     "dob": "1993-06-09",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234776",
+     "name": "J. Bougouhi",
+     "dob": "1992-06-12",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "229170",
+     "name": "M. Merkulov",
+     "dob": "1994-01-26",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "206514",
+     "name": "G. Nurov",
+     "dob": "1992-06-08",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228045",
+     "name": "S. Serchenkov",
+     "dob": "1997-01-01",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "233519",
+     "name": "R. Gavtadze",
+     "dob": "1995-07-11",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "233518",
+     "name": "A. Guliev",
+     "dob": "1995-10-14",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228923",
+     "name": "A. Scherbakov",
+     "dob": "1998-06-26",
+     "age": 18,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228099",
+     "name": "A. Shubin",
+     "dob": "1996-12-27",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236275",
+     "name": "A. Yusupov",
+     "dob": "1997-04-29",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234253",
+     "name": "S. Podoksenov",
+     "dob": "1997-07-29",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236373",
+     "name": "M. Konaté",
+     "dob": "1997-12-12",
+     "age": 18,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234052",
+     "name": "D. Chernov",
+     "dob": "1996-04-24",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  },
+  {
+   "seasonOffset": 0,
+   "window": "winter",
+   "label": "2016/17 invierno",
+   "referenceDate": "2017-01-01",
+   "players": [
+    {
+     "id": "193783",
+     "name": "P. Fontanello",
+     "dob": "1984-09-26",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "209911",
+     "name": "C. Lungu",
+     "dob": "1991-01-31",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147614",
+     "name": "R. Pavlyuchenko",
+     "dob": "1981-12-15",
+     "age": 35,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "205954",
+     "name": "R. Emelyanov",
+     "dob": "1992-05-08",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "201436",
+     "name": "D. Kulakov",
+     "dob": "1986-05-01",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202475",
+     "name": "G. Chanturia",
+     "dob": "1993-04-11",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147537",
+     "name": "A. Dantsev",
+     "dob": "1984-10-14",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147613",
+     "name": "A. Pavlenko",
+     "dob": "1985-01-20",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "174425",
+     "name": "A. Fidler",
+     "dob": "1983-07-14",
+     "age": 33,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210870",
+     "name": "G. Zhukov",
+     "dob": "1994-11-19",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "194872",
+     "name": "N. Zabolotnyy",
+     "dob": "1990-04-16",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210591",
+     "name": "V. Khozin",
+     "dob": "1989-07-03",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "232717",
+     "name": "D. Korobov",
+     "dob": "1994-06-01",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147557",
+     "name": "A. Novikov",
+     "dob": "1984-10-12",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "187580",
+     "name": "A. Stavpets",
+     "dob": "1989-07-04",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234813",
+     "name": "R. Pankov",
+     "dob": "1995-08-05",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234812",
+     "name": "D. Dinga",
+     "dob": "1998-04-07",
+     "age": 18,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "215952",
+     "name": "D. Arapov",
+     "dob": "1993-06-09",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234776",
+     "name": "J. Bougouhi",
+     "dob": "1992-06-12",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "229170",
+     "name": "M. Merkulov",
+     "dob": "1994-01-26",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "206514",
+     "name": "G. Nurov",
+     "dob": "1992-06-08",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228045",
+     "name": "S. Serchenkov",
+     "dob": "1997-01-01",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "233519",
+     "name": "R. Gavtadze",
+     "dob": "1995-07-11",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "233518",
+     "name": "A. Guliev",
+     "dob": "1995-10-14",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228923",
+     "name": "A. Scherbakov",
+     "dob": "1998-06-26",
+     "age": 18,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228099",
+     "name": "A. Shubin",
+     "dob": "1996-12-27",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236275",
+     "name": "A. Yusupov",
+     "dob": "1997-04-29",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234253",
+     "name": "S. Podoksenov",
+     "dob": "1997-07-29",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236373",
+     "name": "M. Konaté",
+     "dob": "1997-12-12",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234052",
+     "name": "D. Chernov",
+     "dob": "1996-04-24",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  },
+  {
+   "seasonOffset": 1,
+   "window": "summer",
+   "label": "2017/18 verano",
+   "referenceDate": "2017-08-01",
+   "players": [
+    {
+     "id": "193783",
+     "name": "P. Fontanello",
+     "dob": "1984-09-26",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "209911",
+     "name": "C. Lungu",
+     "dob": "1991-01-31",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147614",
+     "name": "R. Pavlyuchenko",
+     "dob": "1981-12-15",
+     "age": 35,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "205954",
+     "name": "R. Emelyanov",
+     "dob": "1992-05-08",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "201436",
+     "name": "D. Kulakov",
+     "dob": "1986-05-01",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202475",
+     "name": "G. Chanturia",
+     "dob": "1993-04-11",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147537",
+     "name": "A. Dantsev",
+     "dob": "1984-10-14",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147613",
+     "name": "A. Pavlenko",
+     "dob": "1985-01-20",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "174425",
+     "name": "A. Fidler",
+     "dob": "1983-07-14",
+     "age": 34,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210870",
+     "name": "G. Zhukov",
+     "dob": "1994-11-19",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "194872",
+     "name": "N. Zabolotnyy",
+     "dob": "1990-04-16",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210591",
+     "name": "V. Khozin",
+     "dob": "1989-07-03",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "232717",
+     "name": "D. Korobov",
+     "dob": "1994-06-01",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "187580",
+     "name": "A. Stavpets",
+     "dob": "1989-07-04",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234813",
+     "name": "R. Pankov",
+     "dob": "1995-08-05",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234812",
+     "name": "D. Dinga",
+     "dob": "1998-04-07",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "215952",
+     "name": "D. Arapov",
+     "dob": "1993-06-09",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234776",
+     "name": "J. Bougouhi",
+     "dob": "1992-06-12",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "229170",
+     "name": "M. Merkulov",
+     "dob": "1994-01-26",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "206514",
+     "name": "G. Nurov",
+     "dob": "1992-06-08",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228045",
+     "name": "S. Serchenkov",
+     "dob": "1997-01-01",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "233519",
+     "name": "R. Gavtadze",
+     "dob": "1995-07-11",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "233518",
+     "name": "A. Guliev",
+     "dob": "1995-10-14",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228923",
+     "name": "A. Scherbakov",
+     "dob": "1998-06-26",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228099",
+     "name": "A. Shubin",
+     "dob": "1996-12-27",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236275",
+     "name": "A. Yusupov",
+     "dob": "1997-04-29",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234253",
+     "name": "S. Podoksenov",
+     "dob": "1997-07-29",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236373",
+     "name": "M. Konaté",
+     "dob": "1997-12-12",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234052",
+     "name": "D. Chernov",
+     "dob": "1996-04-24",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  }
+ ]
+}

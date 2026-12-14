@@ -1,0 +1,244 @@
+{
+ "periods": [
+  {
+   "seasonOffset": 1,
+   "window": "winter",
+   "label": "2017/18 invierno",
+   "referenceDate": "2018-01-01",
+   "players": [
+    {
+     "id": "193783",
+     "name": "P. Fontanello",
+     "dob": "1984-09-26",
+     "age": 33,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "209911",
+     "name": "C. Lungu",
+     "dob": "1991-01-31",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147614",
+     "name": "R. Pavlyuchenko",
+     "dob": "1981-12-15",
+     "age": 36,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "201436",
+     "name": "D. Kulakov",
+     "dob": "1986-05-01",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202475",
+     "name": "G. Chanturia",
+     "dob": "1993-04-11",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147537",
+     "name": "A. Dantsev",
+     "dob": "1984-10-14",
+     "age": 33,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "174425",
+     "name": "A. Fidler",
+     "dob": "1983-07-14",
+     "age": 34,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210870",
+     "name": "G. Zhukov",
+     "dob": "1994-11-19",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "232717",
+     "name": "D. Korobov",
+     "dob": "1994-06-01",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "147557",
+     "name": "A. Novikov",
+     "dob": "1984-10-12",
+     "age": 33,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234813",
+     "name": "R. Pankov",
+     "dob": "1995-08-05",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234812",
+     "name": "D. Dinga",
+     "dob": "1998-04-07",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "234776",
+     "name": "J. Bougouhi",
+     "dob": "1992-06-12",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "229170",
+     "name": "M. Merkulov",
+     "dob": "1994-01-26",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228045",
+     "name": "S. Serchenkov",
+     "dob": "1997-01-01",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228923",
+     "name": "A. Scherbakov",
+     "dob": "1998-06-26",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "187528",
+     "name": "K. Kombarov",
+     "dob": "1987-01-22",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "232432",
+     "name": "L. Jović",
+     "dob": "1997-12-23",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "youth-a8a7a02a40",
+     "name": "Laurence Friend",
+     "dob": null,
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "211671",
+     "name": "J. Radošević",
+     "dob": "1994-04-03",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "225903",
+     "name": "Bruno Paulista",
+     "dob": "1995-08-21",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "228763",
+     "name": "G. Melkadze",
+     "dob": "1997-04-04",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "222510",
+     "name": "I. Pomazun",
+     "dob": "1996-08-16",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "194876",
+     "name": "M. Kanunnikov",
+     "dob": "1991-07-14",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "youth-cbea29fae9",
+     "name": "Sergei Yevtushenko",
+     "dob": null,
+     "age": 17,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "youth-b0b8bd9822",
+     "name": "Alexei Zharkov",
+     "dob": null,
+     "age": 17,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "232432",
+     "name": "L. Jović",
+     "dob": "1997-12-23",
+     "age": 20,
+     "ageManual": false,
+     "where": "cedido fuera"
+    },
+    {
+     "id": "academy-60d723ccbf",
+     "name": "Oleg Markov",
+     "dob": null,
+     "age": 15,
+     "ageManual": false,
+     "where": "cantera"
+    },
+    {
+     "id": "academy-8c2549e8cf",
+     "name": "Artem Kravchuk",
+     "dob": null,
+     "age": 16,
+     "ageManual": false,
+     "where": "cantera"
+    }
+   ]
+  }
+ ]
+}

@@ -1,20 +1,25 @@
-import { fetchAllPlayersForEdition, fetchPlayersByClub, fetchPlayerSearch } from "../api.js";
+import { clearApiMemo, fetchClubRealism, fetchPlayersByClub, fetchPlayerSearch } from "../api.js";
+import { roleTag } from "./home.js";
 import { mountCombobox, renderCombobox } from "../ui/combobox.js";
-import { escapeHtml } from "../ui.js";
+import { escapeHtml, nationalitiesToShow, ratingBadge } from "../ui.js";
 import { assertCareerReady, runSectionLoader } from "../ui/section-loader.js";
 import { bindSectionNav } from "../ui/section-nav.js";
 import { formatMoney, renderSectionShell } from "./section-shell.js";
 import { createId, loadCareerData, updateCareerData } from "../career-data.js";
+import { playerLink } from "../ui/player-detail.js";
+import { loadStoryState, watchMoodTags } from "../ui/story-notices.js";
+import { errorState, tag } from "../ui/components.js";
+import { positionRank } from "../ui/table-sort.js";
 
 const SORT_COLUMNS = [
-  { key: "name", label: "Player", type: "text" },
-  { key: "positions", label: "Position", type: "text" },
-  { key: "overall", label: "OVR", type: "number" },
-  { key: "potential", label: "Potential", type: "number" },
-  { key: "value", label: "Price", type: "number" },
-  { key: "wage", label: "Wage", type: "number" },
-  { key: "contract", label: "Contract", type: "number" },
-  { key: "nationality", label: "Nation", type: "text" },
+  { key: "name", label: "Jugador", type: "text" },
+  { key: "positions", label: "Posición", type: "position" },
+  { key: "overall", label: "MED", type: "number" },
+  { key: "potential", label: "POT", type: "number" },
+  { key: "value", label: "Valor", type: "number" },
+  { key: "wage", label: "Sueldo", type: "number" },
+  { key: "contract", label: "Contrato", type: "number" },
+  { key: "nationality", label: "País", type: "text" },
 ];
 
 function toNumber(value) {
@@ -52,6 +57,13 @@ function sortPlayers(players, sortKey, sortDir) {
       const rightOvr = toNumber(right.overall) ?? -1;
       if (leftOvr !== rightOvr) return rightOvr - leftOvr;
       return String(left.name ?? "").localeCompare(String(right.name ?? ""), undefined, { sensitivity: "base" });
+    }
+
+    if (column.type === "position") {
+      // Primer clic (descendente): de portero a delantero; segundo: de delantero a portero.
+      const diff = (positionRank(right.positions) - positionRank(left.positions)) * multiplier;
+      if (diff !== 0) return diff;
+      return (toNumber(right.overall) ?? -1) - (toNumber(left.overall) ?? -1);
     }
 
     if (column.type === "number") {
@@ -111,9 +123,7 @@ function computeSquadSummary(players) {
     nationalityCounts.set(nationality, (nationalityCounts.get(nationality) ?? 0) + 1);
   }
 
-  const topNationalities = [...nationalityCounts.entries()]
-    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0], undefined, { sensitivity: "base" }))
-    .slice(0, 3)
+  const topNationalities = nationalitiesToShow([...nationalityCounts.entries()])
     .map(([nationality, count]) => `${nationality} (${count})`);
 
   return {
@@ -144,24 +154,24 @@ function renderSummaryPanel(summary, career) {
   return `
     <section class="panel section-panel squad-summary-panel">
       <div class="panel-header-inline">
-        <h3>Squad summary</h3>
+        <h3>Resumen de plantilla</h3>
         <p class="form-hint">${escapeHtml(career.team)} · FIFA ${escapeHtml(String(career.edition))}</p>
       </div>
       <div class="stat-grid">
-        <div><span class="stat-label">Players</span><span class="stat-value">${summary.count}</span></div>
-        <div><span class="stat-label">Avg OVR</span><span class="stat-value">${summary.avgOverall ?? "—"}</span></div>
-        <div><span class="stat-label">Avg POT</span><span class="stat-value">${summary.avgPotential ?? "—"}</span></div>
-        <div><span class="stat-label">Best XI OVR</span><span class="stat-value">${summary.best11Overall ?? "—"}</span></div>
-        <div><span class="stat-label">Avg age</span><span class="stat-value">${summary.avgAge ?? "—"}</span></div>
-        <div><span class="stat-label">Young (&lt;23)</span><span class="stat-value">${summary.youngUnder23Count}</span></div>
-        <div><span class="stat-label">Senior (&gt;32)</span><span class="stat-value">${summary.seniorOver32Count}</span></div>
-        <div><span class="stat-label">Nations</span><span class="stat-value">${summary.nationalityCount}</span></div>
-        <div><span class="stat-label">Squad value</span><span class="stat-value">${summary.totalValue != null ? formatMoney(summary.totalValue) : "—"}</span></div>
+        <div><span class="stat-label">Jugadores</span><span class="stat-value">${summary.count}</span></div>
+        <div><span class="stat-label">Media</span><span class="stat-value">${summary.avgOverall ?? "—"}</span></div>
+        <div><span class="stat-label">Potencial medio</span><span class="stat-value">${summary.avgPotential ?? "—"}</span></div>
+        <div><span class="stat-label">Once ideal</span><span class="stat-value">${summary.best11Overall ?? "—"}</span></div>
+        <div><span class="stat-label">Edad media</span><span class="stat-value">${summary.avgAge ?? "—"}</span></div>
+        <div><span class="stat-label">Sub-23</span><span class="stat-value">${summary.youngUnder23Count}</span></div>
+        <div><span class="stat-label">Mayores de 32</span><span class="stat-value">${summary.seniorOver32Count}</span></div>
+        <div><span class="stat-label">Países</span><span class="stat-value">${summary.nationalityCount}</span></div>
+        <div><span class="stat-label">Valor plantilla</span><span class="stat-value">${summary.totalValue != null ? formatMoney(summary.totalValue) : "—"}</span></div>
       </div>
       <div class="squad-summary-meta">
-        <p class="form-hint"><strong>Top players:</strong> ${topPlayers}</p>
-        <p class="form-hint"><strong>Top nations:</strong> ${nations}</p>
-        <p class="form-hint"><strong>Total weekly wages:</strong> ${summary.totalWage != null ? formatMoney(summary.totalWage) : "—"}</p>
+        <p class="form-hint"><strong>Mejores:</strong> ${topPlayers}</p>
+        <p class="form-hint"><strong>Países principales:</strong> ${nations}</p>
+        <p class="form-hint"><strong>Masa salarial semanal:</strong> ${summary.totalWage != null ? formatMoney(summary.totalWage) : "—"}</p>
       </div>
     </section>
   `;
@@ -174,7 +184,7 @@ function renderSortIndicator(sortKey, sortDir, columnKey) {
 
 function renderSquadTable(players, sortKey, sortDir) {
   if (!players.length) {
-    return `<div class="empty-state">No players found for this club in the selected FIFA edition.</div>`;
+    return `<div class="empty-state">No hay jugadores de este club en esta edición.</div>`;
   }
 
   const sorted = sortPlayers(players, sortKey, sortDir);
@@ -193,11 +203,11 @@ function renderSquadTable(players, sortKey, sortDir) {
       (player) => `
         <tr>
           <td>
-            <strong>${escapeHtml(player.name ?? "—")}</strong>
+            ${playerLink(player)}
             <span class="table-sub">${escapeHtml(player.fullName ?? "")}</span>
           </td>
           <td>${escapeHtml(player.positions ?? "—")}</td>
-          <td><span class="rating">${escapeHtml(String(player.overall ?? "—"))}</span></td>
+          <td>${ratingBadge(player.overall)}</td>
           <td>${escapeHtml(String(player.potential ?? "—"))}</td>
           <td>${formatMoney(player.value)}</td>
           <td>${formatMoney(player.wage)}</td>
@@ -218,12 +228,78 @@ function renderSquadTable(players, sortKey, sortDir) {
   `;
 }
 
-function renderRosterChangesContent(transactions, currentSeason) {
+function formatSignedMoney(value, { invert = false } = {}) {
+  const amount = Number(value) || 0;
+  if (amount === 0) return `<span class="balance-zero">0 €</span>`;
+  const good = invert ? amount < 0 : amount > 0;
+  const sign = amount > 0 ? "+" : "−";
+  return `<span class="${good ? "balance-pos" : "balance-neg"}">${sign}${escapeHtml(formatMoney(Math.abs(amount)))}</span>`;
+}
+
+// Reparto verano / invierno de una fila del saldo (solo si hubo algo en invierno).
+function windowSplit(row, moneyKey, countKey) {
+  const w = row.windows;
+  if (!w || !(Number(w.winter?.[countKey]) > 0)) return "";
+  return `<span class="table-sub">Verano ${escapeHtml(formatMoney(w.summer?.[moneyKey] ?? 0))} (${Number(w.summer?.[countKey] ?? 0)}) · invierno ${escapeHtml(formatMoney(w.winter?.[moneyKey] ?? 0))} (${Number(w.winter?.[countKey] ?? 0)})</span>`;
+}
+
+// Saldo por temporada: mismas cifras que Reglas y el Resumen (movimientos del Editor/Mercado).
+function renderSeasonBalance(balance) {
+  if (balance === null) {
+    return `<section class="panel section-panel"><div class="skeleton skeleton-block"></div></section>`;
+  }
+  const rows = (balance ?? []).slice().reverse();
+  const body = rows.length
+    ? rows
+        .map(
+          (row) => `
+            <tr${row.current ? ' class="balance-current"' : ""}>
+              <td><strong>${escapeHtml(row.season)}</strong>${row.current ? ` <span class="muted small">(en curso · mercado de ${row.window === "winter" ? "invierno" : "verano"})</span>` : ""}</td>
+              <td>${row.spent ? escapeHtml(formatMoney(row.spent)) : "0 €"} <span class="muted small">${row.arrivals} ${row.arrivals === 1 ? "llegada" : "llegadas"}</span>${windowSplit(row, "spent", "arrivals")}</td>
+              <td>${row.earned ? escapeHtml(formatMoney(row.earned)) : "0 €"} <span class="muted small">${row.departures} ${row.departures === 1 ? "salida" : "salidas"}</span>${windowSplit(row, "earned", "departures")}</td>
+              <td>${formatSignedMoney(row.net)}</td>
+              <td>${formatSignedMoney(row.wageDelta, { invert: true })}<span class="muted small">/sem</span></td>
+            </tr>`,
+        )
+        .join("")
+    : `<tr><td colspan="5" class="table-empty">Aún no hay fichajes ni ventas hechos desde el Editor o el Mercado.</td></tr>`;
+  const totals = (balance ?? []).reduce(
+    (acc, row) => ({ spent: acc.spent + row.spent, earned: acc.earned + row.earned, net: acc.net + row.net, wage: acc.wage + row.wageDelta }),
+    { spent: 0, earned: 0, net: 0, wage: 0 },
+  );
+  const foot = (balance ?? []).length > 1
+    ? `<tfoot><tr class="balance-total"><td><strong>Total carrera</strong></td><td>${totals.spent ? escapeHtml(formatMoney(totals.spent)) : "0 €"}</td><td>${totals.earned ? escapeHtml(formatMoney(totals.earned)) : "0 €"}</td><td>${formatSignedMoney(totals.net)}</td><td>${formatSignedMoney(totals.wage, { invert: true })}<span class="muted small">/sem</span></td></tr></tfoot>`
+    : "";
+  return `
+    <section class="panel section-panel season-balance">
+      <div class="panel-header-inline">
+        <h3>Saldo por temporada</h3>
+        <p class="form-hint">Compras, ventas y cambio de masa salarial semanal con los movimientos del Editor y del Mercado (las mismas cifras que Reglas y el Resumen). Los apuntes a mano no cuentan.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Temporada</th>
+              <th>Compras</th>
+              <th>Ventas</th>
+              <th>Saldo (ventas − compras)</th>
+              <th>Masa salarial</th>
+            </tr>
+          </thead>
+          <tbody>${body}</tbody>
+          ${foot}
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderRosterChangesContent(transactions, currentSeason, balance) {
   const options = [
-    { value: "signing", label: "Signing" },
-    { value: "loan_in", label: "Loan In" },
-    { value: "loan_out", label: "Loan Out" },
-    { value: "exit", label: "Exit" },
+    { value: "signing", label: "Fichaje" },
+    { value: "loan_in", label: "Cedido (llega)" },
+    { value: "loan_out", label: "Cedido (sale)" },
+    { value: "exit", label: "Salida" },
   ];
 
   const optionsHtml = options
@@ -233,109 +309,108 @@ function renderRosterChangesContent(transactions, currentSeason) {
   const rows = transactions.length
     ? transactions
         .map((tx) => {
-          let badgeColor = "var(--accent)";
-          let typeLabel = "Signing";
-          if (tx.type === "loan_in") {
-            badgeColor = "var(--blue, #3b82f6)";
-            typeLabel = "Loan In";
-          } else if (tx.type === "loan_out") {
-            badgeColor = "var(--orange, #f97316)";
-            typeLabel = "Loan Out";
-          } else if (tx.type === "exit") {
-            badgeColor = "var(--red, #ef4444)";
-            typeLabel = "Exit";
-          }
+          const TX_TYPES = {
+            signing: ["Fichaje", "ok"],
+            loan_in: ["Cedido (llega)", "info"],
+            loan_out: ["Cedido (sale)", "warn"],
+            exit: ["Salida", "bad"],
+          };
+          const [typeLabel, typeTone] = TX_TYPES[tx.type] ?? TX_TYPES.signing;
 
           const feeCapsule = tx.fee && tx.fee !== "—"
-            ? `<span class="pill" style="background: rgba(124, 227, 168, 0.12); color: var(--accent); border: 1px solid rgba(124, 227, 168, 0.3); font-weight: 600; font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 4px; white-space: nowrap;">${escapeHtml(tx.fee)}</span>`
-            : `<span style="color: var(--text-muted);">—</span>`;
+            ? tag(tx.fee, "ok")
+            : `<span class="muted">—</span>`;
 
           const wageCapsule = tx.wage && tx.wage !== "—"
-            ? `<span class="pill" style="background: rgba(212, 175, 55, 0.12); color: var(--gold); border: 1px solid rgba(212, 175, 55, 0.3); font-weight: 600; font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 4px; white-space: nowrap;">${escapeHtml(tx.wage)}</span>`
-            : `<span style="color: var(--text-muted);">—</span>`;
+            ? tag(tx.wage, "warn")
+            : `<span class="muted">—</span>`;
 
           return `
             <tr>
               <td><strong>${escapeHtml(tx.playerName)}</strong></td>
-              <td><span class="pill" style="background: ${badgeColor}; color: #fff; font-weight: 600; font-size: 0.75rem;">${typeLabel}</span></td>
+              <td>${tag(typeLabel, typeTone)}</td>
               <td>${escapeHtml(tx.details || "—")}</td>
               <td>${feeCapsule}</td>
               <td>${wageCapsule}</td>
-              <td>Season ${tx.season}</td>
+              <td>Temp. ${tx.season}</td>
               <td>
-                <button type="button" class="btn btn-sm btn-danger delete-tx-btn" data-tx-id="${tx.id}" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
-                  Delete
+                <button type="button" class="btn btn-sm btn-danger delete-tx-btn" data-tx-id="${tx.id}">
+                  Borrar
                 </button>
               </td>
             </tr>
           `;
         })
         .join("")
-    : `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No roster changes logged yet for this career.</td></tr>`;
+    : `<tr><td colspan="7" class="table-empty">Aún no has apuntado movimientos en esta carrera.</td></tr>`;
 
   return `
-    <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
-        
+    <div class="ui-stack">
+        <div id="season-balance-root">${renderSeasonBalance(balance)}</div>
+
         <!-- Add Change Form -->
         <section class="panel section-panel">
-          <div class="panel-header-inline">
-            <h3>Add Roster Change</h3>
-            <p class="form-hint">Log a new signing, loan, or exit. Selecting a player from the autocomplete list will autofill their details, fee, and wage.</p>
+          <div class="tx-auto-note">
+            <p>Los fichajes, ventas y cesiones que hagas desde el <strong>Editor</strong> o con «Ya lo he fichado» en el <strong>Mercado</strong> se apuntan aquí solos y actualizan tu plantilla y tu presupuesto.</p>
+            <a class="btn btn-ghost" href="#/section?id=squad-editor">Ir al Editor</a>
           </div>
-          <form id="add-tx-form" style="position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; align-items: end; margin-top: 1rem;">
-            <div class="form-group" style="position: relative; z-index: 3;">
+          <details class="tx-manual">
+          <summary>Apuntar un movimiento a mano (solo nota, no cambia la plantilla)</summary>
+          <form id="add-tx-form" class="ui-form-grid tx-form">
+            <div class="form-group tx-form-player">
               ${renderCombobox({
                 idPrefix: "tx-player-name",
-                label: "Player Name",
-                placeholder: "e.g. Lionel Messi",
+                label: "Jugador",
+                placeholder: "p. ej. Lionel Messi",
                 required: true,
               })}
             </div>
             <div class="form-group">
-              <label for="tx-type">Change Type</label>
-              <select id="tx-type" class="form-control" style="width: 100%; height: 38px; background: var(--panel-bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 0 0.5rem;">
+              <label for="tx-type">Tipo</label>
+              <select id="tx-type" class="form-control">
                 ${optionsHtml}
               </select>
             </div>
             <div class="form-group">
-              <label for="tx-details">Details</label>
-              <input type="text" id="tx-details" class="form-control" placeholder="e.g. Signed from Barcelona" style="width: 100%;" />
+              <label for="tx-details">Detalles</label>
+              <input type="text" id="tx-details" class="form-control" placeholder="p. ej. Llega del Barcelona" />
             </div>
             <div class="form-group">
-              <label for="tx-fee">Transfer Fee</label>
-              <input type="text" id="tx-fee" class="form-control" placeholder="e.g. €80M" style="width: 100%;" />
+              <label for="tx-fee">Traspaso</label>
+              <input type="text" id="tx-fee" class="form-control" placeholder="p. ej. 80 M€" />
             </div>
             <div class="form-group">
-              <label for="tx-wage">Weekly Wage</label>
-              <input type="text" id="tx-wage" class="form-control" placeholder="e.g. €200K" style="width: 100%;" />
+              <label for="tx-wage">Sueldo semanal</label>
+              <input type="text" id="tx-wage" class="form-control" placeholder="p. ej. 200 mil €" />
             </div>
-            <div class="form-group" style="max-width: 80px;">
-              <label for="tx-season">Season</label>
-              <input type="number" id="tx-season" class="form-control" value="${currentSeason}" min="1" required style="width: 100%;" />
+            <div class="form-group tx-form-season">
+              <label for="tx-season">Temporada</label>
+              <input type="number" id="tx-season" class="form-control" value="${currentSeason}" min="1" required />
             </div>
             <div>
-              <button type="submit" class="btn btn-primary" style="height: 38px; width: 100%; font-weight: 600;">Log Change</button>
+              <button type="submit" class="btn btn-primary">Apuntar</button>
             </div>
           </form>
+          </details>
         </section>
 
         <!-- Logged Changes List -->
         <section class="panel section-panel">
           <div class="panel-header-inline">
-            <h3>Roster History</h3>
-            <p class="form-hint">All logged signs, loans, and exits for this career save.</p>
+            <h3>Movimientos apuntados</h3>
+            <p class="form-hint">Fichajes, cesiones y salidas de esta carrera.</p>
           </div>
-          <div class="table-wrap" style="margin-top: 1rem;">
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Player</th>
-                  <th>Type</th>
-                  <th>Details</th>
-                  <th>Fee</th>
-                  <th>Wage</th>
-                  <th>Season</th>
-                  <th>Action</th>
+                  <th>Jugador</th>
+                  <th>Tipo</th>
+                  <th>Detalles</th>
+                  <th>Traspaso</th>
+                  <th>Sueldo</th>
+                  <th>Temp.</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -353,29 +428,31 @@ function renderRosterChangesContent(transactions, currentSeason) {
 export async function renderSquadInfo({ career }) {
   return renderSectionShell({
     career,
-    title: "Squad Info",
-    description: "Live squad roster from the dataset — click any column header to sort.",
-    defaultPane: "summary",
+    title: "Plantilla",
+    description: "Roles en el vestuario (como las promesas de FIFA), plantilla completa y resumen.",
+    defaultPane: "roles",
     panes: [
       {
+        id: "roles",
+        label: "Roles",
+        content: `<div id="squad-roles-root"><div class="skeleton skeleton-block"></div></div>`,
+      },
+      {
+        id: "roster",
+        label: "Plantilla completa",
+        content: `<div id="squad-roster-root"></div>`,
+      },
+      {
         id: "summary",
-        label: "Summary",
-        icon: "shield",
+        label: "Resumen",
         content: `
           <div id="squad-info-loading"></div>
           <div id="squad-summary-root" hidden></div>
         `,
       },
       {
-        id: "roster",
-        label: "Squad Roster",
-        icon: "table",
-        content: `<div id="squad-roster-root"></div>`,
-      },
-      {
         id: "changes",
-        label: "Transfer Journal",
-        icon: "book",
+        label: "Diario de fichajes",
         content: `<div id="squad-changes-root"></div>`,
       },
     ],
@@ -390,11 +467,16 @@ export function bindSquadInfo({ career, scope }) {
   const rosterRoot = document.getElementById("squad-roster-root");
   const changesRoot = document.getElementById("squad-changes-root");
   if (!assertCareerReady(career, loading)) return;
+  // Bandeja del despacho: etiquetas de ánimo (descontento, pide salir, comprometido) junto al nombre.
+  loadStoryState(career).then((story) => {
+    if (scope.isActive() && story) watchMoodTags(rosterRoot, story, scope);
+  });
 
   let players = [];
   let sortKey = "overall";
   let sortDir = "desc";
   let careerData = { transactions: [], season: 1 };
+  let seasonBalance = null; // null = cargando
   let txPlayerCombobox = null;
   let txPlayerLookup = new Map();
   let txSearchTimer = null;
@@ -437,7 +519,7 @@ export function bindSquadInfo({ career, scope }) {
     if (!txPlayerCombobox) return;
 
     txPlayerLookup = new Map();
-    txPlayerCombobox.setStatus("Type at least 2 characters to search players…", "info");
+    txPlayerCombobox.setStatus("Escribe al menos 2 letras…", "info");
 
     if (txInputBound) return;
     txInputBound = true;
@@ -451,12 +533,12 @@ export function bindSquadInfo({ career, scope }) {
           txSearchSeq++;
           txPlayerLookup = new Map();
           txPlayerCombobox.updateItems([], "", { renderList: true });
-          txPlayerCombobox.setStatus("Type at least 2 characters to search players…", "info");
+          txPlayerCombobox.setStatus("Escribe al menos 2 letras…", "info");
           return;
         }
 
         const seq = ++txSearchSeq;
-        txPlayerCombobox.setStatus("Searching…", "loading");
+        txPlayerCombobox.setStatus("Buscando…", "loading");
 
         try {
           const results = await fetchPlayerSearch(career.edition, query, 50);
@@ -473,7 +555,7 @@ export function bindSquadInfo({ career, scope }) {
           txPlayerCombobox.updateItems(items, "", { renderList: true });
         } catch (e) {
           if (!scope.isActive() || seq !== txSearchSeq) return;
-          txPlayerCombobox.setStatus(e?.message ?? "Player search failed.", "error");
+          txPlayerCombobox.setStatus(e?.message ?? "La búsqueda ha fallado.", "error");
           txPlayerLookup = new Map();
           txPlayerCombobox.updateItems([], "", { renderList: true });
         }
@@ -491,8 +573,8 @@ export function bindSquadInfo({ career, scope }) {
     rosterRoot.innerHTML = `
       <section class="panel section-panel">
         <div class="panel-header-inline">
-          <h3>Roster</h3>
-          <p class="form-hint">${players.length} player${players.length === 1 ? "" : "s"} · sorted by ${escapeHtml(sortKey)} (${escapeHtml(sortDir)})</p>
+          <h3>Plantilla</h3>
+          <p class="form-hint">${players.length} jugadores · pulsa una columna para ordenar</p>
         </div>
         ${renderSquadTable(players, sortKey, sortDir)}
       </section>
@@ -504,8 +586,24 @@ export function bindSquadInfo({ career, scope }) {
     changesRoot.innerHTML = renderRosterChangesContent(
       careerData.transactions || [],
       careerData.season || 1,
+      seasonBalance,
     );
   };
+
+  // Solo el bloque del saldo: no rehace el formulario (ni el buscador de jugadores).
+  const paintBalance = () => {
+    const root = document.getElementById("season-balance-root");
+    if (root) root.innerHTML = renderSeasonBalance(seasonBalance);
+  };
+
+  const refreshBalance = () =>
+    fetchClubRealism(career.edition, career.team)
+      .then((real) => {
+        if (!scope.isActive()) return;
+        seasonBalance = real.seasonBalance ?? [];
+        paintBalance();
+      })
+      .catch(() => {});
 
   const paintAll = () => {
     paintSummary();
@@ -534,10 +632,17 @@ export function bindSquadInfo({ career, scope }) {
     const deleteBtn = event.target.closest(".delete-tx-btn");
     if (deleteBtn) {
       const txId = deleteBtn.getAttribute("data-tx-id");
-      if (txId && confirm("Are you sure you want to delete this roster change?")) {
+      if (txId && confirm("¿Borrar este movimiento?")) {
+        const removed = (careerData.transactions || []).find((tx) => tx.id === txId);
         careerData.transactions = (careerData.transactions || []).filter((tx) => tx.id !== txId);
         await updateCareerData(career, { transactions: careerData.transactions });
         paintChanges();
+        // Si venía del Editor, deja de contar en las reglas: avisa al resto de secciones.
+        if (removed?.movementId) {
+          clearApiMemo();
+          window.dispatchEvent(new CustomEvent("career-data-changed"));
+          refreshBalance();
+        }
       }
     }
   });
@@ -583,11 +688,42 @@ export function bindSquadInfo({ career, scope }) {
     paintChanges();
   });
 
+  const rolesRoot = document.getElementById("squad-roles-root");
+  fetchClubRealism(career.edition, career.team)
+    .then((real) => {
+      if (!scope.isActive()) return;
+      seasonBalance = real.seasonBalance ?? [];
+      paintBalance();
+      if (!rolesRoot) return;
+      const groups = ["Crucial", "Importante", "Rotación", "Promesa", "Suplente", "Transferible"];
+      const roles = real.roles ?? [];
+      rolesRoot.innerHTML = `
+        <p class="muted small">Rol que tendría cada jugador según su media dentro de su línea (portero, defensa, medio, delantero). Úsalo para las promesas de minutos y para decidir ventas.</p>
+        <div class="role-columns">${groups
+          .map((g) => {
+            const list = roles.filter((r) => r.role === g);
+            if (!list.length) return "";
+            return `<section class="role-col"><h3>${roleTag(g)} <span class="muted small">${list.length}</span></h3><ul class="role-list">${list
+              .map(
+                (r) => `<li>${ratingBadge(r.overall)}<div>${playerLink(r)}<span class="muted small">${escapeHtml(r.positions)} · ${r.age} años · POT ${r.potential}</span>${r.flags.map((f) => `<span class="flag">${escapeHtml(f)}</span>`).join("")}</div></li>`,
+              )
+              .join("")}</ul></section>`;
+          })
+          .join("")}</div>`;
+    })
+    .catch((error) => {
+      if (scope.isActive() && seasonBalance === null) {
+        seasonBalance = [];
+        paintBalance();
+      }
+      if (rolesRoot && scope.isActive()) rolesRoot.innerHTML = errorState(error.message);
+    });
+
   runSectionLoader(
     scope,
     loading,
     async ({ setStep }) => {
-      setStep(`Loading ${career.team} squad for FIFA ${career.edition}…`);
+      setStep(`Cargando la plantilla de ${career.team}…`);
 
       const [fetchedPlayers, loadedCareerData] = await Promise.all([
         fetchPlayersByClub(career.edition, career.team),
@@ -605,9 +741,9 @@ export function bindSquadInfo({ career, scope }) {
       return { count: players.length };
     },
     {
-      message: "Loading squad data…",
-      detail: "Fetching players from the backend dataset.",
-      step: "Starting…",
+      message: "Cargando plantilla…",
+      detail: "Leyendo la base de datos.",
+      step: "Empezando…",
     },
   );
 }

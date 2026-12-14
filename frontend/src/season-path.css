@@ -1,0 +1,362 @@
+/* =====================================================================================
+   Ruta de la temporada (barra fija arriba). Prefijo sp-. Para quitarla: borrar este archivo,
+   ui/season-path.js y las tres líneas que la enganchan en router.js.
+   ===================================================================================== */
+
+.app-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+}
+.app-column > .app-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.sp-bar {
+  position: relative;
+  z-index: 30;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, rgba(17, 24, 36, 0.97), rgba(12, 17, 26, 0.95));
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.sp-bar[hidden] { display: none; }
+
+/* Franja de color del periodo */
+.sp-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--sp-tone, var(--club));
+  opacity: 0.85;
+}
+.sp-bar[data-phase="summer"] { --sp-tone: #f2c14e; }
+.sp-bar[data-phase="winter"] { --sp-tone: #7cc4ff; }
+.sp-bar[data-phase="end"] { --sp-tone: var(--club); }
+
+.sp-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 42px;
+  padding: 0 clamp(0.8rem, 2vw, 1.6rem);
+  white-space: nowrap;
+}
+
+.sp-season {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+/* ---------- Periodos ---------- */
+.sp-phases {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0 0.9rem 0 0;
+  list-style: none;
+  border-right: 1px solid var(--line);
+}
+.sp-phase {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+.sp-phase-dot { font-size: 0.8rem; line-height: 1; }
+.sp-phase.is-done { opacity: 0.85; }
+.sp-phase.is-done .sp-phase-dot { color: var(--accent); font-weight: 700; }
+.sp-phase.is-current {
+  opacity: 1;
+  color: var(--text);
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sp-tone) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sp-tone) 55%, transparent);
+}
+.sp-phase-sep {
+  width: 14px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+/* ---------- Hitos del periodo ---------- */
+.sp-steps {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sp-steps::-webkit-scrollbar { display: none; }
+
+.sp-step {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.sp-step + .sp-step::before {
+  content: "";
+  display: block;
+  width: clamp(10px, 2vw, 28px);
+  height: 2px;
+  margin: 0 0.3rem;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.sp-step.is-done + .sp-step::before,
+.sp-step.is-skipped + .sp-step::before {
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.sp-step > a,
+.sp-step > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.45rem 0.2rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.sp-step > a:hover,
+.sp-step > button:hover,
+.sp-step > a:focus-visible,
+.sp-step > button:focus-visible {
+  background: var(--bg-soft);
+  color: var(--text);
+  outline: none;
+  border-color: var(--line-strong);
+}
+
+.sp-step-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg);
+  flex: 0 0 auto;
+}
+.sp-step.is-done .sp-step-dot,
+.sp-row.is-done .sp-step-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.sp-step.is-skipped .sp-step-dot,
+.sp-row.is-skipped .sp-step-dot {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+.sp-step.is-done .sp-step-name,
+.sp-step.is-skipped .sp-step-name { opacity: 0.7; }
+.sp-step.is-skipped .sp-step-name { text-decoration: line-through; }
+
+.sp-step.is-current > a,
+.sp-step.is-current > button {
+  color: var(--text);
+  font-weight: 600;
+  border-color: color-mix(in srgb, var(--sp-tone) 60%, transparent);
+  background: color-mix(in srgb, var(--sp-tone) 12%, transparent);
+}
+.sp-step.is-current .sp-step-dot,
+.sp-row.is-current .sp-step-dot {
+  border-color: var(--sp-tone);
+  color: var(--sp-tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-tone) 25%, transparent);
+  animation: sp-pulse 2.2s ease-in-out infinite;
+}
+.sp-step.is-final .sp-step-dot { border-radius: 6px; }
+
+@keyframes sp-pulse {
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--sp-tone) 8%, transparent); }
+}
+
+.sp-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sp-tone) 60%, transparent);
+  background: color-mix(in srgb, var(--sp-tone) 18%, transparent);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.sp-next:hover { background: color-mix(in srgb, var(--sp-tone) 30%, transparent); }
+.sp-next-kicker {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sp-tone);
+}
+.sp-next strong { overflow: hidden; text-overflow: ellipsis; }
+.sp-next.is-complete { cursor: default; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: none; }
+
+.sp-toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.sp-toggle:hover { color: var(--text); border-color: var(--line-strong); }
+
+/* ---------- Panel desplegable ---------- */
+.sp-panel {
+  position: absolute;
+  top: 100%;
+  right: clamp(0.8rem, 2vw, 1.6rem);
+  width: min(560px, calc(100% - 2rem));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: rgba(13, 19, 29, 0.98);
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--sp-tone);
+  box-shadow: var(--shadow);
+  white-space: normal;
+  font-size: 0.86rem;
+}
+.sp-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: flex-start;
+  margin-bottom: 0.7rem;
+}
+.sp-panel-head h3 { margin: 0.1rem 0 0.2rem; font-family: var(--font-display); font-size: 1.1rem; }
+.sp-panel-head p { margin: 0; }
+.sp-panel-kicker {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sp-tone);
+}
+.sp-panel-tools { display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-end; }
+
+.sp-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.sp-row {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 0.6rem;
+  align-items: start;
+  padding: 0.55rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+.sp-row.is-current { border-color: color-mix(in srgb, var(--sp-tone) 55%, transparent); }
+.sp-row-text p { margin: 0.15rem 0 0; color: var(--text-muted); font-size: 0.8rem; }
+.sp-row-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
+
+.sp-tag {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  border: 1px solid var(--line-strong);
+}
+.sp-tag.is-done { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.sp-tag.is-current { color: var(--sp-tone); border-color: color-mix(in srgb, var(--sp-tone) 55%, transparent); }
+
+/* ---------- Pantallas estrechas ---------- */
+@media (max-width: 1500px) {
+  .sp-phase:not(.is-current) .sp-phase-name { display: none; }
+}
+@media (max-width: 1150px) {
+  .sp-step:not(.is-current) .sp-step-name { display: none; }
+}
+@media (max-width: 860px) {
+  .app-column { height: auto; }
+  .sp-bar { position: sticky; top: 0; }
+  .sp-count, .sp-next-kicker { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-step.is-current .sp-step-dot, .sp-row.is-current .sp-step-dot { animation: none; }
+}
+
+/* ---------- Mapa del club: señales de la ruta sobre los edificios ---------- */
+.mm-route-pin { pointer-events: none; }
+.mm-route-pin circle.mm-pin-bg { fill: rgba(12, 18, 28, 0.9); stroke: rgba(255, 255, 255, 0.5); stroke-width: 2; }
+.mm-route-pin text { font-family: var(--font-display); font-weight: 700; font-size: 21px; fill: #fff; }
+.mm-route-pin.is-done circle.mm-pin-bg { fill: var(--accent); stroke: #fff; }
+.mm-route-pin.is-done text { fill: var(--accent-ink); }
+.mm-route-pin.is-skipped { opacity: 0.55; }
+.mm-route-pin.is-current circle.mm-pin-bg { fill: #f2c14e; stroke: #fff; }
+.mm-route-pin.is-current text { fill: #1b1405; }
+.mm-route-pin .mm-pin-ring {
+  fill: none;
+  stroke: #f2c14e;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: mm-pin-ring 1.8s ease-out infinite;
+}
+.mm-route-pin .mm-pin-flag rect { fill: #f2c14e; }
+.mm-route-pin .mm-pin-flag text { fill: #1b1405; font-size: 19px; }
+.mm-route-pin .mm-pin-bob { animation: mm-float 2.4s ease-in-out infinite; }
+@keyframes mm-pin-ring {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+.mm-place.is-route-next .mm-label rect { fill: #f2c14e; stroke: #fff; }
+.mm-place.is-route-next .mm-label text { fill: #1b1405; }
+
+.map-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.map-route {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: rgba(242, 193, 78, 0.08);
+  border: 1px solid rgba(242, 193, 78, 0.4);
+  font-size: 0.85rem;
+}
+.map-route[hidden] { display: none; }
+.map-route-sub { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
+.map-route-next a { color: var(--text); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .mm-route-pin .mm-pin-ring, .mm-route-pin .mm-pin-bob { animation: none; }
+}
+.sp-panel-tools .btn, .sp-row-actions .btn { white-space: nowrap; }

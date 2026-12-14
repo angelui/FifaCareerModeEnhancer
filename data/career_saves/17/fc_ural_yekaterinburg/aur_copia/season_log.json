@@ -1,0 +1,238 @@
+[
+ {
+  "id": "cp-3e72d6a092",
+  "at": "2026-12-14T15:17:38.981256+00:00",
+  "seasonOffset": 1,
+  "season": "2017/18",
+  "moment": "end",
+  "momentLabel": "Final de temporada",
+  "standings": [
+   "Zenit St. Petersburg",
+   "Lokomotiv Moscow",
+   "PFC CSKA Moscow",
+   "FC Krasnodar",
+   "FC Ural Yekaterinburg",
+   "Spartak Moscow",
+   "Rubin Kazan",
+   "FC Rostov",
+   "FC Anzhi Makhachkala",
+   "Amkar Perm",
+   "Krylya Sovetov Samara",
+   "Terek Grozny",
+   "FC Tom Tomsk",
+   "FC Orenburg",
+   "FC Ufa",
+   "Arsenal Tula"
+  ],
+  "position": 5,
+  "teams": 16,
+  "scorers": [
+   {
+    "id": "147614",
+    "name": "R. Pavlyuchenko",
+    "count": 10
+   },
+   {
+    "id": "194876",
+    "name": "M. Kanunnikov",
+    "count": 6
+   },
+   {
+    "id": "209911",
+    "name": "C. Lungu",
+    "count": 5
+   },
+   {
+    "id": "202475",
+    "name": "G. Chanturia",
+    "count": 3
+   },
+   {
+    "id": "232432",
+    "name": "L. Jović",
+    "count": 3
+   }
+  ],
+  "appearances": [
+   {
+    "id": "209911",
+    "name": "C. Lungu",
+    "count": 30
+   },
+   {
+    "id": "147614",
+    "name": "R. Pavlyuchenko",
+    "count": 27
+   },
+   {
+    "id": "187528",
+    "name": "K. Kombarov",
+    "count": 26
+   },
+   {
+    "id": "234813",
+    "name": "R. Pankov",
+    "count": 26
+   },
+   {
+    "id": "193783",
+    "name": "P. Fontanello",
+    "count": 26
+   }
+  ],
+  "assists": [
+   {
+    "id": "147614",
+    "name": "R. Pavlyuchenko",
+    "count": 3
+   },
+   {
+    "id": "232432",
+    "name": "L. Jović",
+    "count": 3
+   },
+   {
+    "id": "201436",
+    "name": "D. Kulakov",
+    "count": 2
+   },
+   {
+    "id": "youth-a8a7a02a40",
+    "name": "Laurence Friend",
+    "count": 2
+   },
+   {
+    "id": "211671",
+    "name": "J. Radošević",
+    "count": 2
+   }
+  ],
+  "cups": [
+   {
+    "id": "copa_rusia",
+    "name": "Copa de Rusia",
+    "kind": "cup",
+    "result": "Campeón"
+   }
+  ],
+  "league": "Liga Premier de Rusia"
+ },
+ {
+  "id": "cp-55625c1a90",
+  "at": "2026-12-14T15:16:42.507046+00:00",
+  "seasonOffset": 1,
+  "season": "2017/18",
+  "moment": "winter",
+  "momentLabel": "Mitad de temporada (mercado de invierno)",
+  "standings": [
+   "Zenit St. Petersburg",
+   "Lokomotiv Moscow",
+   "PFC CSKA Moscow",
+   "FC Krasnodar",
+   "FC Ural Yekaterinburg",
+   "Spartak Moscow",
+   "Rubin Kazan",
+   "FC Rostov",
+   "FC Anzhi Makhachkala",
+   "Amkar Perm",
+   "Krylya Sovetov Samara",
+   "Terek Grozny",
+   "FC Tom Tomsk",
+   "FC Orenburg",
+   "FC Ufa",
+   "Arsenal Tula"
+  ],
+  "position": 5,
+  "teams": 16,
+  "scorers": [
+   {
+    "id": "147614",
+    "name": "R. Pavlyuchenko",
+    "count": 10
+   },
+   {
+    "id": "194876",
+    "name": "M. Kanunnikov",
+    "count": 6
+   },
+   {
+    "id": "209911",
+    "name": "C. Lungu",
+    "count": 5
+   },
+   {
+    "id": "202475",
+    "name": "G. Chanturia",
+    "count": 3
+   },
+   {
+    "id": "232432",
+    "name": "L. Jović",
+    "count": 3
+   }
+  ],
+  "appearances": [
+   {
+    "id": "209911",
+    "name": "C. Lungu",
+    "count": 30
+   },
+   {
+    "id": "147614",
+    "name": "R. Pavlyuchenko",
+    "count": 27
+   },
+   {
+    "id": "187528",
+    "name": "K. Kombarov",
+    "count": 26
+   },
+   {
+    "id": "234813",
+    "name": "R. Pankov",
+    "count": 26
+   },
+   {
+    "id": "193783",
+    "name": "P. Fontanello",
+    "count": 26
+   }
+  ],
+  "assists": [
+   {
+    "id": "147614",
+    "name": "R. Pavlyuchenko",
+    "count": 3
+   },
+   {
+    "id": "232432",
+    "name": "L. Jović",
+    "count": 3
+   },
+   {
+    "id": "201436",
+    "name": "D. Kulakov",
+    "count": 2
+   },
+   {
+    "id": "youth-a8a7a02a40",
+    "name": "Laurence Friend",
+    "count": 2
+   },
+   {
+    "id": "211671",
+    "name": "J. Radošević",
+    "count": 2
+   }
+  ],
+  "cups": [
+   {
+    "id": "copa_rusia",
+    "name": "Copa de Rusia",
+    "kind": "cup",
+    "result": "Campeón"
+   }
+  ],
+  "league": "Liga Premier de Rusia"
+ }
+]

@@ -1,0 +1,56 @@
+{
+ "0": {
+  "answers": {
+   "rule:vender": {
+    "kind": "rule",
+    "text": "Vender a tus estrellas",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +1"
+    ],
+    "at": "2026-12-14T19:24:51.426140+00:00"
+   },
+   "rule:extracomunitarios": {
+    "kind": "rule",
+    "text": "Cupo de extranjeros",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +1"
+    ],
+    "at": "2026-12-14T19:24:53.314637+00:00"
+   },
+   "rule:renovaciones": {
+    "kind": "rule",
+    "text": "Renovaciones de veteranos",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +1"
+    ],
+    "at": "2026-12-14T19:24:54.908821+00:00"
+   },
+   "board:Dar minutos a 2 jugadores sub-21 de la plantilla": {
+    "kind": "board",
+    "text": "Dar minutos a 2 jugadores sub-21 de la plantilla",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +4 al cerrar la temporada"
+    ],
+    "at": "2026-12-14T19:24:56.496911+00:00"
+   },
+   "board:Firmar a un jugador del país de la liga para conectar con la afición": {
+    "kind": "board",
+    "text": "Firmar a un jugador del país de la liga para conectar con la afición",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +4 al cerrar la temporada"
+    ],
+    "at": "2026-12-14T19:24:58.099845+00:00"
+   }
+  }
+ }
+}

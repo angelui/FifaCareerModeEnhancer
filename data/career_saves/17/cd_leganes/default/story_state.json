@@ -1,0 +1,5404 @@
+{
+ "version": 1,
+ "createdAt": "2026-12-14T15:54:24.273598+00:00",
+ "start": {
+  "offset": 0,
+  "window": "summer",
+  "season": "2016/17"
+ },
+ "meters": {
+  "board": 36,
+  "dressing": 49,
+  "fans": 49
+ },
+ "messages": [
+  {
+   "id": "msg-ab77e22d01",
+   "key": "closure:2:end",
+   "kind": "closure",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Balance de temporada: la junta aplaude",
+   "body": "Entrenador, vamos por encima del presupuesto actual: objetivos realistas pero ambiciosos para superar la zona de descenso en LaLiga. Demuéstranos que te confían en tu proyecto.",
+   "templateBody": "La temporada 2018/19 ha terminado con el equipo 9º (lo previsto era el 14º). La directiva está orgullosa del trabajo. Hablemos de la próxima temporada.",
+   "facts": [
+    "Momento: final de temporada 2018/19.",
+    "El equipo va 9º de 20 en LaLiga Santander.",
+    "Copas y competición continental: Copa del Rey: campeón.",
+    "Lo previsto por la media del once era el 14º.",
+    "Objetivos de la junta marcados (sucesos o cierre): Firmar a un jugador del país de la liga para conectar con la afición (fallado); Fichar o subir a un juvenil con potencial 80+ (fallado).",
+    "Confianza de la junta: 34/100."
+   ],
+   "options": [
+    {
+     "id": "dinero",
+     "label": "Pedir más presupuesto para el verano",
+     "effects": [
+      {
+       "t": "budget",
+       "amount": 330000,
+       "label": "Presupuesto +330 mil €",
+       "detail": "330 mil € más para fichajes, solo durante el mercado en que respondes: lo que no gastes se retira al cerrarlo",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "ambicion",
+     "label": "Comprometerse: acabar entre los 8 primeros la próxima temporada",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      },
+      {
+       "t": "objective",
+       "text": "Acabar entre los 8 primeros",
+       "check": {
+        "kind": "position",
+        "max": 8
+       },
+       "due": {
+        "offset": 3,
+        "moment": "end"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 8,
+         "label": "Junta +8",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 4,
+         "label": "Afición +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -8,
+         "label": "Junta -8",
+         "tone": "down"
+        }
+       ],
+       "label": "Objetivo extra de la junta: Acabar entre los 8 primeros",
+       "detail": "Se revisa en el final de temporada 2019/20 (si cumples: Junta +8, Afición +4; si no: Junta -8)",
+       "tone": "objective"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "continuidad",
+     "label": "Pedir continuidad al proyecto",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ],
+     "profile": "calm"
+    }
+   ],
+   "season": "2019/20",
+   "seasonOffset": 3,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T16:33:33.522424+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "dinero",
+    "label": "Pedir más presupuesto para el verano",
+    "at": "2026-12-14T16:34:02.366208+00:00",
+    "applied": [
+     "Presupuesto +330 mil €",
+     "Junta -4"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:34:31.629239+00:00"
+   },
+   "closure": {
+    "offset": 2,
+    "moment": "end"
+   },
+   "mood": "mejor",
+   "aiSubject": "Objetivos para el próximo año"
+  },
+  {
+   "id": "msg-fc0e104434",
+   "key": "closure:2:winter",
+   "kind": "closure",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Reunión de mitad de temporada",
+   "body": "Entrenador, tenemos que aumentar nuestro objetivo a entrar entre los primeros dieciséis para no perder la oportunidad del ascenso. ¿Qué sugieres como primera medida?",
+   "templateBody": "Hacemos balance a mitad de temporada. No ha apuntado la clasificación en el Editor, así que hablo de oídas. Quiero saber qué plan tiene para la segunda vuelta.",
+   "facts": [
+    "Momento: cierre de invierno 2018/19.",
+    "Lo previsto por la media del once era el 14º.",
+    "Confianza de la junta: 42/100."
+   ],
+   "options": [
+    {
+     "id": "objetivo",
+     "label": "Fijar objetivo: acabar entre los 14 primeros",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "position",
+       "text": "Acabar entre los 14 primeros",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": 14,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 6,
+         "label": "Junta +6",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -6,
+         "label": "Junta -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Acabar entre los 14 primeros",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Junta +6; si no: Junta -6)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "fichaje",
+     "label": "Pedir un fichaje para dar un paso más",
+     "effects": [
+      {
+       "t": "budget",
+       "amount": 330000,
+       "label": "Presupuesto +330 mil €",
+       "detail": "330 mil € más para fichajes, solo durante el mercado en que respondes: lo que no gastes se retira al cerrarlo",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "rumbo",
+     "label": "Seguir igual y pasar la siguiente ronda de copa",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "word",
+       "text": "Pasar la siguiente ronda de copa",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": null,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 3,
+         "label": "Junta +3",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -4,
+         "label": "Junta -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "wkind": "cup_round",
+        "sender": "president"
+       },
+       "label": "Promesa de palabra: Pasar la siguiente ronda de copa",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Junta +3, Afición +3; si no: Junta -4). Es de palabra: al vencer te preguntarán si la cumpliste",
+       "tone": "promise",
+       "word": true
+      }
+     ],
+     "stance": "seguir igual y prometer pasar de ronda en copa",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2019/20",
+   "seasonOffset": 3,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T16:33:33.517630+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:34:00.690896+00:00"
+   },
+   "closure": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "mood": "sin datos",
+   "aiSubject": "Objetivo de mejora en clasificación"
+  },
+  {
+   "id": "msg-96662de301",
+   "key": "closure:1:end",
+   "kind": "closure",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Balance de temporada: la junta aplaude",
+   "body": "Entrenador, como presidente: seguimos en la zona de descenso pero tenemos que dar un paso más este verano. Necesitamos fichar a un jugador del país y subir al menos una posición. ¿Qué propuestas tienes?",
+   "templateBody": "La temporada 2017/18 ha terminado con el equipo 8º (lo previsto era el 14º). La directiva está orgullosa del trabajo. Hablemos de la próxima temporada.",
+   "facts": [
+    "Momento: final de temporada 2017/18.",
+    "El equipo va 8º de 20 en LaLiga Santander.",
+    "Lo previsto por la media del once era el 14º.",
+    "Objetivos de la junta marcados (sucesos o cierre): Firmar a un jugador del país de la liga para conectar con la afición (cumplido); Fichar o subir a un juvenil con potencial 80+ (fallado).",
+    "Confianza de la junta: 46/100."
+   ],
+   "options": [
+    {
+     "id": "dinero",
+     "label": "Pedir más presupuesto para el verano",
+     "effects": [
+      {
+       "t": "budget",
+       "amount": 330000,
+       "label": "Presupuesto +330 mil €",
+       "detail": "330 mil € más para fichajes, solo durante el mercado en que respondes: lo que no gastes se retira al cerrarlo",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "ambicion",
+     "label": "Comprometerse: acabar entre los 7 primeros la próxima temporada",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      },
+      {
+       "t": "objective",
+       "text": "Acabar entre los 7 primeros",
+       "check": {
+        "kind": "position",
+        "max": 7
+       },
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 8,
+         "label": "Junta +8",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 4,
+         "label": "Afición +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -8,
+         "label": "Junta -8",
+         "tone": "down"
+        }
+       ],
+       "label": "Objetivo extra de la junta: Acabar entre los 7 primeros",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Junta +8, Afición +4; si no: Junta -8)",
+       "tone": "objective"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "continuidad",
+     "label": "Pedir continuidad al proyecto",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ],
+     "profile": "calm"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T16:32:37.070786+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:33:15.506292+00:00"
+   },
+   "closure": {
+    "offset": 1,
+    "moment": "end"
+   },
+   "mood": "mejor",
+   "aiSubject": "Objetivos para el próximo año"
+  },
+  {
+   "id": "msg-09c1dc3600",
+   "key": "closure:1:winter",
+   "kind": "closure",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Reunión de mitad de temporada",
+   "body": "Entrenador, confiamos en llegar al top 14 este año. Mantener esa exigencia será clave para acercarnos a nuestros objetivos.",
+   "templateBody": "Hacemos balance a mitad de temporada. No ha apuntado la clasificación en el Editor, así que hablo de oídas. Quiero saber qué plan tiene para la segunda vuelta.",
+   "facts": [
+    "Momento: cierre de invierno 2017/18.",
+    "Lo previsto por la media del once era el 14º.",
+    "Confianza de la junta: 46/100."
+   ],
+   "options": [
+    {
+     "id": "objetivo",
+     "label": "Fijar objetivo: acabar entre los 14 primeros",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "position",
+       "text": "Acabar entre los 14 primeros",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": 14,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 6,
+         "label": "Junta +6",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -6,
+         "label": "Junta -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Acabar entre los 14 primeros",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +6; si no: Junta -6)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "fichaje",
+     "label": "Pedir un fichaje para dar un paso más",
+     "effects": [
+      {
+       "t": "budget",
+       "amount": 330000,
+       "label": "Presupuesto +330 mil €",
+       "detail": "330 mil € más para fichajes, solo durante el mercado en que respondes: lo que no gastes se retira al cerrarlo",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "rumbo",
+     "label": "Seguir igual y pasar la siguiente ronda de copa",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "word",
+       "text": "Pasar la siguiente ronda de copa",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": null,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 3,
+         "label": "Junta +3",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -4,
+         "label": "Junta -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "wkind": "cup_round",
+        "sender": "president"
+       },
+       "label": "Promesa de palabra: Pasar la siguiente ronda de copa",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +3, Afición +3; si no: Junta -4). Es de palabra: al vencer te preguntarán si la cumpliste",
+       "tone": "promise",
+       "word": true
+      }
+     ],
+     "stance": "seguir igual y prometer pasar de ronda en copa",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-14T16:02:09.124962+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:03:27.609108+00:00"
+   },
+   "closure": {
+    "offset": 1,
+    "moment": "winter"
+   },
+   "mood": "sin datos",
+   "aiSubject": "Objetivos en el cierre de invierno"
+  },
+  {
+   "id": "msg-5d05785a92",
+   "key": "profile:1:summer",
+   "kind": "profile_board",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "La junta toma nota de su ambición",
+   "body": "Entrenador, tenemos que marcar puntos en esta temporada para mantener nuestro perfil de competencia. ¿Cómo ve la necesidad de un fichaje estratégico? Además, asegurémonos del apoyo de las tres partes: Junta, Vestuario y Afición.",
+   "templateBody": "Habla de objetivos grandes y eso nos gusta. Si tanto confía, la junta le propone un reto: acabar entre los 13 primeros. ¿Lo acepta?",
+   "facts": [
+    "Perfil del entrenador: ambicioso. Previsto por la media del once: 14º."
+   ],
+   "options": [
+    {
+     "id": "acepto",
+     "label": "Aceptar: acabar entre los 13 primeros",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "objective",
+       "text": "Acabar entre los 13 primeros",
+       "check": {
+        "kind": "position",
+        "max": 13
+       },
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 6,
+         "label": "Junta +6",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -6,
+         "label": "Junta -6",
+         "tone": "down"
+        }
+       ],
+       "label": "Objetivo extra de la junta: Acabar entre los 13 primeros",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +6; si no: Junta -6)",
+       "tone": "objective"
+      }
+     ],
+     "stance": "aceptar el reto, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "prudente",
+     "label": "«Prefiero no poner números»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      }
+     ],
+     "stance": "prudencia, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "prima",
+     "label": "Aceptar si hay prima para el vestuario",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      },
+      {
+       "t": "bonus",
+       "amount": -220000,
+       "label": "Prima: −220 mil € del presupuesto",
+       "detail": "Sale del presupuesto de fichajes (dentro del tope de la temporada) y no se devuelve",
+       "tone": "down"
+      }
+     ],
+     "stance": "pedir prima para el grupo",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.648431+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:03:06.636217+00:00"
+   },
+   "aiSubject": "Objetivos inmediatos"
+  },
+  {
+   "id": "msg-55b722b2d3",
+   "key": "boardsale:1",
+   "kind": "board_sale",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "La junta quiere escuchar ofertas por Rubén Pérez",
+   "body": "Entrenador, previsiones positivas en la temporada pasada permiten mantener a Rubén Pérez al frente del equipo con nuestra confianza. Vamos por más y ofrecer una oferta para reforzar el mediocentro.",
+   "templateBody": "Valencia CF ofrece 4,1 M€ por Rubén Pérez. Las cuentas mandan y la junta quiere que lo escuche en serio. ¿Qué hacemos?",
+   "facts": [
+    "Oferta de Valencia CF: 4,1 M€ por Rubén Pérez (CDM, CM, 28 años, media 76, valor 4,2 M€).",
+    "Confianza de la junta: 46/100."
+   ],
+   "options": [
+    {
+     "id": "aceptar",
+     "label": "Aceptar: vender a Rubén Pérez en el FIFA",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -1,
+       "label": "Vestuario -1",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a Rubén Pérez",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "190156",
+        "name": "Rubén Pérez"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 3,
+         "label": "Junta +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -6,
+         "label": "Junta -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a Rubén Pérez",
+       "detail": "Se revisa en el cierre de invierno 2017/18 (si cumples: Junta +3; si no: Junta -6)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "aceptar la venta con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "negociar",
+     "label": "Negociar: venderlo solo si suben a 4,9 M€",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a Rubén Pérez si mejoran la oferta",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "190156",
+        "name": "Rubén Pérez"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -3,
+         "label": "Junta -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a Rubén Pérez si mejoran la oferta",
+       "detail": "Se revisa en el cierre de invierno 2017/18 (si cumples: Junta +2; si no: Junta -3)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "negociar un punto intermedio"
+    },
+    {
+     "id": "rechazar",
+     "label": "Rechazar: Rubén Pérez no se vende",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -6,
+       "label": "Junta -6",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 3,
+       "label": "Afición +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "rechazar la venta, polémico",
+     "profile": "controversial"
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.648217+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:02:44.710696+00:00"
+   },
+   "player": {
+    "id": "190156",
+    "name": "Rubén Pérez"
+   },
+   "aiSubject": "Objeto de venta Rubén Pérez"
+  },
+  {
+   "id": "msg-6e00db5ec1",
+   "key": "risk:cantera:1:summer",
+   "kind": "risk",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Un reto está en peligro: Identidad de cantera",
+   "body": "Entrenador, en esta situación al límite del reto identidad de cantera con tres jugadores sub-21 necesarios, espero que comprenda la urgencia. Necesitamos dar un paso adelante y comprometernos a cumplir este objetivo para fortalecer nuestra plantilla de raíz.",
+   "templateBody": "Me llegan los números de «Identidad de cantera»: 3 sub-21 en plantilla (mínimo 3). Va justo al límite. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "facts": [
+    "Reto «Identidad de cantera»: 3 sub-21 en plantilla (mínimo 3).",
+    "Estado: al límite."
+   ],
+   "options": [
+    {
+     "id": "cumplir",
+     "label": "Comprometerse a cumplirlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "rule_ok",
+       "text": "Cumplir el reto «Identidad de cantera»",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "target": "cantera",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -7,
+         "label": "Junta -7",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Cumplir el reto «Identidad de cantera»",
+       "detail": "Se revisa en el cierre de invierno 2017/18 (si cumples: Junta +4; si no: Junta -7)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "margen",
+     "label": "Pedir margen a la junta",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "asumir",
+     "label": "Asumir el riesgo: «Lo primero es competir»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.646827+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:02:21.804071+00:00"
+   },
+   "rule": {
+    "id": "cantera",
+    "title": "Identidad de cantera"
+   },
+   "aiSubject": "Objetivos de Identidad de Cantera"
+  },
+  {
+   "id": "msg-eb50fc7f5c",
+   "key": "risk:plantilla:1:summer",
+   "kind": "risk",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Un reto está en peligro: Tamaño y edad de la plantilla",
+   "body": "Entrenador, el reto de tener una plantilla joven y sólida está en riesgo. Necesito tu aporte para manejar este problema sin comprometer los objetivos del equipo.",
+   "templateBody": "Me llegan los números de «Tamaño y edad de la plantilla»: 21 jugadores, 2 mayores de 30. Va justo al límite. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "facts": [
+    "Reto «Tamaño y edad de la plantilla»: 21 jugadores, 2 mayores de 30.",
+    "Estado: al límite."
+   ],
+   "options": [
+    {
+     "id": "cumplir",
+     "label": "Comprometerse a cumplirlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "rule_ok",
+       "text": "Cumplir el reto «Tamaño y edad de la plantilla»",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "target": "plantilla",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -7,
+         "label": "Junta -7",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Cumplir el reto «Tamaño y edad de la plantilla»",
+       "detail": "Se revisa en el cierre de invierno 2017/18 (si cumples: Junta +4; si no: Junta -7)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "margen",
+     "label": "Pedir margen a la junta",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "asumir",
+     "label": "Asumir el riesgo: «Lo primero es competir»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.460865+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:01:59.245278+00:00"
+   },
+   "rule": {
+    "id": "plantilla",
+    "title": "Tamaño y edad de la plantilla"
+   },
+   "aiSubject": "Evaluación de plantilla"
+  },
+  {
+   "id": "msg-493a37b75c",
+   "key": "contract:220414:1",
+   "kind": "contract",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El contrato de Diego Rico se acaba",
+   "body": "Entrenador, tras la conclusión del contrato de Diego Rico, tenemos una situación que abordar en términos de su renovación o cuestión. El jugador tiene un alto nivel y el club necesita mantener a jugadores importantes como él.",
+   "templateBody": "Represento a Diego Rico. Su contrato termina en 2018 y todavía no hemos hablado de renovar. Tiene ofertas y no va a esperar eternamente. ¿Qué planes tiene el club para él?",
+   "facts": [
+    "Diego Rico (LB, CB, 24 años, media 76, Importante) acaba contrato en 2018.",
+    "Cobra 6 mil €/semana."
+   ],
+   "options": [
+    {
+     "id": "renovar",
+     "label": "Renovar: sentarse a negociar una subida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a Diego Rico",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "220414",
+        "name": "Diego Rico"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -6,
+         "label": "Vestuario -6",
+         "tone": "down"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -3,
+         "label": "Afición -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a Diego Rico",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Vestuario +4, Afición +2; si no: Vestuario -6, Afición -3)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "controversial"
+    },
+    {
+     "id": "vender",
+     "label": "Venderle en invierno para no perderle gratis",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a Diego Rico antes del cierre de invierno",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "220414",
+        "name": "Diego Rico"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -4,
+         "label": "Junta -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a Diego Rico antes del cierre de invierno",
+       "detail": "Se revisa en el cierre de invierno 2017/18 (si cumples: Junta +4; si no: Junta -4)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "libre",
+     "label": "Dejar que se vaya libre al final",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -2,
+       "label": "Afición -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "chain",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "msg": {
+        "sender": "agent",
+        "subject": "Vuelvo a escribirle por Diego Rico",
+        "body": "Hace unos meses decidió dejar que Diego Rico se marchase libre al final. Ahora un club pregunta por él y le doy una última oportunidad: ¿sigue pensando lo mismo?",
+        "facts": [
+         "Decisión anterior: dejar que Diego Rico se fuese libre al acabar su contrato (2018)."
+        ],
+        "options": [
+         {
+          "id": "igual",
+          "label": "Sí: que se vaya libre",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 1,
+            "label": "Junta +1",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": -1,
+            "label": "Vestuario -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "mantener la decisión con calma",
+          "profile": "calm"
+         },
+         {
+          "id": "renovar",
+          "label": "Última oferta de renovación",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": 2,
+            "label": "Vestuario +2",
+            "tone": "up"
+           },
+           {
+            "t": "promise",
+            "kind": "renew",
+            "text": "Renovar a Diego Rico",
+            "due": {
+             "offset": 1,
+             "moment": "end"
+            },
+            "target": null,
+            "player": {
+             "id": "220414",
+             "name": "Diego Rico"
+            },
+            "onKept": [
+             {
+              "t": "meter",
+              "m": "dressing",
+              "d": 3,
+              "label": "Vestuario +3",
+              "tone": "up"
+             }
+            ],
+            "onBroken": [
+             {
+              "t": "meter",
+              "m": "dressing",
+              "d": -4,
+              "label": "Vestuario -4",
+              "tone": "down"
+             }
+            ],
+            "extra": {},
+            "label": "Promesa: Renovar a Diego Rico",
+            "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Vestuario +3; si no: Vestuario -4)",
+            "tone": "promise"
+           }
+          ],
+          "stance": "prometer una renovación",
+          "profile": "ambitious"
+         },
+         {
+          "id": "vender",
+          "label": "Venderle ya por lo que den",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 2,
+            "label": "Junta +2",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "fans",
+            "d": -1,
+            "label": "Afición -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "vender ya"
+         }
+        ]
+       },
+       "label": "Agente volverá a escribirte",
+       "detail": "En el cierre de invierno 2017/18",
+       "tone": "info"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.460684+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:01:39.464368+00:00"
+   },
+   "player": {
+    "id": "220414",
+    "name": "Diego Rico"
+   },
+   "aiSubject": "Negociación de Diego Rico"
+  },
+  {
+   "id": "msg-1ee1a5ad39",
+   "key": "contract:210333:1",
+   "kind": "contract",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El contrato de A. Szymanowski se acaba",
+   "body": "Entrenador, necesito tu opinión sobre renovar a A. Szymanowski para mantener la estabilidad del equipo después de su final de contrato en el año que viene.",
+   "templateBody": "Represento a A. Szymanowski. Su contrato termina en 2018 y todavía no hemos hablado de renovar. Tiene ofertas y no va a esperar eternamente. ¿Qué planes tiene el club para él?",
+   "facts": [
+    "A. Szymanowski (LW, LM, RW, 28 años, media 77, Importante) acaba contrato en 2018.",
+    "Cobra 25 mil €/semana."
+   ],
+   "options": [
+    {
+     "id": "renovar",
+     "label": "Renovar: sentarse a negociar una subida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a A. Szymanowski",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "210333",
+        "name": "A. Szymanowski"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -6,
+         "label": "Vestuario -6",
+         "tone": "down"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -3,
+         "label": "Afición -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a A. Szymanowski",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Vestuario +4, Afición +2; si no: Vestuario -6, Afición -3)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "controversial"
+    },
+    {
+     "id": "vender",
+     "label": "Venderle en invierno para no perderle gratis",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a A. Szymanowski antes del cierre de invierno",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "210333",
+        "name": "A. Szymanowski"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -4,
+         "label": "Junta -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a A. Szymanowski antes del cierre de invierno",
+       "detail": "Se revisa en el cierre de invierno 2017/18 (si cumples: Junta +4; si no: Junta -4)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "libre",
+     "label": "Dejar que se vaya libre al final",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -2,
+       "label": "Afición -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "chain",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "msg": {
+        "sender": "agent",
+        "subject": "Vuelvo a escribirle por A. Szymanowski",
+        "body": "Hace unos meses decidió dejar que A. Szymanowski se marchase libre al final. Ahora un club pregunta por él y le doy una última oportunidad: ¿sigue pensando lo mismo?",
+        "facts": [
+         "Decisión anterior: dejar que A. Szymanowski se fuese libre al acabar su contrato (2018)."
+        ],
+        "options": [
+         {
+          "id": "igual",
+          "label": "Sí: que se vaya libre",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 1,
+            "label": "Junta +1",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": -1,
+            "label": "Vestuario -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "mantener la decisión con calma",
+          "profile": "calm"
+         },
+         {
+          "id": "renovar",
+          "label": "Última oferta de renovación",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": 2,
+            "label": "Vestuario +2",
+            "tone": "up"
+           },
+           {
+            "t": "promise",
+            "kind": "renew",
+            "text": "Renovar a A. Szymanowski",
+            "due": {
+             "offset": 1,
+             "moment": "end"
+            },
+            "target": null,
+            "player": {
+             "id": "210333",
+             "name": "A. Szymanowski"
+            },
+            "onKept": [
+             {
+              "t": "meter",
+              "m": "dressing",
+              "d": 3,
+              "label": "Vestuario +3",
+              "tone": "up"
+             }
+            ],
+            "onBroken": [
+             {
+              "t": "meter",
+              "m": "dressing",
+              "d": -4,
+              "label": "Vestuario -4",
+              "tone": "down"
+             }
+            ],
+            "extra": {},
+            "label": "Promesa: Renovar a A. Szymanowski",
+            "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Vestuario +3; si no: Vestuario -4)",
+            "tone": "promise"
+           }
+          ],
+          "stance": "prometer una renovación",
+          "profile": "ambitious"
+         },
+         {
+          "id": "vender",
+          "label": "Venderle ya por lo que den",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 2,
+            "label": "Junta +2",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "fans",
+            "d": -1,
+            "label": "Afición -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "vender ya"
+         }
+        ]
+       },
+       "label": "Agente volverá a escribirte",
+       "detail": "En el cierre de invierno 2017/18",
+       "tone": "info"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.460429+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:01:19.129929+00:00"
+   },
+   "player": {
+    "id": "210333",
+    "name": "A. Szymanowski"
+   },
+   "aiSubject": "Reunión de fin de temporada"
+  },
+  {
+   "id": "msg-6e451345e9",
+   "key": "offer:1:summer",
+   "kind": "offer",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "Oferta de Athletic Club de Bilbao por A. Szymanowski",
+   "body": "Entrenador, A. Szymanowski está por encima del valor mínimo solicitado. Seguiremos con mi regla 'Vender a tus estrellas'.",
+   "templateBody": "Le escribo como agente de A. Szymanowski. Athletic Club de Bilbao ha puesto sobre la mesa 8,6 M€ y a mi representado le seduce la idea. Necesito saber si el club está dispuesto a escuchar o si cuenta con él para lo que queda de temporada.",
+   "facts": [
+    "Athletic Club de Bilbao ofrece 8,6 M€ por A. Szymanowski (LW, LM, RW, 28 años, media 77, valor 7 M€).",
+    "Es 1.23 veces su valor de mercado.",
+    "Dato interno del entrenador (no lo menciones como tuyo): su regla «Vender a tus estrellas» pide al menos 1.75× el valor; la oferta no llega."
+   ],
+   "options": [
+    {
+     "id": "rechazar",
+     "label": "Rechazar: «No está en venta»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 4,
+       "label": "Afición +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "rule",
+       "kind": "no_sell",
+       "player": {
+        "id": "210333",
+        "name": "A. Szymanowski"
+       },
+       "until": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "text": "No puedes vender a A. Szymanowski hasta el cierre de invierno 2017/18",
+       "label": "Regla: No puedes vender a A. Szymanowski hasta el cierre de invierno 2017/18",
+       "tone": "rule"
+      }
+     ],
+     "profile": "controversial"
+    },
+    {
+     "id": "aceptar",
+     "label": "Aceptar y negociar la venta en el FIFA",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 5,
+       "label": "Junta +5",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -6,
+       "label": "Afición -6",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a A. Szymanowski",
+       "due": {
+        "offset": 1,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "210333",
+        "name": "A. Szymanowski"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -5,
+         "label": "Junta -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a A. Szymanowski",
+       "detail": "Se revisa en el cierre de invierno 2017/18 (si cumples: Junta +4; si no: Junta -5)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "subir",
+     "label": "Pedir más dinero y dejar que el club comprador decida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.460103+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:00:33.411470+00:00"
+   },
+   "player": {
+    "id": "210333",
+    "name": "A. Szymanowski"
+   },
+   "offer": {
+    "club": "Athletic Club de Bilbao",
+    "amount": 8600000
+   },
+   "aiSubject": "Vendedor de estrellas"
+  },
+  {
+   "id": "msg-93940e6da2",
+   "key": "chain:ch-70de49acc9",
+   "kind": "chain",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "Vuelvo a escribirle por Rubén Pérez",
+   "body": "Entrenador, la situación de Rubén Pérez sigue siendo una incógnita. ¿Podrías evaluar si hay posibilidades de renovarlo o vender al menos en parte su fichaje? Estamos viendo mejoría en el equipo gracias a algunos retoques que hemos realizado.",
+   "templateBody": "Hace unos meses decidió dejar que Rubén Pérez se marchase libre al final. Ahora un club pregunta por él y le doy una última oportunidad: ¿sigue pensando lo mismo?",
+   "facts": [
+    "Decisión anterior: dejar que Rubén Pérez se fuese libre al acabar su contrato (2017)."
+   ],
+   "options": [
+    {
+     "id": "igual",
+     "label": "Sí: que se vaya libre",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -1,
+       "label": "Vestuario -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "mantener la decisión con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "renovar",
+     "label": "Última oferta de renovación",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a Rubén Pérez",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "190156",
+        "name": "Rubén Pérez"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 3,
+         "label": "Vestuario +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -4,
+         "label": "Vestuario -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a Rubén Pérez",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Vestuario +3; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer una renovación",
+     "profile": "ambitious"
+    },
+    {
+     "id": "vender",
+     "label": "Venderle ya por lo que den",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -1,
+       "label": "Afición -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "vender ya"
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.459126+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T16:00:13.253946+00:00"
+   },
+   "aiSubject": "Objeto del mensaje"
+  },
+  {
+   "id": "msg-eabe967dcc",
+   "key": "chain:ch-d82a7fb5dc",
+   "kind": "chain",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "Vuelvo a escribirle por Insua",
+   "body": "Entrenador, como sabes el CD Leganés está en una situación crítica respecto al cupo de extracomunitarios. Nuestro objetivo es cumplir con los retos planteados y mantenernos en él a pesar del desgaste actual. Necesitamos reforzar nuestra cantera y generar un poco más de confianza entre la afición. ¿Qué te parece si seguimos este camino? Recuerda, somos una entidad ambiciosa.",
+   "templateBody": "Hace unos meses decidió dejar que Insua se marchase libre al final. Ahora un club pregunta por él y le doy una última oportunidad: ¿sigue pensando lo mismo?",
+   "facts": [
+    "Decisión anterior: dejar que Insua se fuese libre al acabar su contrato (2017)."
+   ],
+   "options": [
+    {
+     "id": "igual",
+     "label": "Sí: que se vaya libre",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -1,
+       "label": "Vestuario -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "mantener la decisión con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "renovar",
+     "label": "Última oferta de renovación",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a Insua",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "207431",
+        "name": "Insua"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 3,
+         "label": "Vestuario +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -4,
+         "label": "Vestuario -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a Insua",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Vestuario +3; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer una renovación",
+     "profile": "ambitious"
+    },
+    {
+     "id": "vender",
+     "label": "Venderle ya por lo que den",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -1,
+       "label": "Afición -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "vender ya"
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.459076+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:59:52.420372+00:00"
+   },
+   "aiSubject": "Objetivos para la próxima temporada"
+  },
+  {
+   "id": "msg-d66d6815b9",
+   "key": "closure:0:end",
+   "kind": "closure",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Balance de final de temporada",
+   "body": "Entrenador, en esta final de temporada ha cumplido el reto del 'Cupo de extracomunitarios'. Ahora es momento de comprometernos entre los primeros doce y seguir con un proyecto ambicioso. Gracias por tu trabajo, vamos a superar este objetivo.",
+   "templateBody": "La temporada 2016/17 ha terminado y no ha apuntado la clasificación final en el Editor. Hablemos de lo que viene. Hablemos de la próxima temporada.",
+   "facts": [
+    "Momento: final de temporada 2016/17.",
+    "Lo previsto por la media del once era el 14º.",
+    "Promesas cumplidas: Cumplir el reto «Cupo de extracomunitarios».",
+    "Confianza de la junta: 43/100."
+   ],
+   "options": [
+    {
+     "id": "dinero",
+     "label": "Pedir más presupuesto para el verano",
+     "effects": [
+      {
+       "t": "budget",
+       "amount": 330000,
+       "label": "Presupuesto +330 mil €",
+       "detail": "330 mil € más para fichajes, solo durante el mercado en que respondes: lo que no gastes se retira al cerrarlo",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "ambicion",
+     "label": "Comprometerse: acabar entre los 13 primeros la próxima temporada",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      },
+      {
+       "t": "objective",
+       "text": "Acabar entre los 13 primeros",
+       "check": {
+        "kind": "position",
+        "max": 13
+       },
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 8,
+         "label": "Junta +8",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 4,
+         "label": "Afición +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -8,
+         "label": "Junta -8",
+         "tone": "down"
+        }
+       ],
+       "label": "Objetivo extra de la junta: Acabar entre los 13 primeros",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +8, Afición +4; si no: Junta -8)",
+       "tone": "objective"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "continuidad",
+     "label": "Pedir continuidad al proyecto",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ],
+     "profile": "calm"
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.458499+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:59:23.961422+00:00"
+   },
+   "closure": {
+    "offset": 0,
+    "moment": "end"
+   },
+   "mood": "sin datos",
+   "aiSubject": "Objetivos para la próxima temporada"
+  },
+  {
+   "id": "msg-ef40aa3d56",
+   "key": "follow:pr-ccb6f26937",
+   "kind": "promise_kept",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Promesa cumplida: Cumplir el reto «Cupo de extracomunitarios»",
+   "body": "Entrenador, muy buen trabajo en el cumplimiento del reto de cupo extracomunitario. Es un hito importante para nosotros. Vamos a seguir trabajando duro y manteniendo esa ambición que tanto te aprecio.",
+   "templateBody": "Se ha cumplido lo prometido: cumplir el reto «Cupo de extracomunitarios». El reto se cumple. Se valora que cumpla su palabra.",
+   "facts": [
+    "Promesa cumplida: Cumplir el reto «Cupo de extracomunitarios». El reto se cumple."
+   ],
+   "options": [
+    {
+     "id": "gracias",
+     "label": "Agradecer la confianza",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "profile": "calm"
+    },
+    {
+     "id": "publico",
+     "label": "Hacerlo público en rueda de prensa",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -1,
+       "label": "Vestuario -1",
+       "tone": "down"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:58:33.421910+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:59:00.982208+00:00"
+   },
+   "aiSubject": "Cumplir el reto Cupo extracomunitario"
+  },
+  {
+   "id": "msg-906031e8b2",
+   "key": "risk:extracomunitarios:0:winter",
+   "kind": "risk",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Un reto está en peligro: Cupo de extracomunitarios",
+   "body": "Como presidente, el reto de Cupo de extracomunitarios está al límite. Hemos avanzado en dos plazas, pero falta poco. ¿Qué estrategia sugieres para cumplirlo? Juntos podemos superarlo.",
+   "templateBody": "Me llegan los números de «Cupo de extracomunitarios»: 6 de 7 plazas de extracomunitario. Va justo al límite. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "facts": [
+    "Reto «Cupo de extracomunitarios»: 6 de 7 plazas de extracomunitario.",
+    "Estado: al límite."
+   ],
+   "options": [
+    {
+     "id": "cumplir",
+     "label": "Comprometerse a cumplirlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "rule_ok",
+       "text": "Cumplir el reto «Cupo de extracomunitarios»",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": "extracomunitarios",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -7,
+         "label": "Junta -7",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Cumplir el reto «Cupo de extracomunitarios»",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Junta +4; si no: Junta -7)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "margen",
+     "label": "Pedir margen a la junta",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "asumir",
+     "label": "Asumir el riesgo: «Lo primero es competir»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-14T15:57:47.273903+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "cumplir",
+    "label": "Comprometerse a cumplirlo",
+    "at": "2026-12-14T15:57:55.480037+00:00",
+    "applied": [
+     "Junta +3",
+     "Promesa abierta: Cumplir el reto «Cupo de extracomunitarios»"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:58:40.994832+00:00"
+   },
+   "rule": {
+    "id": "extracomunitarios",
+    "title": "Cupo de extracomunitarios"
+   },
+   "aiSubject": "Reto de cupo extracomunitario"
+  },
+  {
+   "id": "msg-91ac62d9af",
+   "key": "risk:cantera:0:winter",
+   "kind": "risk",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Un reto está en peligro: Identidad de cantera",
+   "body": "Entrenador, el reto 'Identidad de cantera' es un compromiso que debemos cumplir en esta situación crítica. ¿Nos puedes garantizar la presencia mínima requerida? Lo primero será competir.",
+   "templateBody": "Me llegan los números de «Identidad de cantera»: 3 sub-21 en plantilla (mínimo 3). Va justo al límite. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "facts": [
+    "Reto «Identidad de cantera»: 3 sub-21 en plantilla (mínimo 3).",
+    "Estado: al límite."
+   ],
+   "options": [
+    {
+     "id": "cumplir",
+     "label": "Comprometerse a cumplirlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "rule_ok",
+       "text": "Cumplir el reto «Identidad de cantera»",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": "cantera",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -7,
+         "label": "Junta -7",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Cumplir el reto «Identidad de cantera»",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Junta +4; si no: Junta -7)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "margen",
+     "label": "Pedir margen a la junta",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "asumir",
+     "label": "Asumir el riesgo: «Lo primero es competir»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-14T15:57:47.273778+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "margen",
+    "label": "Pedir margen a la junta",
+    "at": "2026-12-14T15:57:56.858370+00:00",
+    "applied": [
+     "Junta -4"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:58:27.130293+00:00"
+   },
+   "rule": {
+    "id": "cantera",
+    "title": "Identidad de cantera"
+   },
+   "aiSubject": "Cumplimiento del reto identidad de cantera"
+  },
+  {
+   "id": "msg-4d3425377d",
+   "key": "offer:0:winter",
+   "kind": "offer",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "Oferta de FC Barcelona por Gabriel",
+   "body": "El FC Barcelona ofrece 10,2M€ por Gabriel. Su regla pide al menos un 1.75× su valor; la oferta no cumple.",
+   "templateBody": "Le escribo como agente de Gabriel. FC Barcelona ha puesto sobre la mesa 10,2 M€ y a mi representado le seduce la idea. Necesito saber si el club está dispuesto a escuchar o si cuenta con él para lo que queda de temporada.",
+   "facts": [
+    "FC Barcelona ofrece 10,2 M€ por Gabriel (CM, CAM, CDM, ST, 23 años, media 77, valor 7,4 M€).",
+    "Es 1.38 veces su valor de mercado.",
+    "Dato interno del entrenador (no lo menciones como tuyo): su regla «Vender a tus estrellas» pide al menos 1.75× el valor; la oferta no llega."
+   ],
+   "options": [
+    {
+     "id": "rechazar",
+     "label": "Rechazar: «No está en venta»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 4,
+       "label": "Afición +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "rule",
+       "kind": "no_sell",
+       "player": {
+        "id": "208141",
+        "name": "Gabriel"
+       },
+       "until": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "text": "No puedes vender a Gabriel hasta el final de temporada 2016/17",
+       "label": "Regla: No puedes vender a Gabriel hasta el final de temporada 2016/17",
+       "tone": "rule"
+      }
+     ],
+     "profile": "controversial"
+    },
+    {
+     "id": "aceptar",
+     "label": "Aceptar y negociar la venta en el FIFA",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 5,
+       "label": "Junta +5",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -6,
+       "label": "Afición -6",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a Gabriel",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "208141",
+        "name": "Gabriel"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -5,
+         "label": "Junta -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a Gabriel",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Junta +4; si no: Junta -5)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "subir",
+     "label": "Pedir más dinero y dejar que el club comprador decida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-14T15:57:47.273538+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "subir",
+    "label": "Pedir más dinero y dejar que el club comprador decida",
+    "at": "2026-12-14T15:57:58.280096+00:00",
+    "applied": [
+     "Junta +2",
+     "Vestuario -2"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:58:13.159491+00:00"
+   },
+   "player": {
+    "id": "208141",
+    "name": "Gabriel"
+   },
+   "offer": {
+    "club": "FC Barcelona",
+    "amount": 10250000
+   },
+   "aiSubject": "Vendemos a Gabriel"
+  },
+  {
+   "id": "msg-b4a2f260ae",
+   "key": "closure:0:winter",
+   "kind": "closure",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Reunión de mitad de temporada",
+   "body": "Entrenador, para mantener la confianza actual es clave terminar entre los primeros quince. Propongo fijar este objetivo con medidas específicas.",
+   "templateBody": "Hacemos balance a mitad de temporada. No ha apuntado la clasificación en el Editor, así que hablo de oídas. Quiero saber qué plan tiene para la segunda vuelta.",
+   "facts": [
+    "Momento: cierre de invierno 2016/17.",
+    "Lo previsto por la media del once era el 15º.",
+    "Confianza de la junta: 50/100."
+   ],
+   "options": [
+    {
+     "id": "objetivo",
+     "label": "Fijar objetivo: acabar entre los 15 primeros",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "position",
+       "text": "Acabar entre los 15 primeros",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": 15,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 6,
+         "label": "Junta +6",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -6,
+         "label": "Junta -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Acabar entre los 15 primeros",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Junta +6; si no: Junta -6)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "fichaje",
+     "label": "Pedir un fichaje para dar un paso más",
+     "effects": [
+      {
+       "t": "budget",
+       "amount": 330000,
+       "label": "Presupuesto +330 mil €",
+       "detail": "330 mil € más para fichajes, solo durante el mercado en que respondes: lo que no gastes se retira al cerrarlo",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "rumbo",
+     "label": "Seguir igual y pasar la siguiente ronda de copa",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "word",
+       "text": "Pasar la siguiente ronda de copa",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": null,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 3,
+         "label": "Junta +3",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -4,
+         "label": "Junta -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "wkind": "cup_round",
+        "sender": "president"
+       },
+       "label": "Promesa de palabra: Pasar la siguiente ronda de copa",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Junta +3, Afición +3; si no: Junta -4). Es de palabra: al vencer te preguntarán si la cumpliste",
+       "tone": "promise",
+       "word": true
+      }
+     ],
+     "stance": "seguir igual y prometer pasar de ronda en copa",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-14T15:57:47.272373+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "fichaje",
+    "label": "Pedir un fichaje para dar un paso más",
+    "at": "2026-12-14T15:58:00.192288+00:00",
+    "applied": [
+     "Presupuesto +330 mil €",
+     "Junta -2"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:57:59.244269+00:00"
+   },
+   "closure": {
+    "offset": 0,
+    "moment": "winter"
+   },
+   "mood": "sin datos",
+   "aiSubject": "Objetivo de clasificación"
+  },
+  {
+   "id": "msg-ca9759b6a8",
+   "key": "boardsale:0",
+   "kind": "board_sale",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "La junta quiere escuchar ofertas por Rubén Pérez",
+   "body": "El equipo necesita al jugador, pero la junta tiene confianza en mí. Si el club puede subir a los 8,6M€, acepto venderlo. Pero está claro que no se vende por menos de ahí.",
+   "templateBody": "Real Sociedad ofrece 7,2 M€ por Rubén Pérez. Las cuentas mandan y la junta quiere que lo escuche en serio. ¿Qué hacemos?",
+   "facts": [
+    "Oferta de Real Sociedad: 7,2 M€ por Rubén Pérez (CDM, CM, 27 años, media 77, valor 6,5 M€).",
+    "Confianza de la junta: 50/100."
+   ],
+   "options": [
+    {
+     "id": "aceptar",
+     "label": "Aceptar: vender a Rubén Pérez en el FIFA",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -1,
+       "label": "Vestuario -1",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a Rubén Pérez",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "190156",
+        "name": "Rubén Pérez"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 3,
+         "label": "Junta +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -6,
+         "label": "Junta -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a Rubén Pérez",
+       "detail": "Se revisa en el cierre de invierno 2016/17 (si cumples: Junta +3; si no: Junta -6)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "aceptar la venta con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "negociar",
+     "label": "Negociar: venderlo solo si suben a 8,6 M€",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a Rubén Pérez si mejoran la oferta",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "190156",
+        "name": "Rubén Pérez"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -3,
+         "label": "Junta -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a Rubén Pérez si mejoran la oferta",
+       "detail": "Se revisa en el cierre de invierno 2016/17 (si cumples: Junta +2; si no: Junta -3)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "negociar un punto intermedio"
+    },
+    {
+     "id": "rechazar",
+     "label": "Rechazar: Rubén Pérez no se vende",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -6,
+       "label": "Junta -6",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 3,
+       "label": "Afición +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "rechazar la venta, polémico",
+     "profile": "controversial"
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:56:18.774745+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "rechazar",
+    "label": "Rechazar: Rubén Pérez no se vende",
+    "at": "2026-12-14T15:58:01.306577+00:00",
+    "applied": [
+     "Junta -6",
+     "Afición +3",
+     "Vestuario +1"
+    ],
+    "profile": "controversial"
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:56:39.574650+00:00"
+   },
+   "player": {
+    "id": "190156",
+    "name": "Rubén Pérez"
+   },
+   "aiSubject": "Oferta por Rubén Pérez"
+  },
+  {
+   "id": "msg-0af472bf50",
+   "key": "risk:extracomunitarios:0:summer",
+   "kind": "risk",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Un reto está en peligro: Cupo de extracomunitarios",
+   "body": "El CD Leganés se encuentra al límite en el reto de extracomunitario. Como presidente, me toca asumir el riesgo: lo primero es competir.",
+   "templateBody": "Me llegan los números de «Cupo de extracomunitarios»: 6 de 7 plazas de extracomunitario. Va justo al límite. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "facts": [
+    "Reto «Cupo de extracomunitarios»: 6 de 7 plazas de extracomunitario.",
+    "Estado: al límite."
+   ],
+   "options": [
+    {
+     "id": "cumplir",
+     "label": "Comprometerse a cumplirlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "rule_ok",
+       "text": "Cumplir el reto «Cupo de extracomunitarios»",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "target": "extracomunitarios",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -7,
+         "label": "Junta -7",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Cumplir el reto «Cupo de extracomunitarios»",
+       "detail": "Se revisa en el cierre de invierno 2016/17 (si cumples: Junta +4; si no: Junta -7)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "margen",
+     "label": "Pedir margen a la junta",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "asumir",
+     "label": "Asumir el riesgo: «Lo primero es competir»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:56:18.773944+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "asumir",
+    "label": "Asumir el riesgo: «Lo primero es competir»",
+    "at": "2026-12-14T15:58:02.925598+00:00",
+    "applied": [
+     "Junta -3",
+     "Afición +2"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:56:28.325286+00:00"
+   },
+   "rule": {
+    "id": "extracomunitarios",
+    "title": "Cupo de extracomunitarios"
+   },
+   "aiSubject": "Reto de extracomunitarios"
+  },
+  {
+   "id": "msg-2e4e65395e",
+   "key": "rivals:auto",
+   "kind": "rivals_pick",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "Elige a vuestros rivales",
+   "body": "Míster, en la grada queremos saber contra quién se juega de verdad. Le proponemos los clubes más cercanos (Getafe CF, AD Alcorcón, Real Madrid) y los más fuertes de la zona. Marque uno o varios: esos partidos serán nuestros derbis.",
+   "templateBody": "Míster, en la grada queremos saber contra quién se juega de verdad. Le proponemos los clubes más cercanos (Getafe CF, AD Alcorcón, Real Madrid) y los más fuertes de la zona. Marque uno o varios: esos partidos serán nuestros derbis.",
+   "facts": [
+    "Propuestos: Getafe CF, AD Alcorcón, Real Madrid, Atlético Madrid, Rayo Vallecano."
+   ],
+   "options": [
+    {
+     "id": "confirm",
+     "label": "Confirmar rivales",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:54:38.481589+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "confirm",
+    "label": "Rivales: Getafe CF",
+    "at": "2026-12-14T15:58:07.873751+00:00",
+    "applied": [
+     "Afición +1"
+    ],
+    "clubs": [
+     "Getafe CF"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "pick": {
+    "clubs": [
+     {
+      "club": "Getafe CF",
+      "city": "Getafe",
+      "distanceKm": 4,
+      "best11": 74,
+      "group": "near",
+      "reason": "Cercano: Getafe, a 4 km de Leganés"
+     },
+     {
+      "club": "AD Alcorcón",
+      "city": "Alcorcón",
+      "distanceKm": 5,
+      "best11": 71,
+      "group": "near",
+      "reason": "Cercano: Alcorcón, a 5 km de Leganés"
+     },
+     {
+      "club": "Real Madrid",
+      "city": "Madrid",
+      "distanceKm": 11,
+      "best11": 88,
+      "group": "near",
+      "reason": "Cercano: Madrid, a 11 km de Leganés"
+     },
+     {
+      "club": "Atlético Madrid",
+      "city": "Madrid",
+      "distanceKm": 11,
+      "best11": 85,
+      "group": "top",
+      "reason": "El más potente entre los 8 más cercanos: media del once 85 (Madrid, a 11 km)"
+     },
+     {
+      "club": "Rayo Vallecano",
+      "city": "Madrid",
+      "distanceKm": 11,
+      "best11": 75,
+      "group": "top",
+      "reason": "El más potente entre los 8 más cercanos: media del once 75 (Madrid, a 11 km)"
+     }
+    ],
+    "min": 1,
+    "max": 5,
+    "selected": []
+   },
+   "speaker": "El portavoz de la federación de peñas"
+  },
+  {
+   "id": "msg-a9fb8011e1",
+   "key": "risk:cantera:0:summer",
+   "kind": "risk",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Un reto está en peligro: Identidad de cantera",
+   "body": "El reto Identidad de cantera está al límite. Necesitamos mantener a los tres sub-21 jugadores para cumplirlo. ¿Qué opciones tienes disponibles? #FutbolDeCarrera",
+   "templateBody": "Me llegan los números de «Identidad de cantera»: 3 sub-21 en plantilla (mínimo 3). Va justo al límite. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "facts": [
+    "Reto «Identidad de cantera»: 3 sub-21 en plantilla (mínimo 3).",
+    "Estado: al límite."
+   ],
+   "options": [
+    {
+     "id": "cumplir",
+     "label": "Comprometerse a cumplirlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "rule_ok",
+       "text": "Cumplir el reto «Identidad de cantera»",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "target": "cantera",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -7,
+         "label": "Junta -7",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Cumplir el reto «Identidad de cantera»",
+       "detail": "Se revisa en el cierre de invierno 2016/17 (si cumples: Junta +4; si no: Junta -7)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "margen",
+     "label": "Pedir margen a la junta",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "asumir",
+     "label": "Asumir el riesgo: «Lo primero es competir»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:54:24.303741+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "asumir",
+    "label": "Asumir el riesgo: «Lo primero es competir»",
+    "at": "2026-12-14T15:58:10.985163+00:00",
+    "applied": [
+     "Junta -3",
+     "Afición +2"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:55:46.549975+00:00"
+   },
+   "rule": {
+    "id": "cantera",
+    "title": "Identidad de cantera"
+   },
+   "aiSubject": "Identidad de cantera en peligro"
+  },
+  {
+   "id": "msg-8f5fbb3b4a",
+   "key": "contract:207431:0",
+   "kind": "contract",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El contrato de Insua se acaba",
+   "body": "Insua es vital para nuestro medio centro, su precio no nos dejaría invierno. Sugeriré renovarlo en las próximas semanas.",
+   "templateBody": "Represento a Insua. Su contrato termina en 2017 y todavía no hemos hablado de renovar. Tiene ofertas y no va a esperar eternamente. ¿Qué planes tiene el club para él?",
+   "facts": [
+    "Insua (CB, CDM, 22 años, media 76, Importante) acaba contrato en 2017.",
+    "Cobra 1 mil €/semana."
+   ],
+   "options": [
+    {
+     "id": "renovar",
+     "label": "Renovar: sentarse a negociar una subida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a Insua",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "207431",
+        "name": "Insua"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -6,
+         "label": "Vestuario -6",
+         "tone": "down"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -3,
+         "label": "Afición -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a Insua",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Vestuario +4, Afición +2; si no: Vestuario -6, Afición -3)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "controversial"
+    },
+    {
+     "id": "vender",
+     "label": "Venderle en invierno para no perderle gratis",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a Insua antes del cierre de invierno",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "207431",
+        "name": "Insua"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -4,
+         "label": "Junta -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a Insua antes del cierre de invierno",
+       "detail": "Se revisa en el cierre de invierno 2016/17 (si cumples: Junta +4; si no: Junta -4)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "libre",
+     "label": "Dejar que se vaya libre al final",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -2,
+       "label": "Afición -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "chain",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "msg": {
+        "sender": "agent",
+        "subject": "Vuelvo a escribirle por Insua",
+        "body": "Hace unos meses decidió dejar que Insua se marchase libre al final. Ahora un club pregunta por él y le doy una última oportunidad: ¿sigue pensando lo mismo?",
+        "facts": [
+         "Decisión anterior: dejar que Insua se fuese libre al acabar su contrato (2017)."
+        ],
+        "options": [
+         {
+          "id": "igual",
+          "label": "Sí: que se vaya libre",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 1,
+            "label": "Junta +1",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": -1,
+            "label": "Vestuario -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "mantener la decisión con calma",
+          "profile": "calm"
+         },
+         {
+          "id": "renovar",
+          "label": "Última oferta de renovación",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": 2,
+            "label": "Vestuario +2",
+            "tone": "up"
+           },
+           {
+            "t": "promise",
+            "kind": "renew",
+            "text": "Renovar a Insua",
+            "due": {
+             "offset": 0,
+             "moment": "end"
+            },
+            "target": null,
+            "player": {
+             "id": "207431",
+             "name": "Insua"
+            },
+            "onKept": [
+             {
+              "t": "meter",
+              "m": "dressing",
+              "d": 3,
+              "label": "Vestuario +3",
+              "tone": "up"
+             }
+            ],
+            "onBroken": [
+             {
+              "t": "meter",
+              "m": "dressing",
+              "d": -4,
+              "label": "Vestuario -4",
+              "tone": "down"
+             }
+            ],
+            "extra": {},
+            "label": "Promesa: Renovar a Insua",
+            "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Vestuario +3; si no: Vestuario -4)",
+            "tone": "promise"
+           }
+          ],
+          "stance": "prometer una renovación",
+          "profile": "ambitious"
+         },
+         {
+          "id": "vender",
+          "label": "Venderle ya por lo que den",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 2,
+            "label": "Junta +2",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "fans",
+            "d": -1,
+            "label": "Afición -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "vender ya"
+         }
+        ]
+       },
+       "label": "Agente volverá a escribirte",
+       "detail": "En el cierre de invierno 2016/17",
+       "tone": "info"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:54:24.303591+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "libre",
+    "label": "Dejar que se vaya libre al final",
+    "at": "2026-12-14T15:58:14.072240+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Afición -2",
+     "Junta +1",
+     "Agente volverá a escribirte"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:55:36.201686+00:00"
+   },
+   "player": {
+    "id": "207431",
+    "name": "Insua"
+   },
+   "aiSubject": "Renovación de Insua"
+  },
+  {
+   "id": "msg-35636d9e1e",
+   "key": "contract:190156:0",
+   "kind": "contract",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El contrato de Rubén Pérez se acaba",
+   "body": "Rubén es vital para nosotros en la medular, su renovación será crucial si queremos mantener nuestro buen rendimiento esta temporada.",
+   "templateBody": "Represento a Rubén Pérez. Su contrato termina en 2017 y todavía no hemos hablado de renovar. Tiene ofertas y no va a esperar eternamente. ¿Qué planes tiene el club para él?",
+   "facts": [
+    "Rubén Pérez (CDM, CM, 27 años, media 77, Crucial) acaba contrato en 2017.",
+    "Cobra 20 mil €/semana."
+   ],
+   "options": [
+    {
+     "id": "renovar",
+     "label": "Renovar: sentarse a negociar una subida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a Rubén Pérez",
+       "due": {
+        "offset": 0,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "190156",
+        "name": "Rubén Pérez"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -6,
+         "label": "Vestuario -6",
+         "tone": "down"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -3,
+         "label": "Afición -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a Rubén Pérez",
+       "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Vestuario +4, Afición +2; si no: Vestuario -6, Afición -3)",
+       "tone": "promise"
+      }
+     ],
+     "profile": "controversial"
+    },
+    {
+     "id": "vender",
+     "label": "Venderle en invierno para no perderle gratis",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a Rubén Pérez antes del cierre de invierno",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "190156",
+        "name": "Rubén Pérez"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -4,
+         "label": "Junta -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a Rubén Pérez antes del cierre de invierno",
+       "detail": "Se revisa en el cierre de invierno 2016/17 (si cumples: Junta +4; si no: Junta -4)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "libre",
+     "label": "Dejar que se vaya libre al final",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -2,
+       "label": "Afición -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "chain",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "msg": {
+        "sender": "agent",
+        "subject": "Vuelvo a escribirle por Rubén Pérez",
+        "body": "Hace unos meses decidió dejar que Rubén Pérez se marchase libre al final. Ahora un club pregunta por él y le doy una última oportunidad: ¿sigue pensando lo mismo?",
+        "facts": [
+         "Decisión anterior: dejar que Rubén Pérez se fuese libre al acabar su contrato (2017)."
+        ],
+        "options": [
+         {
+          "id": "igual",
+          "label": "Sí: que se vaya libre",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 1,
+            "label": "Junta +1",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": -1,
+            "label": "Vestuario -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "mantener la decisión con calma",
+          "profile": "calm"
+         },
+         {
+          "id": "renovar",
+          "label": "Última oferta de renovación",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": 2,
+            "label": "Vestuario +2",
+            "tone": "up"
+           },
+           {
+            "t": "promise",
+            "kind": "renew",
+            "text": "Renovar a Rubén Pérez",
+            "due": {
+             "offset": 0,
+             "moment": "end"
+            },
+            "target": null,
+            "player": {
+             "id": "190156",
+             "name": "Rubén Pérez"
+            },
+            "onKept": [
+             {
+              "t": "meter",
+              "m": "dressing",
+              "d": 3,
+              "label": "Vestuario +3",
+              "tone": "up"
+             }
+            ],
+            "onBroken": [
+             {
+              "t": "meter",
+              "m": "dressing",
+              "d": -4,
+              "label": "Vestuario -4",
+              "tone": "down"
+             }
+            ],
+            "extra": {},
+            "label": "Promesa: Renovar a Rubén Pérez",
+            "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Vestuario +3; si no: Vestuario -4)",
+            "tone": "promise"
+           }
+          ],
+          "stance": "prometer una renovación",
+          "profile": "ambitious"
+         },
+         {
+          "id": "vender",
+          "label": "Venderle ya por lo que den",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 2,
+            "label": "Junta +2",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "fans",
+            "d": -1,
+            "label": "Afición -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "vender ya"
+         }
+        ]
+       },
+       "label": "Agente volverá a escribirte",
+       "detail": "En el cierre de invierno 2016/17",
+       "tone": "info"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:54:24.303350+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "libre",
+    "label": "Dejar que se vaya libre al final",
+    "at": "2026-12-14T15:58:15.838467+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Afición -2",
+     "Junta +1",
+     "Agente volverá a escribirte"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:55:27.370478+00:00"
+   },
+   "player": {
+    "id": "190156",
+    "name": "Rubén Pérez"
+   },
+   "aiSubject": "Renovación de Rubén Pérez"
+  },
+  {
+   "id": "msg-adb57e50bf",
+   "key": "offer:0:summer",
+   "kind": "offer",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "Oferta de Athletic Club de Bilbao por A. Szymanowski",
+   "body": "A. Szymanowski sigue en equipo, oferta por él no alcanza los requisitos de valor del entrenador. Seguimos buscando respaldo financiero para su venta.",
+   "templateBody": "Le escribo como agente de A. Szymanowski. Athletic Club de Bilbao ha puesto sobre la mesa 10,2 M€ y a mi representado le seduce la idea. Necesito saber si el club está dispuesto a escuchar o si cuenta con él para lo que queda de temporada.",
+   "facts": [
+    "Athletic Club de Bilbao ofrece 10,2 M€ por A. Szymanowski (LW, LM, RW, 27 años, media 77, valor 7 M€).",
+    "Es 1.46 veces su valor de mercado.",
+    "Dato interno del entrenador (no lo menciones como tuyo): su regla «Vender a tus estrellas» pide al menos 1.75× el valor; la oferta no llega."
+   ],
+   "options": [
+    {
+     "id": "rechazar",
+     "label": "Rechazar: «No está en venta»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 4,
+       "label": "Afición +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "rule",
+       "kind": "no_sell",
+       "player": {
+        "id": "210333",
+        "name": "A. Szymanowski"
+       },
+       "until": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "text": "No puedes vender a A. Szymanowski hasta el cierre de invierno 2016/17",
+       "label": "Regla: No puedes vender a A. Szymanowski hasta el cierre de invierno 2016/17",
+       "tone": "rule"
+      }
+     ],
+     "profile": "controversial"
+    },
+    {
+     "id": "aceptar",
+     "label": "Aceptar y negociar la venta en el FIFA",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 5,
+       "label": "Junta +5",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -6,
+       "label": "Afición -6",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a A. Szymanowski",
+       "due": {
+        "offset": 0,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "210333",
+        "name": "A. Szymanowski"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -5,
+         "label": "Junta -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a A. Szymanowski",
+       "detail": "Se revisa en el cierre de invierno 2016/17 (si cumples: Junta +4; si no: Junta -5)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "subir",
+     "label": "Pedir más dinero y dejar que el club comprador decida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:54:24.303052+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "subir",
+    "label": "Pedir más dinero y dejar que el club comprador decida",
+    "at": "2026-12-14T15:58:17.302061+00:00",
+    "applied": [
+     "Junta +2",
+     "Vestuario -2"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:55:18.850167+00:00"
+   },
+   "player": {
+    "id": "210333",
+    "name": "A. Szymanowski"
+   },
+   "offer": {
+    "club": "Athletic Club de Bilbao",
+    "amount": 10200000
+   },
+   "aiSubject": "Szymanowski: Oferta no aceptada"
+  },
+  {
+   "id": "msg-0ddb067036",
+   "key": "welcome",
+   "kind": "welcome",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Bienvenido al club",
+   "body": "Respeto a tus objetivos como entrenador, mantener el equipo fuera del descenso es nuestro primer reto. Nuestra prioridad será dar minutos a jóvenes para cumplir con la junta y reducir la masa salarial.",
+   "templateBody": "Bienvenido al despacho. Por plantilla nos toca rondar el 18º puesto. Lo que más nos importa: Evitar el descenso en LaLiga Santander; Mantener la masa salarial semanal por debajo de 190.300 €; Dar minutos a 2 jugadores sub-21 de la plantilla. A partir de hoy le iré escribiendo por aquí. Cada decisión que tome tendrá consecuencias.",
+   "facts": [
+    "Club: CD Leganés. Temporada 2016/17.",
+    "La media del once sitúa al equipo 18º en liga.",
+    "Objetivos principales de la junta: Evitar el descenso en LaLiga Santander; Mantener la masa salarial semanal por debajo de 190.300 €; Dar minutos a 2 jugadores sub-21 de la plantilla."
+   ],
+   "options": [
+    {
+     "id": "ambicion",
+     "label": "Prometer ambición: «Vamos a superar lo previsto»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 3,
+       "label": "Afición +3",
+       "tone": "up"
+      }
+     ],
+     "profile": "ambitious"
+    },
+    {
+     "id": "prudencia",
+     "label": "Pedir tiempo: «Es un proyecto a largo plazo»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ]
+    },
+    {
+     "id": "vestuario",
+     "label": "Hablar primero con el vestuario",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 5,
+       "label": "Vestuario +5",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2016/17",
+   "seasonOffset": 0,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-14T15:54:24.301984+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "prudencia",
+    "label": "Pedir tiempo: «Es un proyecto a largo plazo»",
+    "at": "2026-12-14T15:58:20.850651+00:00",
+    "applied": [
+     "Junta -2",
+     "Vestuario +3"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T15:55:01.654983+00:00"
+   },
+   "aiSubject": "Objetivos de prevenir descenso"
+  }
+ ],
+ "events": [],
+ "promises": [
+  {
+   "id": "pr-ccb6f26937",
+   "kind": "rule_ok",
+   "text": "Cumplir el reto «Cupo de extracomunitarios»",
+   "due": {
+    "offset": 0,
+    "moment": "end"
+   },
+   "target": "extracomunitarios",
+   "player": null,
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": 4,
+     "label": "Junta +4",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": -7,
+     "label": "Junta -7",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "kept",
+   "createdAt": "2026-12-14T15:57:55.479996+00:00",
+   "source": {
+    "message": "msg-906031e8b2",
+    "season": "2016/17",
+    "seasonOffset": 0,
+    "window": "winter"
+   },
+   "createdSeason": "2016/17",
+   "createdWindow": "winter",
+   "resolvedAt": "2026-12-14T15:58:33.421695+00:00",
+   "resolvedClosure": {
+    "offset": 0,
+    "moment": "end"
+   },
+   "note": "El reto se cumple",
+   "applied": [
+    "Junta +4"
+   ]
+  }
+ ],
+ "rules": [],
+ "objectives": [],
+ "boardChecks": [
+  {
+   "objective": "Firmar a un jugador del país de la liga para conectar con la afición",
+   "category": null,
+   "status": "failed",
+   "event": "closing",
+   "source": "closing",
+   "season": "2018/19",
+   "note": "Lo contestaste al cerrar la temporada",
+   "at": "2026-12-14T16:33:31.994313+00:00",
+   "counted": true,
+   "countedIn": "final de temporada 2018/19"
+  },
+  {
+   "objective": "Fichar o subir a un juvenil con potencial 80+",
+   "category": null,
+   "status": "failed",
+   "event": "closing",
+   "source": "closing",
+   "season": "2018/19",
+   "note": "Lo contestaste al cerrar la temporada",
+   "at": "2026-12-14T16:33:29.214183+00:00",
+   "counted": true,
+   "countedIn": "final de temporada 2018/19"
+  },
+  {
+   "objective": "Firmar a un jugador del país de la liga para conectar con la afición",
+   "category": null,
+   "status": "done",
+   "event": "closing",
+   "source": "closing",
+   "season": "2017/18",
+   "note": "Lo contestaste al cerrar la temporada",
+   "at": "2026-12-14T16:32:35.568819+00:00",
+   "counted": true,
+   "countedIn": "final de temporada 2017/18"
+  },
+  {
+   "objective": "Fichar o subir a un juvenil con potencial 80+",
+   "category": null,
+   "status": "failed",
+   "event": "closing",
+   "source": "closing",
+   "season": "2017/18",
+   "note": "Lo contestaste al cerrar la temporada",
+   "at": "2026-12-14T16:32:29.858055+00:00",
+   "counted": true,
+   "countedIn": "final de temporada 2017/18"
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-12-14T16:34:02.366237+00:00",
+   "text": "Presidente · Balance de temporada: la junta aplaude: «Pedir más presupuesto para el verano» (Presupuesto +330 mil €, Junta -4)",
+   "season": "2019/20",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T16:33:33.523481+00:00",
+   "text": "Cierre: final de temporada 2018/19",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:33.523467+00:00",
+   "text": "Nueva temporada: los medidores vuelven un 40 % hacia 50 (Junta 34→40, Vestuario 48→49)",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:33.523457+00:00",
+   "text": "Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+» fallado esta temporada (Junta -4)",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:33.523446+00:00",
+   "text": "Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición» fallado esta temporada (Junta -4)",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:33.523434+00:00",
+   "text": "Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición»: no cumplido según tú",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:33.523424+00:00",
+   "text": "Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+»: no cumplido según tú",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:33.523410+00:00",
+   "text": "Reto «Renovaciones de veteranos» no cumplido según tú (Junta -3, Afición -1)",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:33.523393+00:00",
+   "text": "Reto «Vender a tus estrellas» no cumplido según tú (Junta -3, Afición -1)",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:33.518898+00:00",
+   "text": "Cierre: cierre de invierno 2018/19",
+   "season": "2018/19",
+   "window": "winter",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:31.994394+00:00",
+   "text": "Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición»: no cumplido según tú",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:29.214277+00:00",
+   "text": "Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+»: no cumplido según tú",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:26.656373+00:00",
+   "text": "Reto «Renovaciones de veteranos» no cumplido según tú (Junta -3, Afición -1)",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:33:24.835068+00:00",
+   "text": "Reto «Vender a tus estrellas» no cumplido según tú (Junta -3, Afición -1)",
+   "season": "2018/19",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:37.071659+00:00",
+   "text": "Cierre: final de temporada 2017/18",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:37.071648+00:00",
+   "text": "Nueva temporada: los medidores vuelven un 40 % hacia 50 (Junta 46→48, Vestuario 46→48, Afición 52→51)",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:37.071639+00:00",
+   "text": "Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+» fallado esta temporada (Junta -4)",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:37.071630+00:00",
+   "text": "Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición» cumplido esta temporada (Junta +4)",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:37.071622+00:00",
+   "text": "Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición»: cumplido según tú",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:37.071613+00:00",
+   "text": "Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+»: no cumplido según tú",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:37.071603+00:00",
+   "text": "Reto «Renovaciones de veteranos» a medias según tú (Junta -1)",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:37.071589+00:00",
+   "text": "Reto «Vender a tus estrellas» cumplido según tú (Junta +1)",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:35.568881+00:00",
+   "text": "Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición»: cumplido según tú",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:29.858098+00:00",
+   "text": "Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+»: no cumplido según tú",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:24.292892+00:00",
+   "text": "Reto «Renovaciones de veteranos» a medias según tú (Junta -1)",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:32:18.143888+00:00",
+   "text": "Reto «Vender a tus estrellas» cumplido según tú (Junta +1)",
+   "season": "2017/18",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T16:02:09.125224+00:00",
+   "text": "Cierre: cierre de invierno 2017/18",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T15:58:33.459013+00:00",
+   "text": "Cierre: final de temporada 2016/17",
+   "season": "2016/17",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T15:58:33.458998+00:00",
+   "text": "Nueva temporada: los medidores vuelven un 40 % hacia 50 (Junta 43→46, Vestuario 44→46, Afición 54→52)",
+   "season": "2016/17",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T15:58:33.458985+00:00",
+   "text": "Cierra el mercado de invierno: se retiran 330 mil € no gastados del dinero extra de la junta",
+   "season": "2016/17",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T15:58:33.458968+00:00",
+   "text": "Promesa cumplida: Cumplir el reto «Cupo de extracomunitarios» — El reto se cumple (Junta +4)",
+   "season": "2016/17",
+   "window": "end",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T15:58:20.850740+00:00",
+   "text": "Presidente · Bienvenido al club: «Pedir tiempo: «Es un proyecto a largo plazo»» (Junta -2, Vestuario +3)",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:58:17.302223+00:00",
+   "text": "Agente · Oferta de Athletic Club de Bilbao por A. Szymanowski: «Pedir más dinero y dejar que el club comprador decida» (Junta +2, Vestuario -2)",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:58:15.838513+00:00",
+   "text": "Agente · El contrato de Rubén Pérez se acaba: «Dejar que se vaya libre al final» (Vestuario -3, Afición -2, Junta +1, Agente volverá a escribirte)",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:58:14.072282+00:00",
+   "text": "Agente · El contrato de Insua se acaba: «Dejar que se vaya libre al final» (Vestuario -3, Afición -2, Junta +1, Agente volverá a escribirte)",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:58:10.985250+00:00",
+   "text": "Presidente · Un reto está en peligro: Identidad de cantera: «Asumir el riesgo: «Lo primero es competir»» (Junta -3, Afición +2)",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:58:07.873809+00:00",
+   "text": "Rivales de la partida: Getafe CF",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:58:02.925670+00:00",
+   "text": "Presidente · Un reto está en peligro: Cupo de extracomunitarios: «Asumir el riesgo: «Lo primero es competir»» (Junta -3, Afición +2)",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:58:01.306613+00:00",
+   "text": "Presidente · La junta quiere escuchar ofertas por Rubén Pérez: «Rechazar: Rubén Pérez no se vende» (Junta -6, Afición +3, Vestuario +1)",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:58:00.192317+00:00",
+   "text": "Presidente · Reunión de mitad de temporada: «Pedir un fichaje para dar un paso más» (Presupuesto +330 mil €, Junta -2)",
+   "season": "2016/17",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:57:58.280190+00:00",
+   "text": "Agente · Oferta de FC Barcelona por Gabriel: «Pedir más dinero y dejar que el club comprador decida» (Junta +2, Vestuario -2)",
+   "season": "2016/17",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:57:56.858461+00:00",
+   "text": "Presidente · Un reto está en peligro: Identidad de cantera: «Pedir margen a la junta» (Junta -4)",
+   "season": "2016/17",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:57:55.480064+00:00",
+   "text": "Presidente · Un reto está en peligro: Cupo de extracomunitarios: «Comprometerse a cumplirlo» (Junta +3, Promesa abierta: Cumplir el reto «Cupo de extracomunitarios»)",
+   "season": "2016/17",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-14T15:57:47.272679+00:00",
+   "text": "Cierre: cierre de invierno 2016/17",
+   "season": "2016/17",
+   "window": "winter",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-14T15:54:24.301354+00:00",
+   "text": "Empieza la bandeja del despacho",
+   "season": "2016/17",
+   "window": "summer",
+   "kind": "info"
+  }
+ ],
+ "chapters": [
+  {
+   "id": "ch-1cc04d846c",
+   "closure": {
+    "offset": 2,
+    "moment": "end"
+   },
+   "label": "final de temporada 2018/19",
+   "summary": "2018/19, final de temporada: 9º en LaLiga Santander (previsto 14º). Copas: Copa del Rey: campeón. Seguimiento: Reto «Vender a tus estrellas» no cumplido según tú (Junta -3, Afición -1); Reto «Renovaciones de veteranos» no cumplido según tú (Junta -3, Afición -1); Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+»: no cumplido según tú; Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición»: no cumplido según tú; Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición» fallado esta temporada (Junta -4); Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+» fallado esta temporada (Junta -4). Medidores: Junta 34, Vestuario 48, Afición 49.",
+   "at": "2026-12-14T16:33:33.523334+00:00"
+  },
+  {
+   "id": "ch-c297a72bdb",
+   "closure": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "label": "cierre de invierno 2018/19",
+   "summary": "2018/19, cierre de invierno: Medidores: Junta 42, Vestuario 48, Afición 49.",
+   "at": "2026-12-14T16:33:33.518858+00:00"
+  },
+  {
+   "id": "ch-d8014b3e68",
+   "closure": {
+    "offset": 1,
+    "moment": "end"
+   },
+   "label": "final de temporada 2017/18",
+   "summary": "2017/18, final de temporada: 8º en LaLiga Santander (previsto 14º). Seguimiento: Reto «Vender a tus estrellas» cumplido según tú (Junta +1); Reto «Renovaciones de veteranos» a medias según tú (Junta -1); Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+»: no cumplido según tú; Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición»: cumplido según tú; Objetivo de la junta «Firmar a un jugador del país de la liga para conectar con la afición» cumplido esta temporada (Junta +4); Objetivo de la junta «Fichar o subir a un juvenil con potencial 80+» fallado esta temporada (Junta -4). Medidores: Junta 46, Vestuario 46, Afición 52.",
+   "at": "2026-12-14T16:32:37.071533+00:00"
+  },
+  {
+   "id": "ch-d1da400570",
+   "closure": {
+    "offset": 1,
+    "moment": "winter"
+   },
+   "label": "cierre de invierno 2017/18",
+   "summary": "2017/18, cierre de invierno: Medidores: Junta 46, Vestuario 46, Afición 52.",
+   "at": "2026-12-14T16:02:09.125202+00:00"
+  },
+  {
+   "id": "ch-445f4801a0",
+   "closure": {
+    "offset": 0,
+    "moment": "end"
+   },
+   "label": "final de temporada 2016/17",
+   "summary": "2016/17, final de temporada: Decisiones: Un reto está en peligro: Cupo de extracomunitarios → Comprometerse a cumplirlo; Un reto está en peligro: Identidad de cantera → Pedir margen a la junta; Oferta de FC Barcelona por Gabriel → Pedir más dinero y dejar que el club comprador decida; Reunión de mitad de temporada → Pedir un fichaje para dar un paso más; La junta quiere escuchar ofertas por Rubén Pérez → Rechazar: Rubén Pérez no se vende; Un reto está en peligro: Cupo de extracomunitarios → Asumir el riesgo: «Lo primero es competir». Seguimiento: Promesa cumplida: Cumplir el reto «Cupo de extracomunitarios» — El reto se cumple (Junta +4); Cierra el mercado de invierno: se retiran 330 mil € no gastados del dinero extra de la junta. Medidores: Junta 43, Vestuario 44, Afición 54.",
+   "at": "2026-12-14T15:58:33.458900+00:00",
+   "chronicle": {
+    "text": "El Leganés finaliza la temporada cumpliendo el compromiso del 'reto de cupo extracomunitario' planteado por su presidente. A pesar de las críticas, el equipo asumió un riesgo y obtuvo el respaldo de jugadores y aficionados que le sitúan en niveles altos de confianza.",
+    "title": "Leganés cumple reto de cupo extracomunitario",
+    "source": "ai",
+    "at": "2026-12-14T16:01:00.123228+00:00"
+   }
+  },
+  {
+   "id": "ch-5ce8b728eb",
+   "closure": {
+    "offset": 0,
+    "moment": "winter"
+   },
+   "label": "cierre de invierno 2016/17",
+   "summary": "2016/17, cierre de invierno: Medidores: Junta 50, Vestuario 50, Afición 50.",
+   "at": "2026-12-14T15:57:47.272654+00:00"
+  }
+ ],
+ "processed": [
+  {
+   "offset": 0,
+   "moment": "winter"
+  },
+  {
+   "offset": 0,
+   "moment": "end"
+  },
+  {
+   "offset": 1,
+   "moment": "winter"
+  },
+  {
+   "offset": 1,
+   "moment": "end"
+  },
+  {
+   "offset": 2,
+   "moment": "winter"
+  },
+  {
+   "offset": 2,
+   "moment": "end"
+  }
+ ],
+ "fired": [
+  "welcome",
+  "offer:0:summer",
+  "contract:190156:0",
+  "contract:207431:0",
+  "risk:cantera:0:summer",
+  "rivals:auto",
+  "risk:extracomunitarios:0:summer",
+  "boardsale:0",
+  "closure:0:winter",
+  "offer:0:winter",
+  "risk:cantera:0:winter",
+  "risk:extracomunitarios:0:winter",
+  "follow:pr-ccb6f26937",
+  "closure:0:end",
+  "chain:ch-d82a7fb5dc",
+  "chain:ch-70de49acc9",
+  "offer:1:summer",
+  "contract:210333:1",
+  "contract:220414:1",
+  "risk:plantilla:1:summer",
+  "risk:cantera:1:summer",
+  "boardsale:1",
+  "profile:1:summer",
+  "closure:1:winter",
+  "closure:1:end",
+  "closure:2:winter",
+  "closure:2:end"
+ ],
+ "seenMids": [],
+ "snapshot": {
+  "190156": {
+   "name": "Rubén Pérez",
+   "overall": 75,
+   "role": "Rotación",
+   "value": 3170000,
+   "age": 30,
+   "potential": 75,
+   "positions": "CDM, CM",
+   "wage": 24200
+  },
+  "210333": {
+   "name": "A. Szymanowski",
+   "overall": 75,
+   "role": "Importante",
+   "value": 5444000,
+   "age": 30,
+   "potential": 75,
+   "positions": "LW, LM, RW",
+   "wage": 27500
+  },
+  "207431": {
+   "name": "Insua",
+   "overall": 80,
+   "role": "Crucial",
+   "value": 5557000,
+   "age": 25,
+   "potential": 81,
+   "positions": "CB, CDM",
+   "wage": 1200
+  },
+  "208141": {
+   "name": "Gabriel",
+   "overall": 81,
+   "role": "Crucial",
+   "value": 10577000,
+   "age": 25,
+   "potential": 81,
+   "positions": "CM, CAM, CDM, ST",
+   "wage": 1100
+  },
+  "202410": {
+   "name": "Serantes",
+   "overall": 77,
+   "role": "Importante",
+   "value": 3527000,
+   "age": 29,
+   "potential": 77,
+   "positions": "GK",
+   "wage": 24200
+  },
+  "220414": {
+   "name": "Diego Rico",
+   "overall": 77,
+   "role": "Importante",
+   "value": 5330000,
+   "age": 26,
+   "potential": 84,
+   "positions": "LB, CB",
+   "wage": 6600
+  },
+  "199829": {
+   "name": "Timor",
+   "overall": 75,
+   "role": "Rotación",
+   "value": 2571000,
+   "age": 29,
+   "potential": 75,
+   "positions": "CDM, CM",
+   "wage": 16500
+  },
+  "139836": {
+   "name": "C. Medjani",
+   "overall": 73,
+   "role": "Importante",
+   "value": 1205000,
+   "age": 34,
+   "potential": 73,
+   "positions": "CB, CDM",
+   "wage": 4800
+  },
+  "208607": {
+   "name": "M. Mantovani",
+   "overall": 73,
+   "role": "Rotación",
+   "value": 1928000,
+   "age": 33,
+   "potential": 73,
+   "positions": "CB",
+   "wage": 4000
+  },
+  "212060": {
+   "name": "Luciano",
+   "overall": 79,
+   "role": "Importante",
+   "value": 5836000,
+   "age": 26,
+   "potential": 81,
+   "positions": "ST",
+   "wage": 12100
+  },
+  "210463": {
+   "name": "D. Machís",
+   "overall": 76,
+   "role": "Importante",
+   "value": 4538000,
+   "age": 26,
+   "potential": 79,
+   "positions": "LW, LM, ST, RW",
+   "wage": 12100
+  },
+  "168930": {
+   "name": "Omar Ramos",
+   "overall": 74,
+   "role": "Rotación",
+   "value": 3200000,
+   "age": 31,
+   "potential": 74,
+   "positions": "RM, LM, RW",
+   "wage": 16500
+  },
+  "183353": {
+   "name": "Víctor Díaz",
+   "overall": 72,
+   "role": "Rotación",
+   "value": 1760000,
+   "age": 30,
+   "potential": 72,
+   "positions": "RB, LB, RWB, RM",
+   "wage": 16500
+  },
+  "219652": {
+   "name": "Robert Ibáñez",
+   "overall": 75,
+   "role": "Importante",
+   "value": 3853000,
+   "age": 26,
+   "potential": 80,
+   "positions": "RM, RW, CAM",
+   "wage": 3600
+  },
+  "222390": {
+   "name": "Unai López",
+   "overall": 77,
+   "role": "Importante",
+   "value": 4517000,
+   "age": 23,
+   "potential": 78,
+   "positions": "CM, CAM, RM, CDM",
+   "wage": 1200
+  },
+  "198150": {
+   "name": "Guerrero",
+   "overall": 73,
+   "role": "Rotación",
+   "value": 2940000,
+   "age": 27,
+   "potential": 74,
+   "positions": "ST",
+   "wage": 6000
+  },
+  "210358": {
+   "name": "A. Brignoli",
+   "overall": 71,
+   "role": "Rotación",
+   "value": 1900000,
+   "age": 25,
+   "potential": 77,
+   "positions": "GK",
+   "wage": 3000
+  },
+  "204992": {
+   "name": "M. Kone",
+   "overall": 69,
+   "role": "Rotación",
+   "value": 1030000,
+   "age": 27,
+   "potential": 71,
+   "positions": "ST, RW",
+   "wage": 2000
+  },
+  "224869": {
+   "name": "Bustinza",
+   "overall": 68,
+   "role": "Rotación",
+   "value": 1000000,
+   "age": 26,
+   "potential": 74,
+   "positions": "RB, CB",
+   "wage": 1000
+  },
+  "224921": {
+   "name": "Marín",
+   "overall": 77,
+   "role": "Importante",
+   "value": 5460000,
+   "age": 22,
+   "potential": 82,
+   "positions": "LB",
+   "wage": 1200
+  },
+  "236392": {
+   "name": "Chiki",
+   "overall": 67,
+   "role": "Suplente",
+   "value": 619000,
+   "age": 22,
+   "potential": 68,
+   "positions": "CAM, CF, ST",
+   "wage": 1200
+  },
+  "170915": {
+   "name": "Sastre",
+   "overall": 71,
+   "role": "Suplente",
+   "value": 1500000,
+   "age": 30,
+   "potential": 71,
+   "positions": "CM, CDM",
+   "wage": 2000
+  },
+  "212405": {
+   "name": "Alberto Martín",
+   "overall": 69,
+   "role": "Suplente",
+   "value": 1000000,
+   "age": 27,
+   "potential": 72,
+   "positions": "CDM, CM",
+   "wage": 3000
+  },
+  "194955": {
+   "name": "Toni Dovale",
+   "overall": 69,
+   "role": "Suplente",
+   "value": 1100000,
+   "age": 26,
+   "potential": 70,
+   "positions": "LM, RM, CAM, LB",
+   "wage": 3000
+  },
+  "236384": {
+   "name": "Diego Barrios",
+   "overall": 65,
+   "role": "Rotación",
+   "value": 359000,
+   "age": 25,
+   "potential": 67,
+   "positions": "GK",
+   "wage": 1000
+  }
+ },
+ "riskSnapshot": {
+  "0": {
+   "failing": [],
+   "atRisk": [
+    "cantera",
+    "extracomunitarios"
+   ],
+   "at": "2026-12-14T15:57:52.643671+00:00"
+  },
+  "1": {
+   "failing": [
+    "cantera"
+   ],
+   "atRisk": [
+    "plantilla",
+    "extracomunitarios"
+   ],
+   "at": "2026-12-14T16:31:12.481248+00:00"
+  },
+  "2": {
+   "failing": [
+    "plantilla",
+    "cantera"
+   ],
+   "atRisk": [],
+   "at": "2026-12-14T16:32:37.505976+00:00"
+  },
+  "3": {
+   "failing": [
+    "plantilla",
+    "cantera"
+   ],
+   "atRisk": [],
+   "at": "2026-12-14T17:27:15.861285+00:00"
+  }
+ },
+ "budgetRef": 11085540,
+ "budgetDelta": 660000,
+ "budgetSeason": {
+  "0": 330000,
+  "3": 330000
+ },
+ "grants": [
+  {
+   "id": "bg-d1f20924e9",
+   "amount": 330000,
+   "offset": 3,
+   "window": "summer",
+   "until": {
+    "offset": 3,
+    "moment": "winter"
+   },
+   "knownMids": [],
+   "status": "active",
+   "at": "2026-12-14T16:34:02.366079+00:00"
+  },
+  {
+   "id": "bg-cc09b1061b",
+   "amount": 330000,
+   "offset": 0,
+   "window": "winter",
+   "until": {
+    "offset": 0,
+    "moment": "end"
+   },
+   "knownMids": [],
+   "status": "expired",
+   "at": "2026-12-14T15:58:00.192217+00:00",
+   "spent": 0,
+   "returned": -330000,
+   "closedAt": "2026-12-14T15:58:33.457314+00:00"
+  }
+ ],
+ "moods": {},
+ "profile": {
+  "ambitious": 3,
+  "controversial": 1
+ },
+ "scheduled": [
+  {
+   "id": "ch-d82a7fb5dc",
+   "due": {
+    "offset": 0,
+    "moment": "winter"
+   },
+   "msg": {
+    "sender": "agent",
+    "subject": "Vuelvo a escribirle por Insua",
+    "body": "Hace unos meses decidió dejar que Insua se marchase libre al final. Ahora un club pregunta por él y le doy una última oportunidad: ¿sigue pensando lo mismo?",
+    "facts": [
+     "Decisión anterior: dejar que Insua se fuese libre al acabar su contrato (2017)."
+    ],
+    "options": [
+     {
+      "id": "igual",
+      "label": "Sí: que se vaya libre",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "board",
+        "d": 1,
+        "label": "Junta +1",
+        "tone": "up"
+       },
+       {
+        "t": "meter",
+        "m": "dressing",
+        "d": -1,
+        "label": "Vestuario -1",
+        "tone": "down"
+       }
+      ],
+      "stance": "mantener la decisión con calma",
+      "profile": "calm"
+     },
+     {
+      "id": "renovar",
+      "label": "Última oferta de renovación",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "dressing",
+        "d": 2,
+        "label": "Vestuario +2",
+        "tone": "up"
+       },
+       {
+        "t": "promise",
+        "kind": "renew",
+        "text": "Renovar a Insua",
+        "due": {
+         "offset": 0,
+         "moment": "end"
+        },
+        "target": null,
+        "player": {
+         "id": "207431",
+         "name": "Insua"
+        },
+        "onKept": [
+         {
+          "t": "meter",
+          "m": "dressing",
+          "d": 3,
+          "label": "Vestuario +3",
+          "tone": "up"
+         }
+        ],
+        "onBroken": [
+         {
+          "t": "meter",
+          "m": "dressing",
+          "d": -4,
+          "label": "Vestuario -4",
+          "tone": "down"
+         }
+        ],
+        "extra": {},
+        "label": "Promesa: Renovar a Insua",
+        "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Vestuario +3; si no: Vestuario -4)",
+        "tone": "promise"
+       }
+      ],
+      "stance": "prometer una renovación",
+      "profile": "ambitious"
+     },
+     {
+      "id": "vender",
+      "label": "Venderle ya por lo que den",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "board",
+        "d": 2,
+        "label": "Junta +2",
+        "tone": "up"
+       },
+       {
+        "t": "meter",
+        "m": "fans",
+        "d": -1,
+        "label": "Afición -1",
+        "tone": "down"
+       }
+      ],
+      "stance": "vender ya"
+     }
+    ]
+   },
+   "createdAt": "2026-12-14T15:58:14.072216+00:00",
+   "source": {
+    "message": "msg-8f5fbb3b4a",
+    "season": "2016/17",
+    "seasonOffset": 0,
+    "window": "summer"
+   },
+   "delivered": "2026-12-14T15:58:33.459089+00:00"
+  },
+  {
+   "id": "ch-70de49acc9",
+   "due": {
+    "offset": 0,
+    "moment": "winter"
+   },
+   "msg": {
+    "sender": "agent",
+    "subject": "Vuelvo a escribirle por Rubén Pérez",
+    "body": "Hace unos meses decidió dejar que Rubén Pérez se marchase libre al final. Ahora un club pregunta por él y le doy una última oportunidad: ¿sigue pensando lo mismo?",
+    "facts": [
+     "Decisión anterior: dejar que Rubén Pérez se fuese libre al acabar su contrato (2017)."
+    ],
+    "options": [
+     {
+      "id": "igual",
+      "label": "Sí: que se vaya libre",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "board",
+        "d": 1,
+        "label": "Junta +1",
+        "tone": "up"
+       },
+       {
+        "t": "meter",
+        "m": "dressing",
+        "d": -1,
+        "label": "Vestuario -1",
+        "tone": "down"
+       }
+      ],
+      "stance": "mantener la decisión con calma",
+      "profile": "calm"
+     },
+     {
+      "id": "renovar",
+      "label": "Última oferta de renovación",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "dressing",
+        "d": 2,
+        "label": "Vestuario +2",
+        "tone": "up"
+       },
+       {
+        "t": "promise",
+        "kind": "renew",
+        "text": "Renovar a Rubén Pérez",
+        "due": {
+         "offset": 0,
+         "moment": "end"
+        },
+        "target": null,
+        "player": {
+         "id": "190156",
+         "name": "Rubén Pérez"
+        },
+        "onKept": [
+         {
+          "t": "meter",
+          "m": "dressing",
+          "d": 3,
+          "label": "Vestuario +3",
+          "tone": "up"
+         }
+        ],
+        "onBroken": [
+         {
+          "t": "meter",
+          "m": "dressing",
+          "d": -4,
+          "label": "Vestuario -4",
+          "tone": "down"
+         }
+        ],
+        "extra": {},
+        "label": "Promesa: Renovar a Rubén Pérez",
+        "detail": "Se revisa en el final de temporada 2016/17 (si cumples: Vestuario +3; si no: Vestuario -4)",
+        "tone": "promise"
+       }
+      ],
+      "stance": "prometer una renovación",
+      "profile": "ambitious"
+     },
+     {
+      "id": "vender",
+      "label": "Venderle ya por lo que den",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "board",
+        "d": 2,
+        "label": "Junta +2",
+        "tone": "up"
+       },
+       {
+        "t": "meter",
+        "m": "fans",
+        "d": -1,
+        "label": "Afición -1",
+        "tone": "down"
+       }
+      ],
+      "stance": "vender ya"
+     }
+    ]
+   },
+   "createdAt": "2026-12-14T15:58:15.838442+00:00",
+   "source": {
+    "message": "msg-35636d9e1e",
+    "season": "2016/17",
+    "seasonOffset": 0,
+    "window": "summer"
+   },
+   "delivered": "2026-12-14T15:58:33.459137+00:00"
+  }
+ ],
+ "updatedAt": "2026-12-14T17:27:15.861844+00:00",
+ "rivals": {
+  "clubs": [
+   "Getafe CF"
+  ],
+  "details": [
+   {
+    "club": "Getafe CF",
+    "city": "Getafe",
+    "distanceKm": 4,
+    "best11": 74,
+    "group": "near",
+    "reason": "Cercano: Getafe, a 4 km de Leganés"
+   }
+  ],
+  "at": "2026-12-14T15:58:07.873792+00:00",
+  "season": "2016/17",
+  "seasonOffset": 0
+ }
+}

@@ -1,9 +1,21 @@
 {
-  "appName": "FIFA Career Narrative Companion",
-  "tagline": "Run your career mode with intention — offline, on your terms.",
+  "appName": "FIFA Career Companion",
+  "tagline": "Tu modo carrera con más realismo: consulta, decide y juega.",
   "apiBaseUrl": "/api",
+  "ai": {
+    "ollamaModel": "qwen2.5:3b"
+  },
   "dataPath": "/data",
-  "editions": [15, 16, 17, 18, 19, 20],
+  "editions": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
   "playersFilePattern": "players_{edition}.csv",
   "clubColumn": "club",
   "playerColumns": {
@@ -18,47 +30,109 @@
     "positions": "player_positions",
     "nationality": "nationality",
     "age": "age",
-    "contract": "contract_valid_until"
+    "contract": "contract_valid_until",
+    "reputation": "international_reputation",
+    "releaseClause": "release_clause_eur"
   },
   "setupActions": [
     {
       "id": "club-archive",
-      "label": "Club Archive",
-      "description": "Browse how clubs evolved across FIFA editions.",
+      "label": "Archivo de clubes",
+      "description": "Cómo evolucionó cada club entre FIFA 15 y FIFA 22.",
       "route": "section",
       "icon": "archive"
     }
   ],
   "sections": [
     {
-      "id": "club-context",
-      "label": "Club Context",
-      "description": "Generated philosophy, budget guidance, and era narratives from squad data.",
-      "icon": "shield"
+      "id": "summary",
+      "label": "Resumen",
+      "description": "Lo esencial de todas las secciones y de la IA en una sola vista.",
+      "icon": "summary",
+      "group": "club"
     },
     {
-      "id": "squad-info",
-      "label": "Squad Info",
-      "description": "Full squad roster with sortable columns and live summary stats.",
-      "icon": "table"
-    },
-    {
-      "id": "objectives-matches",
-      "label": "Objectives & Matches",
-      "description": "Generated board goals plus fixture tracking for your save.",
-      "icon": "target"
-    },
-    {
-      "id": "roster-tools",
-      "label": "Roster Tools",
-      "description": "Search players and explore signing suggestions that fit your club.",
-      "icon": "users"
+      "id": "inbox",
+      "label": "Bandeja del despacho",
+      "description": "Mensajes del presidente, la prensa, los agentes, el capitán y la afición con respuestas que tienen consecuencias. Aquí apuntas también los sucesos del FIFA.",
+      "icon": "inbox",
+      "group": "club"
     },
     {
       "id": "journal",
-      "label": "Career Narrative",
-      "description": "Auto-generated storylines, arcs, and long-term save direction.",
-      "icon": "book"
+      "label": "Historia de la carrera",
+      "description": "Arcos vivos de tu partida (rivalidades, fichajes, canteranos, vestuario, liga y junta) y un capítulo por cada cierre, con crónica de la IA. Es una sección de Contexto de la partida: este enlace lleva allí.",
+      "icon": "book",
+      "group": "club",
+      "hidden": true
+    },
+    {
+      "id": "game-context",
+      "label": "Contexto de la partida",
+      "description": "Clasificación en cada momento, cambios en la plantilla, goleadores, progresión y reglas que usan las narrativas y la IA.",
+      "icon": "context",
+      "group": "club"
+    },
+    {
+      "id": "club-context",
+      "label": "Club",
+      "description": "Identidad, presupuesto y evolución del club entre ediciones.",
+      "icon": "shield",
+      "group": "club"
+    },
+    {
+      "id": "squad-info",
+      "label": "Plantilla",
+      "description": "Jugadores, roles en el vestuario y resumen de la plantilla.",
+      "icon": "table",
+      "group": "club"
+    },
+    {
+      "id": "squad-editor",
+      "label": "Editor",
+      "description": "Edita tu plantilla, presupuesto y pasa de temporada (solo en esta partida).",
+      "icon": "edit",
+      "group": "club"
+    },
+    {
+      "id": "academy",
+      "label": "Cantera",
+      "description": "Juveniles de tu cantera y subida al primer equipo con coste y sueldo editables.",
+      "icon": "academy",
+      "group": "club"
+    },
+    {
+      "id": "roster-tools",
+      "label": "Mercado",
+      "description": "Buscador y sugerencias de fichajes con su viabilidad real.",
+      "icon": "users",
+      "group": "club"
+    },
+    {
+      "id": "objectives-matches",
+      "label": "Junta y rivales",
+      "description": "Objetivos de la junta por categorías y rivales de tu liga.",
+      "icon": "target",
+      "group": "club"
+    },
+    {
+      "id": "realism",
+      "label": "Reglas",
+      "description": "Reglas de mercado y retos opcionales para jugar con realismo.",
+      "icon": "scale",
+      "group": "club"
+    },
+    {
+      "id": "ai-lab",
+      "label": "Despacho IA",
+      "description": "Ojeador, director deportivo e informe de fichajes con IA local (Ollama). Ahora son secciones de Mercado; este enlace lleva allí.",
+      "icon": "spark",
+      "group": "ai",
+      "hidden": true
     }
+  ],
+  "optionalPlayerColumns": [
+    "reputation",
+    "releaseClause"
   ]
 }

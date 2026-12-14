@@ -11,7 +11,7 @@ export function renderLoadingPanel(message, { detail = "", step = "" } = {}) {
         </div>
       </div>
       ${step ? `<p class="load-step" data-load-step>${escapeHtml(step)}</p>` : `<p class="load-step" data-load-step hidden></p>`}
-      <p class="load-elapsed" data-load-elapsed>0.0s elapsed</p>
+      <p class="load-elapsed" data-load-elapsed>0,0 s</p>
     </section>
   `;
 }
@@ -42,7 +42,7 @@ export function startLoadTimer(root, { intervalMs = 200 } = {}) {
   const tick = () => {
     if (!elapsedNode) return;
     const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
-    elapsedNode.textContent = `${elapsedSec}s elapsed`;
+    elapsedNode.textContent = `${elapsedSec.replace(".", ",")} s`;
   };
 
   tick();
@@ -77,7 +77,7 @@ export async function runWithLoading(root, message, task, { detail = "" } = {}) 
   } catch (error) {
     timer.stop();
     if (root) {
-      root.innerHTML = renderLoadComplete(error.message || "Something went wrong.", {
+      root.innerHTML = renderLoadComplete(error.message || "Algo ha fallado.", {
         variant: "error",
       });
     }
@@ -86,7 +86,7 @@ export async function runWithLoading(root, message, task, { detail = "" } = {}) 
     const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
     timer.stop();
     if (root && root.querySelector("[data-load-elapsed]")) {
-      root.querySelector("[data-load-elapsed]").textContent = `Finished in ${elapsedSec}s`;
+      root.querySelector("[data-load-elapsed]").textContent = `Terminado en ${elapsedSec.replace(".", ",")} s`;
     }
   }
 }

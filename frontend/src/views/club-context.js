@@ -1,24 +1,26 @@
 import { fetchClubNarrative } from "../api.js";
+import { getNarrativeVariant } from "../career-prefs.js";
 import { escapeHtml } from "../ui.js";
-import { assertCareerReady, markSectionReady, runSectionLoader } from "../ui/section-loader.js";
+import { panel, tag } from "../ui/components.js";
+import { assertCareerReady, runSectionLoader } from "../ui/section-loader.js";
 import { bindSectionNav } from "../ui/section-nav.js";
 import { formatMoney, renderSectionShell } from "./section-shell.js";
 
 function renderTags(tags = []) {
   if (!tags.length) return "";
-  return `<div class="tag-row">${tags.map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`).join("")}</div>`;
+  return `<div class="tag-row">${tags.map((t) => tag(t, "accent")).join("")}</div>`;
 }
 
 function renderProfileStats(profile) {
   return `
     <div class="stat-grid">
-      <div><span class="stat-label">Squad size</span><span class="stat-value">${profile.count}</span></div>
-      <div><span class="stat-label">Avg age</span><span class="stat-value">${profile.avgAge ?? "—"}</span></div>
-      <div><span class="stat-label">Avg OVR</span><span class="stat-value">${profile.avgOverall ?? "—"}</span></div>
-      <div><span class="stat-label">Young (&lt;23)</span><span class="stat-value">${profile.youngUnder23Count ?? profile.youthCount ?? "—"}</span></div>
-      <div><span class="stat-label">Senior (&gt;32)</span><span class="stat-value">${profile.seniorOver32Count ?? profile.veteranCount ?? "—"}</span></div>
-      <div><span class="stat-label">Stars (85+)</span><span class="stat-value">${profile.starCount}</span></div>
-      <div><span class="stat-label">Prospects</span><span class="stat-value">${profile.prospectCount}</span></div>
+      <div><span class="stat-label">Jugadores</span><span class="stat-value">${profile.count}</span></div>
+      <div><span class="stat-label">Edad media</span><span class="stat-value">${profile.avgAge ?? "—"}</span></div>
+      <div><span class="stat-label">Media</span><span class="stat-value">${profile.avgOverall ?? "—"}</span></div>
+      <div><span class="stat-label">Sub-23</span><span class="stat-value">${profile.youngUnder23Count ?? profile.youthCount ?? "—"}</span></div>
+      <div><span class="stat-label">Mayores de 32</span><span class="stat-value">${profile.seniorOver32Count ?? profile.veteranCount ?? "—"}</span></div>
+      <div><span class="stat-label">Estrellas (85+)</span><span class="stat-value">${profile.starCount}</span></div>
+      <div><span class="stat-label">Promesas</span><span class="stat-value">${profile.prospectCount}</span></div>
     </div>
   `;
 }
@@ -28,29 +30,28 @@ function renderPhilosophy(philosophy) {
     .map((pillar) => `<li>${escapeHtml(pillar)}</li>`)
     .join("");
 
-  return `
-    <section class="narrative-card narrative-card-featured">
-      <p class="eyebrow">Generated philosophy</p>
-      <h3>${escapeHtml(philosophy.title ?? "Club identity")}</h3>
+  return panel({
+    title: philosophy.title ?? "Identidad del club",
+    sub: "Filosofía del club",
+    tone: "accent",
+    body: `
       ${renderTags(philosophy.tags)}
       <p class="narrative-body">${escapeHtml(philosophy.summary ?? "")}</p>
-      ${pillars ? `<ul class="narrative-list">${pillars}</ul>` : ""}
-    </section>
-  `;
+      ${pillars ? `<ul class="narrative-list">${pillars}</ul>` : ""}`,
+  });
 }
 
 function renderBudget(budget) {
-  return `
-    <section class="narrative-card">
-      <p class="eyebrow">Transfer guidance</p>
-      <h3>Budget limits</h3>
+  return panel({
+    title: "Límites de presupuesto",
+    sub: "Lo que el club puede gastar en el mercado",
+    body: `
       <div class="stat-grid stat-grid-compact">
-        <div><span class="stat-label">Max transfer</span><span class="stat-value">${formatMoney(budget.maxTransfer)}</span></div>
-        <div><span class="stat-label">Max weekly wage</span><span class="stat-value">${formatMoney(budget.maxWage)}</span></div>
+        <div><span class="stat-label">Máx. traspaso</span><span class="stat-value">${formatMoney(budget.maxTransfer)}</span></div>
+        <div><span class="stat-label">Máx. sueldo semanal</span><span class="stat-value">${formatMoney(budget.maxWage)}</span></div>
       </div>
-      <p class="narrative-body">${escapeHtml(budget.rationale ?? "")}</p>
-    </section>
-  `;
+      <p class="narrative-body">${escapeHtml(budget.rationale ?? "")}</p>`,
+  });
 }
 
 function renderEraTimeline(eras, activeEdition) {
@@ -60,14 +61,14 @@ function renderEraTimeline(eras, activeEdition) {
       const delta =
         era.deltaOverall == null
           ? ""
-          : `<span class="pill pill-muted">${era.deltaOverall > 0 ? "+" : ""}${era.deltaOverall} OVR</span>`;
+          : tag(`${era.deltaOverall > 0 ? "+" : ""}${era.deltaOverall} MED`, era.deltaOverall > 0 ? "ok" : era.deltaOverall < 0 ? "bad" : "");
 
       return `
         <article class="era-card${activeClass}">
           <div class="era-card-head">
-            <div style="display: flex; flex-direction: column; gap: 0.15rem;">
+            <div class="era-card-title">
               <strong>FIFA ${era.edition}</strong>
-              <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em;">${escapeHtml(era.league ?? "Unknown")}</span>
+              <span class="era-league">${escapeHtml(era.league ?? "Liga desconocida")}</span>
             </div>
             ${delta}
           </div>
@@ -84,13 +85,13 @@ function renderEraTimeline(eras, activeEdition) {
 export async function renderClubContext({ career }) {
   return renderSectionShell({
     career,
-    title: "Club Context",
-    description: "Dataset-driven philosophy, budget guidance, and era narratives for your club.",
+    title: "Club",
+    description: "Identidad, presupuesto y evolución del club según la base de datos.",
     defaultPane: "philosophy",
     panes: [
       {
         id: "philosophy",
-        label: "Philosophy",
+        label: "Filosofía",
         icon: "shield",
         content: `
           <div id="context-loading"></div>
@@ -99,19 +100,19 @@ export async function renderClubContext({ career }) {
       },
       {
         id: "budget",
-        label: "Budget",
+        label: "Presupuesto",
         icon: "target",
         content: `<div id="context-budget-root"></div>`,
       },
       {
         id: "profile",
-        label: "Squad profile",
+        label: "Perfil de plantilla",
         icon: "table",
         content: `<div id="context-profile-root"></div>`,
       },
       {
         id: "eras",
-        label: "Era narratives",
+        label: "Evolución por ediciones",
         icon: "archive",
         content: `<div id="context-eras-root"></div>`,
       },
@@ -131,10 +132,10 @@ export function bindClubContext({ career, scope }) {
   bindSectionNav("section-nav");
 
   runSectionLoader(scope, loading, async ({ setStep }) => {
-    setStep("Analyzing squad profile and edition timeline…");
-    const payload = await fetchClubNarrative(career.edition, career.team);
+    setStep("Analizando plantilla y ediciones…");
+    const payload = await fetchClubNarrative(career.edition, career.team, getNarrativeVariant(career));
 
-    markSectionReady(loading, "Club context ready", `${payload.philosophy?.title ?? "Identity"} · ${payload.eraNarratives?.length ?? 0} era snapshots`);
+    loading.innerHTML = "";
 
     if (philosophyRoot) {
       philosophyRoot.hidden = false;
@@ -142,29 +143,24 @@ export function bindClubContext({ career, scope }) {
     }
     if (budgetRoot) budgetRoot.innerHTML = renderBudget(payload.budget ?? {});
     if (profileRoot) {
-      profileRoot.innerHTML = `
-        <section class="panel section-panel">
-          <h3>Squad profile · FIFA ${career.edition}</h3>
-          ${renderProfileStats(payload.profile ?? {})}
-        </section>
-      `;
+      profileRoot.innerHTML = panel({
+        title: `Perfil de plantilla · FIFA ${career.edition}`,
+        sub: "Edades, medias y talento de la plantilla actual",
+        body: renderProfileStats(payload.profile ?? {}),
+      });
     }
     if (erasRoot) {
-      erasRoot.innerHTML = `
-        <section class="panel section-panel">
-          <div class="panel-header-inline">
-            <h3>Era narratives</h3>
-            <p class="form-hint">How ${escapeHtml(career.team)} shifts across FIFA 15–20 in the dataset.</p>
-          </div>
-          ${renderEraTimeline(payload.eraNarratives ?? [], career.edition)}
-        </section>
-      `;
+      erasRoot.innerHTML = panel({
+        title: "Evolución por ediciones",
+        sub: `Cómo cambia ${career.team} de una edición de FIFA a otra.`,
+        body: renderEraTimeline(payload.eraNarratives ?? [], career.edition),
+      });
     }
 
     return payload;
   }, {
-    message: "Generating club context…",
-    detail: "Building philosophy, budget guidance, and era narratives.",
-    step: "Starting…",
+    message: "Preparando el contexto del club…",
+    detail: "Filosofía, presupuesto y evolución.",
+    step: "Empezando…",
   });
 }

@@ -4,7 +4,14 @@ import { renderClubContext, bindClubContext } from "./club-context.js";
 import { renderObjectivesMatches, bindObjectivesMatches } from "./objectives-matches.js";
 import { renderJournal, bindJournal } from "./journal.js";
 import { renderRosterTools, bindRosterTools } from "./roster-tools.fixed.js";
+import { renderAiLab, bindAiLab } from "./ai-lab.js";
 import { renderSquadInfo, bindSquadInfo } from "./squad-info.js";
+import { renderRealism, bindRealism } from "./realism.js";
+import { renderSquadEditor, bindSquadEditor } from "./squad-editor.js";
+import { renderSummary, bindSummary } from "./summary.js";
+import { renderGameContext, bindGameContext } from "./game-context.js";
+import { renderAcademy, bindAcademy } from "./academy.js";
+import { renderInbox, bindInbox } from "./inbox.js";
 
 const sectionRenderers = {
   "club-archive": renderClubArchive,
@@ -13,6 +20,13 @@ const sectionRenderers = {
   "roster-tools": renderRosterTools,
   "squad-info": renderSquadInfo,
   journal: renderJournal,
+  "ai-lab": renderAiLab,
+  realism: renderRealism,
+  "squad-editor": renderSquadEditor,
+  summary: renderSummary,
+  "game-context": renderGameContext,
+  academy: renderAcademy,
+  inbox: renderInbox,
 };
 
 const sectionBinders = {
@@ -22,9 +36,28 @@ const sectionBinders = {
   "roster-tools": bindRosterTools,
   "squad-info": bindSquadInfo,
   journal: bindJournal,
+  "ai-lab": bindAiLab,
+  realism: bindRealism,
+  "squad-editor": bindSquadEditor,
+  summary: bindSummary,
+  "game-context": bindGameContext,
+  academy: bindAcademy,
+  inbox: bindInbox,
+};
+
+// El Despacho IA pasó a Mercado (Ojeador, Director deportivo e Informe de fichaje).
+// La Historia de la carrera es una sección de Contexto de la partida (se conservan arc y tab).
+const MOVED = {
+  "ai-lab": (params) => ({ id: "roster-tools", pane: `ai-${["director", "informe"].includes(params.tool) ? params.tool : "ojeador"}` }),
+  journal: (params) => ({ id: "game-context", pane: "gctx-story", ...(params.arc ? { arc: params.arc } : {}), ...(params.tab ? { tab: params.tab } : {}) }),
 };
 
 export async function renderSection(ctx) {
+  if (MOVED[ctx.params.id]) {
+    const params = MOVED[ctx.params.id](ctx.params);
+    Object.assign(ctx.params, params);
+    history.replaceState(null, "", `#/section?${new URLSearchParams(params)}`);
+  }
   const section = findSection(ctx.config, ctx.params.id);
   const setupAction = findSetupAction(ctx.config, ctx.params.id);
   const item = section ?? setupAction;
@@ -33,9 +66,9 @@ export async function renderSection(ctx) {
     return { html: `
       <div class="page section-page">
         <div class="panel panel-empty">
-          <h2>Section not found</h2>
-          <p>The requested view is not configured yet.</p>
-          <button type="button" class="btn btn-primary" data-nav="home">Back to hub</button>
+          <h2>Sección no encontrada</h2>
+          <p>Esta vista no está configurada.</p>
+          <button type="button" class="btn btn-primary" data-nav="home">Volver al inicio</button>
         </div>
       </div>
     ` };
@@ -50,9 +83,9 @@ export async function renderSection(ctx) {
   return { html: `
     <div class="page section-page">
       <div class="panel panel-empty">
-        <h2>Section not found</h2>
-        <p>The requested view is not configured yet.</p>
-        <button type="button" class="btn btn-primary" data-nav="home">Back to hub</button>
+        <h2>Sección no encontrada</h2>
+        <p>Esta vista no está configurada.</p>
+        <button type="button" class="btn btn-primary" data-nav="home">Volver al inicio</button>
       </div>
     </div>
   ` };

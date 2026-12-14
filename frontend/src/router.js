@@ -2,16 +2,22 @@ import { loadConfig } from "./config.js";
 import { beginSectionScope } from "./section-scope.js";
 import { isCareerReady, loadCareer } from "./state.js";
 import { renderSetup, bindSetupForm } from "./views/setup.js";
-import { renderHome } from "./views/home.js";
+import { renderHome, bindHome } from "./views/home.js";
 import { renderSection, bindSection } from "./views/section.js";
-import { fetchClubNarrative, fetchPlayersByClub } from "./api.js";
-import { escapeHtml } from "./ui.js";
-import { formatMoney } from "./views/section-shell.js";
+import { renderMapMenu, bindMapMenu } from "./views/map-menu.js";
+import { clubHue, clubInitials, escapeHtml, icon } from "./ui.js";
+import { initAiBackground } from "./ui/ai-background.js";
+import { initCareerChat } from "./ui/career-chat.js";
+import { initInboxBadge } from "./ui/inbox-badge.js";
+import { checkSeasonReview } from "./ui/season-review.js";
+import { initSeasonPath } from "./ui/season-path.js";
+import "./season-path.css";
 
 const routes = {
   setup: renderSetup,
   home: renderHome,
   section: renderSection,
+  map: renderMapMenu,
 };
 
 function parseRoute() {
@@ -19,7 +25,6 @@ function parseRoute() {
   const [path, queryString = ""] = hash.split("?");
   const segments = path.split("/").filter(Boolean);
   const params = Object.fromEntries(new URLSearchParams(queryString));
-
   return { segments, params };
 }
 
@@ -30,12 +35,100 @@ function defaultRoute(career) {
 export async function navigate(routeName, params = {}, { replace = false } = {}) {
   const query = new URLSearchParams(params).toString();
   const hash = query ? `#/${routeName}?${query}` : `#/${routeName}`;
-
   if (replace) {
     window.location.replace(hash);
   } else {
     window.location.hash = hash.slice(1);
   }
+}
+
+/* ------------------------------------------------------------------------------------
+ * Shell de la carrera: sidebar fijo + barra superior. Se pinta una sola vez por carrera
+ * y al navegar solo se sustituye el contenido central (#app-main), sin recargar todo.
+ * ---------------------------------------------------------------------------------- */
+
+function careerKey(career) {
+  return `${career.edition}|${career.team}|${career.profileId ?? "default"}`;
+}
+
+function renderNavItem({ id, label, iconName, route, active }) {
+  const params = route === "section" ? `data-nav-params="id" data-id="${escapeHtml(id)}"` : "";
+  return `
+    <button type="button" class="nav-item${active ? " active" : ""}" data-nav="${route}" ${params} data-nav-key="${escapeHtml(id)}">
+      ${icon(iconName, "nav-icon")}
+      <span>${escapeHtml(label)}</span>
+    </button>`;
+}
+
+function renderAppShell(config, career) {
+  // Las secciones con "hidden" siguen abriéndose por enlace, pero no salen en el menú.
+  const sections = (config.sections ?? []).filter((s) => !s.hidden);
+  const clubItems = sections.filter((s) => s.group !== "ai");
+  const aiItems = sections.filter((s) => s.group === "ai");
+  const hue = clubHue(career.team);
+
+  return `
+    <div id="app-shell" class="app-shell" data-career="${escapeHtml(careerKey(career))}" style="--club-hue:${hue}">
+      <aside class="app-sidebar">
+        <div class="club-badge-block">
+          <div class="club-crest">${escapeHtml(clubInitials(career.team))}</div>
+          <div class="club-badge-text">
+            <strong title="${escapeHtml(career.team)}">${escapeHtml(career.team)}</strong>
+            <span>FIFA ${escapeHtml(String(career.edition))}${career.profileName && career.profileName !== "Default" ? ` · ${escapeHtml(career.profileName)}` : ""}</span>
+          </div>
+        </div>
+
+        <nav class="app-nav" aria-label="Secciones">
+          ${renderNavItem({ id: "home", label: "Inicio", iconName: "home", route: "home" })}
+          ${renderNavItem({ id: "map", label: "Mapa del club", iconName: "map", route: "map" })}
+          ${clubItems.map((s) => renderNavItem({ id: s.id, label: s.label, iconName: s.icon, route: "section" })).join("")}
+          ${aiItems.length ? `<p class="nav-group-label">Inteligencia artificial</p>` : ""}
+          ${aiItems.map((s) => renderNavItem({ id: s.id, label: s.label, iconName: s.icon, route: "section" })).join("")}
+          ${aiItems.length ? `<div id="ai-bg-indicator" class="ai-bg"></div>` : ""}
+        </nav>
+
+        <div class="app-sidebar-footer">
+          <button type="button" class="nav-item nav-item-ghost" id="change-career">
+            ${icon("swap", "nav-icon")}<span>Cambiar de club</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="app-column">
+        <div id="season-path" class="sp-bar" hidden></div>
+        <main id="app-main" class="app-main" tabindex="-1"></main>
+      </div>
+    </div>
+  `;
+}
+
+function setActiveNav(key) {
+  document.querySelectorAll("#app-shell .nav-item[data-nav-key]").forEach((btn) => {
+    const active = btn.getAttribute("data-nav-key") === key;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-current", active ? "page" : "false");
+  });
+}
+
+function bindNavHandlers(root) {
+  root.querySelectorAll("[data-nav]").forEach((element) => {
+    if (element.dataset.navBound) return;
+    element.dataset.navBound = "1";
+    element.addEventListener("click", (event) => {
+      event.preventDefault();
+      const route = element.getAttribute("data-nav");
+      const paramKeys = (element.getAttribute("data-nav-params") || "")
+        .split(",")
+        .map((key) => key.trim())
+        .filter(Boolean);
+      const params = {};
+      paramKeys.forEach((key) => {
+        const value = element.getAttribute(`data-${key}`);
+        if (value) params[key] = value;
+      });
+      navigate(route, params);
+    });
+  });
 }
 
 async function render() {
@@ -46,109 +139,52 @@ async function render() {
   const { segments, params } = parseRoute();
 
   let routeName = segments[0] || defaultRoute(career);
-  if (routeName === "home" && !isCareerReady(career)) {
-    routeName = "setup";
-  }
+  if ((routeName === "home" || routeName === "map") && !isCareerReady(career)) routeName = "setup";
 
-  const renderer = routes[routeName] ?? routes.setup;
-  const result = await renderer({ config, career, params, segments, scope });
-  const html = typeof result === "string" ? result : result.html;
-  app.innerHTML = html;
-  bindGlobalHandlers(config, career);
-  if (routeName === "home") {
-    bindHomePanel(career);
-  }
-  if (routeName === "setup") {
-    bindSetupForm(config, career);
-  }
-  if (routeName === "section" && typeof result === "object" && result.itemId) {
-    bindSection({ config, career, params, segments, scope }, result.itemId);
-  }
-}
+  const ctx = { config, career, params, segments, scope };
+  const useShell = isCareerReady(career) && (routeName === "home" || routeName === "map" || (routeName === "section" && params.origin !== "setup"));
 
-function bindGlobalHandlers(config, career) {
-  document.querySelectorAll("[data-nav]").forEach((element) => {
-    element.addEventListener("click", (event) => {
-      event.preventDefault();
-      const route = element.getAttribute("data-nav");
-      const paramKeys = (element.getAttribute("data-nav-params") || "")
-        .split(",")
-        .map((key) => key.trim())
-        .filter(Boolean);
-
-      const params = {};
-      paramKeys.forEach((key) => {
-        const value = element.getAttribute(`data-${key}`);
-        if (value) params[key] = value;
-      });
-
-      navigate(route, params);
-    });
-  });
-
-  const changeCareerBtn = document.getElementById("change-career");
-  if (changeCareerBtn) {
-    changeCareerBtn.addEventListener("click", () => navigate("setup"));
-  }
-}
-
-function bindHomePanel(career) {
-  const panel = document.getElementById("home-career-panel");
-  if (!panel) return;
-
-  if (!isCareerReady(career)) {
-    panel.innerHTML = `<p class="form-hint">Select a FIFA edition and club on the setup screen to unlock the career hub.</p>`;
+  if (useShell) {
+    let shell = document.getElementById("app-shell");
+    if (!shell || shell.getAttribute("data-career") !== careerKey(career)) {
+      app.innerHTML = renderAppShell(config, career);
+      shell = document.getElementById("app-shell");
+      bindNavHandlers(shell);
+      document.getElementById("change-career")?.addEventListener("click", () => navigate("setup"));
+    }
+    initAiBackground(career);
+    initCareerChat(career);
+    initInboxBadge(career);
+    checkSeasonReview(career);
+    initSeasonPath(career, { route: routeName, section: routeName === "section" ? params.id : undefined });
+    const main = document.getElementById("app-main");
+    const renderer = routes[routeName];
+    main.classList.add("is-loading");
+    const result = await renderer(ctx);
+    if (!scope.isActive()) return;
+    main.innerHTML = typeof result === "string" ? result : result.html;
+    main.classList.remove("is-loading");
+    main.scrollTop = 0;
+    setActiveNav(routeName === "home" || routeName === "map" ? routeName : params.id);
+    bindNavHandlers(main);
+    if (routeName === "home") bindHome(ctx);
+    if (routeName === "map") bindMapMenu(ctx);
+    if (routeName === "section" && typeof result === "object" && result.itemId) bindSection(ctx, result.itemId);
     return;
   }
 
-  panel.innerHTML = `<p class="form-hint">Loading ${escapeHtml(career.team)} overview…</p>`;
-
-  Promise.all([
-    fetchPlayersByClub(career.edition, career.team),
-    fetchClubNarrative(career.edition, career.team).catch(() => null),
-  ])
-    .then(([players, narrative]) => {
-      const profile = narrative?.profile ?? {};
-      const philosophy = narrative?.philosophy ?? {};
-      const budget = narrative?.budget ?? {};
-
-      const overalls = players
-        .map((player) => Number(player.overall))
-        .filter((value) => Number.isFinite(value));
-      const avgOverall = overalls.length
-        ? Math.round(overalls.reduce((sum, value) => sum + value, 0) / overalls.length)
-        : profile.avgOverall ?? "—";
-
-      const tags = (philosophy.tags ?? [])
-        .slice(0, 4)
-        .map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`)
-        .join("");
-
-      panel.innerHTML = `
-        <p class="eyebrow">${escapeHtml(career.team)} · FIFA ${escapeHtml(String(career.edition))}</p>
-        <h1 class="home-club-title">${escapeHtml(philosophy.title ?? career.team)}</h1>
-        ${
-          philosophy.summary
-            ? `<p class="lead home-club-lead">${escapeHtml(philosophy.summary)}</p>`
-            : `<p class="lead home-club-lead">Career hub for ${escapeHtml(career.team)} in FIFA ${escapeHtml(String(career.edition))}.</p>`
-        }
-        ${tags ? `<div class="tag-row">${tags}</div>` : ""}
-        <div class="stat-grid home-stat-grid">
-          <div><span class="stat-label">Squad size</span><span class="stat-value">${players.length || profile.count || 0}</span></div>
-          <div><span class="stat-label">Avg OVR</span><span class="stat-value">${avgOverall}</span></div>
-          <div><span class="stat-label">Stars (85+)</span><span class="stat-value">${profile.starCount ?? "—"}</span></div>
-          <div><span class="stat-label">Prospects</span><span class="stat-value">${profile.prospectCount ?? "—"}</span></div>
-          <div><span class="stat-label">Max transfer</span><span class="stat-value">${budget.maxTransfer ? formatMoney(budget.maxTransfer) : "—"}</span></div>
-          <div><span class="stat-label">Max wage</span><span class="stat-value">${budget.maxWage ? formatMoney(budget.maxWage) : "—"}</span></div>
-        </div>
-      `;
-    })
-    .catch((error) => {
-      panel.innerHTML = `<p class="status status-error">${escapeHtml(error.message || "Could not load career overview.")}</p>`;
-    });
+  const renderer = routes[routeName] ?? routes.setup;
+  const result = await renderer(ctx);
+  if (!scope.isActive()) return;
+  app.innerHTML = typeof result === "string" ? result : result.html;
+  bindNavHandlers(app);
+  if (routeName === "setup") bindSetupForm(config, career);
+  if (routeName === "section" && typeof result === "object" && result.itemId) bindSection(ctx, result.itemId);
 }
 
 export function startRouter() {
   window.addEventListener("hashchange", render);
+  // «Actualizar datos»: vuelve a pintar la sección actual con los datos nuevos.
+  window.addEventListener("career-refresh", render);
   render();
 }

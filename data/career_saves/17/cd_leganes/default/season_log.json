@@ -1,0 +1,94 @@
+[
+ {
+  "id": "cp-80da375002",
+  "at": "2026-12-14T16:33:32.965614+00:00",
+  "seasonOffset": 2,
+  "season": "2018/19",
+  "moment": "end",
+  "momentLabel": "Final de temporada",
+  "standings": [
+   "Real Madrid",
+   "FC Barcelona",
+   "Atlético Madrid",
+   "Sevilla FC",
+   "Athletic Club de Bilbao",
+   "Valencia CF",
+   "RC Celta",
+   "Villarreal CF",
+   "CD Leganés",
+   "RCD Espanyol",
+   "Real Sociedad",
+   "Málaga CF",
+   "Real Betis",
+   "UD Las Palmas",
+   "Deportivo de La Coruña",
+   "Granada CF",
+   "Real Sporting de Gijón",
+   "SD Eibar",
+   "Deportivo Alavés",
+   "CA Osasuna"
+  ],
+  "position": 9,
+  "teams": 20,
+  "scorers": [
+   {
+    "id": "210333",
+    "name": "A. Szymanowski",
+    "count": 18
+   }
+  ],
+  "appearances": [],
+  "assists": [],
+  "cups": [
+   {
+    "id": "copa_rey",
+    "name": "Copa del Rey",
+    "kind": "cup",
+    "result": "Campeón"
+   }
+  ],
+  "league": "LaLiga Santander"
+ },
+ {
+  "id": "cp-3993cc165b",
+  "at": "2026-12-14T16:32:36.548804+00:00",
+  "seasonOffset": 1,
+  "season": "2017/18",
+  "moment": "end",
+  "momentLabel": "Final de temporada",
+  "standings": [
+   "Real Madrid",
+   "FC Barcelona",
+   "Atlético Madrid",
+   "Sevilla FC",
+   "Athletic Club de Bilbao",
+   "Valencia CF",
+   "RC Celta",
+   "CD Leganés",
+   "Villarreal CF",
+   "RCD Espanyol",
+   "Real Sociedad",
+   "Málaga CF",
+   "Real Betis",
+   "UD Las Palmas",
+   "Deportivo de La Coruña",
+   "Granada CF",
+   "Real Sporting de Gijón",
+   "SD Eibar",
+   "Deportivo Alavés",
+   "CA Osasuna"
+  ],
+  "position": 8,
+  "teams": 20,
+  "scorers": [
+   {
+    "id": "210333",
+    "name": "A. Szymanowski",
+    "count": 18
+   }
+  ],
+  "appearances": [],
+  "assists": [],
+  "league": "LaLiga Santander"
+ }
+]

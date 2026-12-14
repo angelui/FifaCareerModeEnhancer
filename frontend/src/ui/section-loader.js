@@ -1,10 +1,11 @@
 import { escapeHtml } from "../ui.js";
 import { isCareerReady } from "../state.js";
 import { renderLoadComplete, renderLoadingPanel, startLoadTimer } from "./loading.js";
+import { errorState } from "./components.js";
 
 export function renderCareerRequiredPanel() {
-  return renderLoadComplete("Career not configured", {
-    detail: "Select a FIFA edition and club on the setup screen first.",
+  return renderLoadComplete("No hay ninguna carrera elegida", {
+    detail: "Elige primero una edición de FIFA y un club en la pantalla de inicio.",
     variant: "error",
   });
 }
@@ -32,7 +33,7 @@ export function runSectionLoader(scope, root, task, { message, detail = "", step
     } catch (error) {
       if (!scope.isActive()) return null;
       timer.stop();
-      root.innerHTML = renderLoadComplete(error.message || "Something went wrong.", { variant: "error" });
+      root.innerHTML = errorState(error.message || "Algo ha fallado.");
       throw error;
     }
   })();
@@ -51,5 +52,5 @@ export function assertCareerReady(career, root) {
 
 export function careerGuardMessage(career) {
   if (isCareerReady(career)) return null;
-  return `Missing career setup (${escapeHtml(String(career?.team ?? "no club"))} / FIFA ${career?.edition ?? "—"}).`;
+  return `Falta configurar la carrera (${escapeHtml(String(career?.team ?? "sin club"))} / FIFA ${career?.edition ?? "—"}).`;
 }

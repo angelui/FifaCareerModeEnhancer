@@ -42,3 +42,21 @@ desktop.ini
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Cursor / Claude local
+.cursor/
+.claude/settings.local.json
+
+# Virtualenvs (extra)
+.ven/
+
+# Temporales
+*.part
+*.tmp
+*.bak
+*.orig
+_tmp_*
+
+# Copias de seguridad locales
+_backups/
+_backup_antes_rediseno/

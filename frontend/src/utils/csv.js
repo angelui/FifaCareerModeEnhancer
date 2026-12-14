@@ -24,11 +24,11 @@ export async function loadPlayersByClub(_url, _playerColumns, _clubColumn, clubN
   return fetchPlayersByClub(edition, clubName);
 }
 
-export async function searchPlayers(_url, _playerColumns, query, limit = 40, edition) {
+export async function searchPlayers(_url, _playerColumns, query, limit = 40, edition, club = null) {
   if (!edition) {
     throw new Error("Edition is required to search players.");
   }
-  return fetchPlayerSearch(edition, query, limit);
+  return fetchPlayerSearch(edition, query, limit, club);
 }
 
 export async function loadClubArchiveTimeline(clubName) {

@@ -2,7 +2,7 @@ import { loadClubsFromPlayersCsv } from "../utils/csv.js";
 import { getCachedClubs } from "../data-cache.js";
 import { saveCareer } from "../state.js";
 import { navigate } from "../router.js";
-import { escapeHtml, icon } from "../ui.js";
+import { escapeHtml, icon, nationalitiesToShow } from "../ui.js";
 import { formatLoadError, mountCombobox, renderCombobox } from "../ui/combobox.js";
 import {
   fetchCareerSaveProfiles,
@@ -42,7 +42,7 @@ function renderShell(config, content) {
       <div class="ambient ambient-a"></div>
       <div class="ambient ambient-b"></div>
       <header class="hero">
-        <p class="eyebrow">Offline career companion</p>
+        <p class="eyebrow">Compañero offline del modo carrera</p>
         <h1>${escapeHtml(config.appName)}</h1>
         <p class="lead">${escapeHtml(config.tagline)}</p>
       </header>
@@ -78,95 +78,93 @@ function renderSetupActions(config) {
 function renderRandomClubInfo(data) {
   const { club, edition, league, best11Overall, nationalityCounts, topPlayers, prospects, seniors } = data;
 
-  const sortedNations = Object.entries(nationalityCounts)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 8);
-  const moreNationsCount = Math.max(0, Object.keys(nationalityCounts).length - 8);
+  const sortedNations = nationalitiesToShow(Object.entries(nationalityCounts), 8);
+  const moreNationsCount = Math.max(0, Object.keys(nationalityCounts).length - sortedNations.length);
   const nationsHtml = sortedNations
     .map(([nation, count]) => `<span class="pill pill-muted">${escapeHtml(nation)} (${count})</span>`)
     .join(" ");
-  const moreNationsHtml = moreNationsCount ? `<span class="pill pill-muted">+${moreNationsCount} more</span>` : "";
+  const moreNationsHtml = moreNationsCount ? `<span class="pill pill-muted">+${moreNationsCount} más</span>` : "";
 
   const topPlayersHtml = topPlayers
     .map(p => `
-      <li style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--line);">
-        <span><strong>${escapeHtml(p.name)}</strong> <small style="color: var(--text-muted);">${escapeHtml(p.positions)}</small></span>
+      <li class="su-1">
+        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${escapeHtml(p.positions)}</small></span>
         <span><span class="rating">${p.overall}</span> OVR</span>
       </li>
     `).join("");
 
   const prospectsHtml = prospects.length ? prospects
     .map(p => `
-      <li style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--line);">
-        <span><strong>${escapeHtml(p.name)}</strong> <small style="color: var(--text-muted);">${escapeHtml(p.positions)} (Age ${p.age})</small></span>
-        <span><span class="rating">${p.overall}</span> OVR · <span style="color: var(--accent);">${p.potential}</span> POT</span>
+      <li class="su-1">
+        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${escapeHtml(p.positions)} (Age ${p.age})</small></span>
+        <span><span class="rating">${p.overall}</span> OVR · <span class="su-3">${p.potential}</span> POT</span>
       </li>
-    `).join("") : `<p class="status status-muted">No prospects under 23 found.</p>`;
+    `).join("") : `<p class="status status-muted">No hay promesas sub-23.</p>`;
 
   const seniorsHtml = seniors.length ? seniors
     .map(p => `
-      <li style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--line);">
-        <span><strong>${escapeHtml(p.name)}</strong> <small style="color: var(--text-muted);">${escapeHtml(p.positions)} (Age ${p.age})</small></span>
+      <li class="su-1">
+        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${escapeHtml(p.positions)} (Age ${p.age})</small></span>
         <span><span class="rating">${p.overall}</span> OVR</span>
       </li>
-    `).join("") : `<p class="status status-muted">No senior players found.</p>`;
+    `).join("") : `<p class="status status-muted">Sin veteranos.</p>`;
 
   return `
-    <div class="panel section-panel" style="animation: setup-fade-in 0.3s ease-out; margin-top: 1.5rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 1rem; margin-bottom: 1rem;">
+    <div class="panel section-panel su-38">
+      <div class="su-4">
         <div>
-          <h3 style="margin: 0; font-size: 1.5rem; color: var(--accent);">${escapeHtml(club)}</h3>
-          <p style="margin: 0.25rem 0 0; color: var(--text-muted);">FIFA ${edition} Dataset · ${escapeHtml(league ?? "Unknown")}</p>
+          <h3 class="su-5">${escapeHtml(club)}</h3>
+          <p class="su-6">FIFA ${edition} Dataset · ${escapeHtml(league ?? "Unknown")}</p>
         </div>
-        <div style="text-align: right;">
-          <span class="stat-label" style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted);">Best XI OVR</span>
-          <span class="stat-value" style="font-size: 2rem; font-weight: bold; color: var(--gold);">${best11Overall}</span>
+        <div class="su-7">
+          <span class="stat-label su-39">Media once ideal</span>
+          <span class="stat-value su-40">${best11Overall}</span>
         </div>
       </div>
 
-      <div style="margin-bottom: 1.5rem;">
-        <h4 style="margin: 0 0 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Squad Nationalities</h4>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+      <div class="su-8">
+        <h4 class="su-9">Nacionalidades</h4>
+        <div class="su-10">
           ${nationsHtml}
           ${moreNationsHtml}
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+      <div class="su-11">
         <div>
-          <h4 style="margin: 0 0 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+          <h4 class="su-12">
             ${icon("shield", "icon-inline")} Key Players (Top 3)
           </h4>
-          <ul style="list-style: none; padding: 0; margin: 0;">
+          <ul class="su-13">
             ${topPlayersHtml}
           </ul>
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+      <div class="su-14">
         <div>
-          <h4 style="margin: 0 0 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+          <h4 class="su-12">
             ${icon("target", "icon-inline")} Prospects (Under 23)
           </h4>
-          <ul style="list-style: none; padding: 0; margin: 0;">
+          <ul class="su-13">
             ${prospectsHtml}
           </ul>
         </div>
         <div>
-          <h4 style="margin: 0 0 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+          <h4 class="su-12">
             ${icon("users", "icon-inline")} Senior Leaders
           </h4>
-          <ul style="list-style: none; padding: 0; margin: 0;">
+          <ul class="su-13">
             ${seniorsHtml}
           </ul>
         </div>
       </div>
 
-      <div style="display: flex; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1rem;">
-        <button type="button" class="btn btn-ghost" id="random-club-inspect-btn" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-          ${icon("archive", "icon-inline")} View in Club Archive
+      <div class="su-15">
+        <button type="button" class="btn btn-ghost su-41" id="random-club-inspect-btn">
+          ${icon("archive", "icon-inline")} View in Archivo de clubes
         </button>
-        <button type="button" class="btn btn-primary" id="random-club-select-btn" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+        <button type="button" class="btn btn-primary su-41" id="random-club-select-btn">
           ${icon("arrow", "icon-inline")} Select for Career
         </button>
       </div>
@@ -188,12 +186,12 @@ function renderRandomPlayerInfo(player) {
       else if (val >= 50) ratingColor = "#ffa64d";
 
       return `
-        <div style="margin-bottom: 0.75rem;">
-          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
-            <span style="font-weight: 600; color: var(--text-muted);">${escapeHtml(label)}</span>
+        <div class="su-16">
+          <div class="su-17">
+            <span class="su-18">${escapeHtml(label)}</span>
             <span style="font-weight: bold; color: ${ratingColor};">${val}</span>
           </div>
-          <div style="height: 8px; background: var(--bg-soft); border-radius: 4px; overflow: hidden; border: 1px solid var(--line);">
+          <div class="su-19">
             <div style="height: 100%; width: ${val}%; background: ${ratingColor}; border-radius: 4px; transition: width 0.6s ease-out;"></div>
           </div>
         </div>
@@ -201,54 +199,54 @@ function renderRandomPlayerInfo(player) {
     }).join("");
 
   return `
-    <div class="panel section-panel" style="animation: setup-fade-in 0.3s ease-out; margin-top: 1.5rem;">
-      <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
-        <div style="display: flex; gap: 1.5rem; border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; align-items: center; flex-wrap: wrap;">
-          <div style="width: 72px; height: 72px; background: var(--bg-soft); border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: bold; color: var(--gold);">
+    <div class="panel section-panel su-38">
+      <div class="su-20">
+        <div class="su-21">
+          <div class="su-22">
             ${overall}
           </div>
-          <div style="flex: 1; min-width: 200px;">
-            <h3 style="margin: 0; font-size: 1.5rem; color: var(--text);">${escapeHtml(name)}</h3>
-            <p style="margin: 0.15rem 0 0.5rem; font-size: 0.9rem; color: var(--text-muted);">${escapeHtml(fullName)}</p>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <div class="su-23">
+            <h3 class="su-24">${escapeHtml(name)}</h3>
+            <p class="su-25">${escapeHtml(fullName)}</p>
+            <div class="su-10">
               <span class="pill">${escapeHtml(positions)}</span>
               <span class="pill pill-muted">${escapeHtml(nationality)}</span>
               <span class="pill pill-muted">Age ${age}</span>
             </div>
           </div>
-          <div style="text-align: right; min-width: 120px;">
-            <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Potential</p>
-            <p style="margin: 0; font-size: 1.5rem; font-weight: bold; color: var(--accent);">${potential} POT</p>
+          <div class="su-26">
+            <p class="su-27">Potencial</p>
+            <p class="su-28">${potential} POT</p>
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; align-items: start; flex-wrap: wrap;">
-          <div style="display: grid; gap: 1.25rem;">
+        <div class="su-29">
+          <div class="su-30">
             <div>
-              <h4 style="margin: 0 0 0.25rem; font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted);">Current Club</h4>
-              <p style="margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--accent);">${escapeHtml(club || "Free Agent")}</p>
+              <h4 class="su-31">Club actual</h4>
+              <p class="su-32">${escapeHtml(club || "Free Agent")}</p>
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="su-33">
               <div>
-                <h4 style="margin: 0 0 0.25rem; font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted);">Value</h4>
-                <p style="margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--gold);">${formatMoney(value)}</p>
+                <h4 class="su-31">Valor</h4>
+                <p class="su-34">${formatMoney(value)}</p>
               </div>
               <div>
-                <h4 style="margin: 0 0 0.25rem; font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted);">Weekly Wage</h4>
-                <p style="margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--gold);">${formatMoney(wage)}</p>
+                <h4 class="su-31">Sueldo semanal</h4>
+                <p class="su-34">${formatMoney(wage)}</p>
               </div>
             </div>
-            <div style="border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 0.5rem;">
-              <button type="button" class="btn btn-ghost" id="random-player-club-inspect-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;" ${club ? "" : "disabled"}>
+            <div class="su-35">
+              <button type="button" class="btn btn-ghost su-42" id="random-player-club-inspect-btn" ${club ? "" : "disabled"}>
                 ${icon("shield", "icon-inline")} Inspect ${escapeHtml(club || "Club")}
               </button>
             </div>
           </div>
 
           <div>
-            <h4 style="margin: 0 0 1rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;">
-              <span>Key Attributes</span>
-              <span style="font-size: 0.75rem; font-weight: normal; text-transform: none; color: var(--text-muted);">${isGoalkeeper ? "Goalkeeper Stats" : "Outfield Stats"}</span>
+            <h4 class="su-36">
+              <span>Atributos clave</span>
+              <span class="su-37">${isGoalkeeper ? "Goalkeeper Stats" : "Outfield Stats"}</span>
             </h4>
             ${statBars}
           </div>
@@ -262,7 +260,7 @@ function renderRandomPlayerInfo(player) {
 function formatSaveDate(iso) {
   if (!iso) return "";
   try {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+    return new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
   } catch {
     return iso;
   }
@@ -278,8 +276,8 @@ function renderSavedCareerCard(save, activeCareer) {
   const metaParts = [
     `FIFA ${save.edition}`,
     save.profileName && save.profileName !== "Default" ? save.profileName : null,
-    save.season > 1 ? `Season ${save.season}` : null,
-    updatedLabel ? `Updated ${updatedLabel}` : null,
+    save.season > 1 ? `Temporada ${save.season}` : null,
+    updatedLabel ? `Guardada el ${updatedLabel}` : null,
   ].filter(Boolean);
 
   return `
@@ -304,11 +302,11 @@ function renderSavedCareersPanel() {
   return `
     <section id="saved-careers-panel" class="panel setup-panel setup-saved-careers">
       <div class="panel-header">
-        <h2>Your saved careers</h2>
-        <p>Continue a career you started before.</p>
+        <h2>Tus carreras guardadas</h2>
+        <p>Continúa una carrera que ya empezaste.</p>
       </div>
       <div id="saved-careers-list" class="saved-careers-list">
-        <p class="form-hint">Loading saved careers…</p>
+        <p class="form-hint">Cargando carreras guardadas…</p>
       </div>
     </section>
   `;
@@ -331,38 +329,38 @@ export async function renderSetup({ config, career }) {
       <div class="setup-container">
         <aside class="setup-sidebar">
           <button type="button" id="menu-btn-career" class="setup-menu-btn active">
-            ${icon("arrow", "icon-inline")} Start your Career
+            ${icon("arrow", "icon-inline")} Empezar carrera
           </button>
           <button type="button" id="menu-btn-archive" class="setup-menu-btn">
-            ${icon("archive", "icon-inline")} Club Archive
+            ${icon("archive", "icon-inline")} Archivo de clubes
           </button>
           <button type="button" id="menu-btn-random" class="setup-menu-btn">
-            ${icon("users", "icon-inline")} Random Selection
+            ${icon("users", "icon-inline")} Selección aleatoria
           </button>
         </aside>
 
         <div class="setup-content">
-          <!-- Pane 1: Start your Career -->
+          <!-- Pane 1: Empezar carrera -->
           <div id="pane-career" class="setup-pane active">
             <section id="setup-panel" class="panel setup-panel">
               <div class="panel-header">
-                <h2>Start your career</h2>
-                <p>Choose the FIFA edition and club you are managing.</p>
+                <h2>Empieza tu carrera</h2>
+                <p>Elige la edición de FIFA y el club que vas a dirigir.</p>
               </div>
 
               <form id="setup-form" class="setup-form">
                 <p id="backend-status" class="setup-backend-status" hidden role="alert"></p>
                 <p class="setup-env-note">
-                  Open this app at <strong>http://localhost:5173</strong> only.
-                  Port 8000 is the API (backend) — not the web UI.
+                  Abre la app siempre en <strong>http://localhost:5173</strong>.
+                  El puerto 8000 es el servidor (backend), no la web.
                 </p>
                 <div id="edition-field" class="field field-edition">
                   <label for="edition-select">
-                    <span>FIFA edition</span>
+                    <span>Edición de FIFA</span>
                   </label>
                   <div class="edition-control">
                     <select id="edition-select" name="edition" required>
-                      <option value="" disabled ${hasEdition ? "" : "selected"}>Select edition</option>
+                      <option value="" disabled ${hasEdition ? "" : "selected"}>Elige edición</option>
                       ${editionOptions}
                     </select>
                     <button type="button" id="edition-apply-btn" class="btn btn-primary edition-apply-btn" disabled>
@@ -376,12 +374,12 @@ export async function renderSetup({ config, career }) {
                       Step 1 — choose your FIFA year
                     </p>
                     <p id="edition-feedback-detail" class="edition-feedback-detail">
-                      Pick a year in the dropdown, then click <strong>Load edition</strong>. Progress appears here.
+                      Pick a year in the dropdown, then click <strong>Cargar edición</strong>. Progress appears here.
                     </p>
                     <div id="edition-progress" class="edition-progress edition-progress-idle">
                       <div id="edition-progress-fill" class="edition-progress-fill"></div>
                     </div>
-                    <p id="edition-elapsed" class="edition-elapsed edition-elapsed-idle">Waiting for edition…</p>
+                    <p id="edition-elapsed" class="edition-elapsed edition-elapsed-idle">Esperando a que elijas edición…</p>
                   </div>
                 </div>
 
@@ -389,9 +387,9 @@ export async function renderSetup({ config, career }) {
                   ${renderCombobox({
                     idPrefix: "team",
                     label: "Club",
-                    placeholder: "Select a FIFA edition first",
+                    placeholder: "Elige antes una edición de FIFA",
                     disabled: true,
-                    hint: "Choose a year and click Load edition above.",
+                    hint: "Elige un año y pulsa el botón de cargar de arriba.",
                     hintVariant: "info",
                     selectedValue: career.team ?? "",
                     required: true,
@@ -401,7 +399,7 @@ export async function renderSetup({ config, career }) {
 
                 <div id="profile-field-wrap" style="opacity: ${career.team ? 1 : 0.72}; ${career.team ? "" : "pointer-events: none;"}">
                   <label for="profile-name" class="field">
-                    <span>Career profile (per club)</span>
+                    <span>Perfil de carrera (por club)</span>
                     <input
                       id="profile-name"
                       type="text"
@@ -412,11 +410,11 @@ export async function renderSetup({ config, career }) {
                     />
                   </label>
                   <datalist id="profile-list"></datalist>
-                  <p class="form-hint">Customizations will be saved under this profile only.</p>
+                  <p class="form-hint">Tus objetivos y preferencias se guardan solo en este perfil.</p>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-wide" id="continue-btn" disabled>
-                  Enter career hub
+                  Entrar en la carrera
                   ${icon("arrow", "icon-inline")}
                 </button>
               </form>
@@ -425,57 +423,57 @@ export async function renderSetup({ config, career }) {
             ${renderSavedCareersPanel()}
           </div>
 
-          <!-- Pane 2: Club Archive -->
+          <!-- Pane 2: Archivo de clubes -->
           <div id="pane-archive" class="setup-pane">
             <section class="panel setup-panel">
               <div class="panel-header">
-                <h2>Club Archive</h2>
-                <p>Browse how clubs evolved across FIFA editions.</p>
+                <h2>Archivo de clubes</h2>
+                <p>Cómo evolucionó cada club entre ediciones.</p>
               </div>
-              <div class="archive-controls" style="margin-top: 1.5rem;">
+              <div class="archive-controls su-43">
                 <div id="archive-club-picker">
                   ${renderClubPicker({
                     idPrefix: "archive-club",
                     selectedClub: career.team ?? "",
-                    label: "Club to inspect",
-                    placeholder: career.team ? career.team : "Select a club to inspect…",
-                    hint: "Preparing club index…",
+                    label: "Club a consultar",
+                    placeholder: career.team ? career.team : "Elige un club…",
+                    hint: "Preparando el índice de clubes…",
                     hintVariant: "loading",
                     disabled: true,
                   })}
                 </div>
-                <div id="archive-status" style="margin-top: 1rem;"></div>
+                <div class="su-44" id="archive-status"></div>
               </div>
-              <div id="archive-timeline" style="margin-top: 1.5rem;"></div>
+              <div class="su-43" id="archive-timeline"></div>
             </section>
           </div>
 
-          <!-- Pane 3: Random Selection -->
+          <!-- Pane 3: Selección aleatoria -->
           <div id="pane-random" class="setup-pane">
             <section class="panel setup-panel">
               <div class="panel-header">
-                <h2>Random Selection</h2>
-                <p>Generate a random club or player from a chosen FIFA edition.</p>
+                <h2>Selección aleatoria</h2>
+                <p>Genera un club o jugador al azar de una edición.</p>
               </div>
-              <div class="random-controls" style="margin-top: 1.5rem; display: grid; gap: 1.25rem;">
+              <div class="random-controls su-45">
                 <div class="field">
                   <label for="random-edition-select">
-                    <span>FIFA edition</span>
+                    <span>Edición de FIFA</span>
                   </label>
-                  <select id="random-edition-select" class="select-field" style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg-elevated); color: var(--text);">
+                  <select id="random-edition-select" class="select-field su-46">
                     ${config.editions.map(edition => `<option value="${edition}">FIFA ${edition}</option>`).join("")}
                   </select>
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                  <button type="button" id="random-club-btn" class="btn btn-ghost" style="padding: 1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                    ${icon("shield", "icon-inline")} Generate Random Club
+                <div class="su-33">
+                  <button type="button" id="random-club-btn" class="btn btn-ghost su-47">
+                    ${icon("shield", "icon-inline")} Club al azar
                   </button>
-                  <button type="button" id="random-player-btn" class="btn btn-ghost" style="padding: 1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                    ${icon("users", "icon-inline")} Generate Random Player
+                  <button type="button" id="random-player-btn" class="btn btn-ghost su-47">
+                    ${icon("users", "icon-inline")} Jugador al azar
                   </button>
                 </div>
               </div>
-              <div id="random-result" style="margin-top: 1rem;"></div>
+              <div class="su-44" id="random-result"></div>
             </section>
           </div>
         </div>
@@ -495,7 +493,7 @@ async function loadSavedCareersList(activeCareer, onSelect) {
     const saves = payload?.saves ?? [];
 
     if (!saves.length) {
-      listEl.innerHTML = `<p class="form-hint">No saved careers yet. Create one above to get started.</p>`;
+      listEl.innerHTML = `<p class="form-hint">Aún no hay carreras guardadas. Crea una arriba.</p>`;
       return;
     }
 
@@ -511,7 +509,7 @@ async function loadSavedCareersList(activeCareer, onSelect) {
       });
     });
   } catch {
-    listEl.innerHTML = `<p class="status status-error">Could not load saved careers. Check that the backend is running.</p>`;
+    listEl.innerHTML = `<p class="status status-error">No se pudieron cargar las carreras. Revisa que el backend esté arrancado.</p>`;
   }
 }
 
@@ -533,10 +531,10 @@ function updateEditionApplyState() {
   const edition = Number(editionSelect?.value);
   if (edition) {
     applyBtn.disabled = false;
-    applyBtn.textContent = `Load FIFA ${edition}`;
+    applyBtn.textContent = `Cargar FIFA ${edition}`;
   } else {
     applyBtn.disabled = true;
-    applyBtn.textContent = "Load edition";
+    applyBtn.textContent = "Cargar edición";
   }
 }
 
@@ -594,9 +592,9 @@ function setEditionFeedback(phase, details = {}) {
     progress.className = "edition-progress edition-progress-idle";
     progressFill?.classList.remove("is-active");
     elapsed.className = "edition-elapsed edition-elapsed-idle";
-    elapsed.textContent = "Waiting for edition…";
+    elapsed.textContent = "Esperando edición…";
     title.textContent = "Step 1 — choose your FIFA year";
-    detail.textContent = "Pick a year in the dropdown, then click Load edition. Progress appears here.";
+    detail.textContent = "Elige un año en la lista y pulsa el botón de cargar. Aquí verás el progreso.";
     return;
   }
 
@@ -606,9 +604,9 @@ function setEditionFeedback(phase, details = {}) {
     progress.className = "edition-progress edition-progress-loading";
     progressFill?.classList.add("is-active");
     elapsed.className = "edition-elapsed edition-elapsed-loading";
-    title.textContent = `Loading ${editionLabel} clubs…`;
-    detail.textContent = "Reading clubs from preloaded datasets.";
-    elapsed.textContent = details.elapsedSec != null ? `${details.elapsedSec}s elapsed` : "Starting…";
+    title.textContent = `Cargando clubes de ${editionLabel}…`;
+    detail.textContent = "Leyendo clubes de los datos precargados.";
+    elapsed.textContent = details.elapsedSec != null ? `${String(details.elapsedSec).replace(".", ",")} s` : "Empezando…";
     return;
   }
 
@@ -616,9 +614,9 @@ function setEditionFeedback(phase, details = {}) {
     progress.className = "edition-progress edition-progress-success is-complete";
     progressFill?.classList.remove("is-active");
     elapsed.className = "edition-elapsed edition-elapsed-success";
-    title.textContent = `${editionLabel} ready`;
-    detail.textContent = `${details.clubCount ?? 0} clubs loaded. You can now search and pick your club below.`;
-    elapsed.textContent = details.elapsedSec != null ? `Finished in ${details.elapsedSec}s` : "Done";
+    title.textContent = `${editionLabel} listo`;
+    detail.textContent = `${details.clubCount ?? 0} clubes cargados. Ya puedes elegir tu club abajo.`;
+    elapsed.textContent = details.elapsedSec != null ? `Terminado en ${String(details.elapsedSec).replace(".", ",")} s` : "Done";
     return;
   }
 
@@ -626,9 +624,9 @@ function setEditionFeedback(phase, details = {}) {
     progress.className = "edition-progress edition-progress-error";
     progressFill?.classList.remove("is-active");
     elapsed.className = "edition-elapsed edition-elapsed-error";
-    elapsed.textContent = "Load failed";
+    elapsed.textContent = "Error al cargar";
     title.textContent = `Could not load ${editionLabel} clubs`;
-    detail.textContent = details.message || "Check that the backend is running, then retry.";
+    detail.textContent = details.message || "Comprueba que el servidor está arrancado y vuelve a intentarlo.";
   }
 }
 
@@ -643,7 +641,7 @@ async function checkBackendStatus() {
   } catch {
     banner.hidden = false;
     banner.textContent =
-      "Backend API is not reachable. In a separate terminal run: uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000";
+      "No se puede conectar con el servidor. En otra terminal ejecuta: uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000";
   }
 }
 
@@ -651,8 +649,8 @@ function showImmediateEditionLoading(edition, combobox) {
   setEditionFeedback("loading", { edition, elapsedSec: "0.0" });
   combobox?.setValue("", { notify: false });
   combobox?.setDisabled(true);
-  combobox?.setPlaceholder("Loading clubs…");
-  combobox?.setStatus(`Loading clubs for FIFA ${edition}…`, "loading");
+  combobox?.setPlaceholder("Cargando clubes…");
+  combobox?.setStatus(`Cargando clubes de FIFA ${edition}…`, "loading");
   updateContinueState();
 }
 
@@ -660,7 +658,7 @@ async function populateTeams(config, edition, selectedTeam, combobox) {
   if (!combobox) {
     setEditionFeedback("error", {
       edition,
-      message: "Club search could not start. Refresh the page and try again.",
+      message: "No se pudo iniciar la búsqueda de clubes. Recarga la página y vuelve a intentarlo.",
     });
     return;
   }
@@ -682,13 +680,13 @@ async function populateTeams(config, edition, selectedTeam, combobox) {
     const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
 
     combobox.setDisabled(false);
-    combobox.setPlaceholder("Type a club name and press Enter…");
+    combobox.setPlaceholder("Escribe un club y pulsa Enter…");
     combobox.updateItems(clubs, selectedTeam || "", { renderList: false });
 
     if (selectedTeam) {
-      combobox.setStatus(`Selected: ${selectedTeam}`, "success");
+      combobox.setStatus(`Elegido: ${selectedTeam}`, "success");
     } else {
-      combobox.setStatus(`${clubs.length} clubs loaded — type to search, Enter to select.`, "success");
+      combobox.setStatus(`${clubs.length} clubes · escribe para buscar y pulsa Enter.`, "success");
     }
 
     setEditionFeedback("success", { edition, clubCount: clubs.length, elapsedSec });
@@ -697,7 +695,7 @@ async function populateTeams(config, edition, selectedTeam, combobox) {
     const { message, hint } = formatLoadError(error);
     combobox.updateItems([], "", { renderList: false });
     combobox.setDisabled(true);
-    combobox.setPlaceholder("Club list unavailable");
+    combobox.setPlaceholder("Lista de clubes no disponible");
     combobox.setStatus(`${message} ${hint}`, "error");
     setEditionFeedback("error", { edition, message: `${message} ${hint}` });
     updateContinueState();
@@ -869,8 +867,8 @@ export function bindSetupForm(config, career) {
     if (!edition) {
       setEditionFeedback("idle");
       combobox?.setDisabled(true);
-      combobox?.setPlaceholder("Select a FIFA edition first");
-      combobox?.setStatus("Pick a FIFA edition above, then click Load edition.", "info");
+      combobox?.setPlaceholder("Elige antes una edición de FIFA");
+      combobox?.setStatus("Elige arriba una edición de FIFA y pulsa el botón de cargar.", "info");
       updateContinueState();
       updateEditionApplyState();
       return;
@@ -886,7 +884,7 @@ export function bindSetupForm(config, career) {
     } catch (error) {
       setEditionFeedback("error", {
         edition,
-        message: error?.message || "Unexpected error while loading clubs.",
+        message: error?.message || "Error inesperado al cargar clubes.",
       });
       setEditionApplyLoading(false);
       updateEditionApplyState();
@@ -897,8 +895,8 @@ export function bindSetupForm(config, career) {
     updateEditionApplyState();
     setEditionFeedback("idle");
     combobox?.setDisabled(true);
-    combobox?.setPlaceholder("Click Load edition to fetch clubs");
-    combobox?.setStatus("Choose a year and click Load edition above.", "info");
+    combobox?.setPlaceholder("Pulsa el botón de cargar para ver los clubes");
+    combobox?.setStatus("Elige un año y pulsa el botón de cargar de arriba.", "info");
     updateContinueState();
   };
 
@@ -913,7 +911,7 @@ export function bindSetupForm(config, career) {
     const profileName = document.getElementById("profile-name")?.value?.trim() || "Default";
 
     if (!edition || !team) {
-      combobox?.setStatus("Select both a FIFA edition and a club before continuing.", "error");
+      combobox?.setStatus("Elige una edición de FIFA y un club antes de seguir.", "error");
       return;
     }
 
@@ -947,7 +945,7 @@ export function bindSetupForm(config, career) {
 
   loadSavedCareersList(career, resumeSavedCareer);
 
-  // Random Selection tab logic
+  // Selección aleatoria tab logic
   const randomClubBtn = document.getElementById("random-club-btn");
   const randomPlayerBtn = document.getElementById("random-player-btn");
   const randomEditionSelect = document.getElementById("random-edition-select");
@@ -1001,9 +999,9 @@ export function bindSetupForm(config, career) {
     randomClubBtn.addEventListener("click", async () => {
       const edition = Number(randomEditionSelect.value);
       randomResult.innerHTML = `
-        <div class="panel section-panel" style="text-align: center; padding: 2rem;">
-          <span class="edition-spinner" style="display: inline-block; margin-bottom: 1rem;"></span>
-          <p class="status">Generating random club for FIFA ${edition}…</p>
+        <div class="panel section-panel su-48">
+          <span class="edition-spinner su-49"></span>
+          <p class="status">Eligiendo un club al azar de FIFA ${edition}…</p>
         </div>
       `;
 
@@ -1013,7 +1011,7 @@ export function bindSetupForm(config, career) {
         bindRandomClubResult(data, edition);
       } catch (error) {
         randomResult.innerHTML = `
-          <div class="panel section-panel" style="text-align: center; padding: 2rem; border-color: var(--line);">
+          <div class="panel section-panel su-50">
             <p class="status status-error">Error: ${escapeHtml(error.message)}</p>
           </div>
         `;
@@ -1023,9 +1021,9 @@ export function bindSetupForm(config, career) {
     randomPlayerBtn.addEventListener("click", async () => {
       const edition = Number(randomEditionSelect.value);
       randomResult.innerHTML = `
-        <div class="panel section-panel" style="text-align: center; padding: 2rem;">
-          <span class="edition-spinner" style="display: inline-block; margin-bottom: 1rem;"></span>
-          <p class="status">Generating random player for FIFA ${edition}…</p>
+        <div class="panel section-panel su-48">
+          <span class="edition-spinner su-49"></span>
+          <p class="status">Eligiendo un jugador al azar de FIFA ${edition}…</p>
         </div>
       `;
 
@@ -1035,7 +1033,7 @@ export function bindSetupForm(config, career) {
         bindRandomPlayerResult(player, edition);
       } catch (error) {
         randomResult.innerHTML = `
-          <div class="panel section-panel" style="text-align: center; padding: 2rem; border-color: var(--line);">
+          <div class="panel section-panel su-50">
             <p class="status status-error">Error: ${escapeHtml(error.message)}</p>
           </div>
         `;

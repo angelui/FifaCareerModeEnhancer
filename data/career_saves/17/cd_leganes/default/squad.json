@@ -1,0 +1,597 @@
+{
+ "edition": 17,
+ "team": "CD Leganés",
+ "profile": "default",
+ "seasonOffset": 3,
+ "budget": {
+  "maxTransfer": 11941458
+ },
+ "players": [
+  {
+   "id": "190156",
+   "name": "Rubén Pérez",
+   "fullName": "Rubén Salvador Pérez del Mármol",
+   "club": "CD Leganés",
+   "overall": 75,
+   "potential": 75,
+   "value": 3170000,
+   "wage": 24200,
+   "positions": "CDM, CM",
+   "nationality": "Spain",
+   "age": 30,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1989-04-26"
+  },
+  {
+   "id": "210333",
+   "name": "A. Szymanowski",
+   "fullName": "Alexander Szymanowski",
+   "club": "CD Leganés",
+   "overall": 75,
+   "potential": 75,
+   "value": 5444000,
+   "wage": 27500,
+   "positions": "LW, LM, RW",
+   "nationality": "Argentina",
+   "age": 30,
+   "contract": "2020",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1988-10-13"
+  },
+  {
+   "id": "207431",
+   "name": "Insua",
+   "fullName": "Pablo Insua Blanco",
+   "club": "CD Leganés",
+   "overall": 80,
+   "potential": 81,
+   "value": 5557000,
+   "wage": 1200,
+   "positions": "CB, CDM",
+   "nationality": "Spain",
+   "age": 25,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1993-09-09"
+  },
+  {
+   "id": "208141",
+   "name": "Gabriel",
+   "fullName": "Gabriel Appelt Pires",
+   "club": "CD Leganés",
+   "overall": 81,
+   "potential": 81,
+   "value": 10577000,
+   "wage": 1100,
+   "positions": "CM, CAM, CDM, ST",
+   "nationality": "Brazil",
+   "age": 25,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1993-09-18"
+  },
+  {
+   "id": "202410",
+   "name": "Serantes",
+   "fullName": "Jon Ander Serantes Simón",
+   "club": "CD Leganés",
+   "overall": 77,
+   "potential": 77,
+   "value": 3527000,
+   "wage": 24200,
+   "positions": "GK",
+   "nationality": "Spain",
+   "age": 29,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1989-10-24"
+  },
+  {
+   "id": "220414",
+   "name": "Diego Rico",
+   "fullName": "Diego Rico Salguero",
+   "club": "CD Leganés",
+   "overall": 77,
+   "potential": 84,
+   "value": 5330000,
+   "wage": 6600,
+   "positions": "LB, CB",
+   "nationality": "Spain",
+   "age": 26,
+   "contract": "2020",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1993-02-23"
+  },
+  {
+   "id": "199829",
+   "name": "Timor",
+   "fullName": "David Timor Copoví",
+   "club": "CD Leganés",
+   "overall": 75,
+   "potential": 75,
+   "value": 2571000,
+   "wage": 16500,
+   "positions": "CDM, CM",
+   "nationality": "Spain",
+   "age": 29,
+   "contract": "2020",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1989-10-17"
+  },
+  {
+   "id": "139836",
+   "name": "C. Medjani",
+   "fullName": "Carl Medjani",
+   "club": "CD Leganés",
+   "overall": 73,
+   "potential": 73,
+   "value": 1205000,
+   "wage": 4800,
+   "positions": "CB, CDM",
+   "nationality": "Algeria",
+   "age": 34,
+   "contract": "2020",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1985-05-15"
+  },
+  {
+   "id": "212060",
+   "name": "Luciano",
+   "fullName": "Luciano da Rocha Neves",
+   "club": "CD Leganés",
+   "overall": 79,
+   "potential": 81,
+   "value": 5836000,
+   "wage": 12100,
+   "positions": "ST",
+   "nationality": "Brazil",
+   "age": 26,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1993-05-18"
+  },
+  {
+   "id": "168930",
+   "name": "Omar Ramos",
+   "fullName": "Julián Omar Ramos Suárez",
+   "club": "CD Leganés",
+   "overall": 74,
+   "potential": 74,
+   "value": 3200000,
+   "wage": 16500,
+   "positions": "RM, LM, RW",
+   "nationality": "Spain",
+   "age": 31,
+   "contract": "2020",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1988-01-26"
+  },
+  {
+   "id": "224921",
+   "name": "Marín",
+   "fullName": "Adrián Marín Gómez",
+   "club": "CD Leganés",
+   "overall": 77,
+   "potential": 82,
+   "value": 5460000,
+   "wage": 1200,
+   "positions": "LB",
+   "nationality": "Spain",
+   "age": 22,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1997-01-09"
+  },
+  {
+   "id": "210463",
+   "name": "D. Machís",
+   "fullName": "Darwin Machís",
+   "club": "CD Leganés",
+   "overall": 76,
+   "potential": 79,
+   "value": 4538000,
+   "wage": 12100,
+   "positions": "LW, LM, ST, RW",
+   "nationality": "Venezuela",
+   "age": 26,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1993-02-07"
+  },
+  {
+   "id": "219652",
+   "name": "Robert Ibáñez",
+   "fullName": "Roberto Ibáñez Castro",
+   "club": "CD Leganés",
+   "overall": 75,
+   "potential": 80,
+   "value": 3853000,
+   "wage": 3600,
+   "positions": "RM, RW, CAM",
+   "nationality": "Spain",
+   "age": 26,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1993-03-22"
+  },
+  {
+   "id": "222390",
+   "name": "Unai López",
+   "fullName": "Unai López Cabrera",
+   "club": "CD Leganés",
+   "overall": 77,
+   "potential": 78,
+   "value": 4517000,
+   "wage": 1200,
+   "positions": "CM, CAM, RM, CDM",
+   "nationality": "Spain",
+   "age": 23,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1995-10-30"
+  },
+  {
+   "id": "204992",
+   "name": "M. Kone",
+   "fullName": "Mamadou Koné",
+   "club": "CD Leganés",
+   "overall": 69,
+   "potential": 71,
+   "value": 1030000,
+   "wage": 2000,
+   "positions": "ST, RW",
+   "nationality": "Ivory Coast",
+   "age": 27,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1991-12-25"
+  },
+  {
+   "id": "236392",
+   "name": "Chiki",
+   "fullName": "Christian Borrego Isabel",
+   "club": "CD Leganés",
+   "overall": 67,
+   "potential": 68,
+   "value": 619000,
+   "wage": 1200,
+   "positions": "CAM, CF, ST",
+   "nationality": "Spain",
+   "age": 22,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1996-10-05"
+  },
+  {
+   "id": "236384",
+   "name": "Diego Barrios",
+   "fullName": "Diego Barrios Pérez",
+   "club": "CD Leganés",
+   "overall": 65,
+   "potential": 67,
+   "value": 359000,
+   "wage": 1000,
+   "positions": "GK",
+   "nationality": "Spain",
+   "age": 25,
+   "contract": "2020",
+   "reputation": 1,
+   "releaseClause": 0,
+   "dob": "1994-07-30"
+  }
+ ],
+ "seasonStart": {
+  "wageBill": 157000,
+  "avgAge": 26.82,
+  "totalValue": 66793000,
+  "size": 17,
+  "young": 0,
+  "vets": 4,
+  "wages": {
+   "190156": 24200,
+   "210333": 27500,
+   "207431": 1200,
+   "208141": 1100,
+   "202410": 24200,
+   "220414": 6600,
+   "199829": 16500,
+   "139836": 4800,
+   "212060": 12100,
+   "168930": 16500,
+   "224921": 1200,
+   "210463": 12100,
+   "219652": 3600,
+   "222390": 1200,
+   "204992": 2000,
+   "236392": 1200,
+   "236384": 1000
+  }
+ },
+ "released": [
+  "210358",
+  "170915",
+  "212405",
+  "194955",
+  "208607",
+  "198150",
+  "183353",
+  "224869"
+ ],
+ "log": [
+  {
+   "at": "2026-12-14T16:34:02.336367+00:00",
+   "season": 3,
+   "text": "Bandeja del despacho: la junta te da 330 mil € de presupuesto de fichajes (solo para el mercado de verano)"
+  },
+  {
+   "at": "2026-12-14T16:33:33.142500+00:00",
+   "season": 3,
+   "text": "Nueva temporada 2019/20: 11 renovaciones, 2 salidas libres, 0 retiradas"
+  },
+  {
+   "at": "2026-12-14T16:32:36.720265+00:00",
+   "season": 2,
+   "text": "Nueva temporada 2018/19: 4 renovaciones, 2 salidas libres, 0 retiradas"
+  },
+  {
+   "at": "2026-12-14T16:02:08.811309+00:00",
+   "season": 1,
+   "text": "Se abre el mercado de invierno 2017/18 (sin cambios de valor)"
+  },
+  {
+   "at": "2026-12-14T15:58:33.422600+00:00",
+   "season": 1,
+   "text": "Bandeja del despacho: Cierra el mercado de invierno: se retiran 330 mil € no gastados del dinero extra de la junta"
+  },
+  {
+   "at": "2026-12-14T15:58:33.094314+00:00",
+   "season": 1,
+   "text": "Nueva temporada 2017/18: 11 renovaciones, 4 salidas libres, 0 retiradas"
+  },
+  {
+   "at": "2026-12-14T15:58:00.163452+00:00",
+   "season": 0,
+   "text": "Bandeja del despacho: la junta te da 330 mil € de presupuesto de fichajes (solo para el mercado de invierno)"
+  },
+  {
+   "at": "2026-12-14T15:57:46.966995+00:00",
+   "season": 0,
+   "text": "Se abre el mercado de invierno 2016/17 (progresión de media temporada)"
+  }
+ ],
+ "updatedAt": "2026-12-14T16:34:02.337005+00:00",
+ "window": "summer",
+ "lastWinter": {
+  "season": "2017/18",
+  "mode": "none",
+  "valueBefore": 71564000,
+  "valueAfter": 71564000,
+  "summer": {
+   "arrivals": [],
+   "departures": [],
+   "spent": 0,
+   "earned": 0
+  },
+  "risers": [],
+  "fallers": [],
+  "expiring": [
+   {
+    "id": "210333",
+    "name": "A. Szymanowski",
+    "overall": 77,
+    "until": 2018
+   },
+   {
+    "id": "220414",
+    "name": "Diego Rico",
+    "overall": 76,
+    "until": 2018
+   },
+   {
+    "id": "199829",
+    "name": "Timor",
+    "overall": 76,
+    "until": 2018
+   },
+   {
+    "id": "208607",
+    "name": "M. Mantovani",
+    "overall": 73,
+    "until": 2018
+   },
+   {
+    "id": "168930",
+    "name": "Omar Ramos",
+    "overall": 74,
+    "until": 2018
+   },
+   {
+    "id": "198150",
+    "name": "Guerrero",
+    "overall": 73,
+    "until": 2018
+   }
+  ],
+  "edited": 0
+ },
+ "loanedOut": [],
+ "lastAdvance": {
+  "season": "2019/20",
+  "leaving": [
+   {
+    "id": "183353",
+    "name": "Víctor Díaz",
+    "overall": 72,
+    "age": 30
+   },
+   {
+    "id": "224869",
+    "name": "Bustinza",
+    "overall": 68,
+    "age": 26
+   }
+  ],
+  "renewed": [
+   {
+    "id": "190156",
+    "name": "Rubén Pérez",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "207431",
+    "name": "Insua",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "208141",
+    "name": "Gabriel",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "202410",
+    "name": "Serantes",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "139836",
+    "name": "C. Medjani",
+    "until": 2020,
+    "short": true
+   },
+   {
+    "id": "212060",
+    "name": "Luciano",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "224921",
+    "name": "Marín",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "210463",
+    "name": "D. Machís",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "219652",
+    "name": "Robert Ibáñez",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "222390",
+    "name": "Unai López",
+    "until": 2021,
+    "short": false
+   },
+   {
+    "id": "236392",
+    "name": "Chiki",
+    "until": 2021,
+    "short": false
+   }
+  ],
+  "loansEnded": [],
+  "loansBack": [],
+  "retiring": [],
+  "risers": [
+   {
+    "id": "207431",
+    "name": "Insua",
+    "from": 79,
+    "to": 80,
+    "age": 25
+   },
+   {
+    "id": "208141",
+    "name": "Gabriel",
+    "from": 80,
+    "to": 81,
+    "age": 25
+   },
+   {
+    "id": "220414",
+    "name": "Diego Rico",
+    "from": 76,
+    "to": 77,
+    "age": 26
+   },
+   {
+    "id": "212060",
+    "name": "Luciano",
+    "from": 78,
+    "to": 79,
+    "age": 26
+   },
+   {
+    "id": "224921",
+    "name": "Marín",
+    "from": 76,
+    "to": 77,
+    "age": 22
+   },
+   {
+    "id": "210463",
+    "name": "D. Machís",
+    "from": 75,
+    "to": 76,
+    "age": 26
+   },
+   {
+    "id": "222390",
+    "name": "Unai López",
+    "from": 76,
+    "to": 77,
+    "age": 23
+   },
+   {
+    "id": "236392",
+    "name": "Chiki",
+    "from": 66,
+    "to": 67,
+    "age": 22
+   }
+  ],
+  "fallers": [
+   {
+    "id": "139836",
+    "name": "C. Medjani",
+    "from": 74,
+    "to": 73,
+    "age": 34
+   },
+   {
+    "id": "210333",
+    "name": "A. Szymanowski",
+    "from": 76,
+    "to": 75,
+    "age": 30
+   }
+  ]
+ }
+}

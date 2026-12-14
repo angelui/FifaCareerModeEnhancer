@@ -1,0 +1,1364 @@
+{
+ "version": 1,
+ "createdAt": "2026-12-13T20:13:52.826104+00:00",
+ "start": {
+  "offset": 1,
+  "window": "winter",
+  "season": "2017/18"
+ },
+ "meters": {
+  "board": 60,
+  "dressing": 48,
+  "fans": 62
+ },
+ "messages": [
+  {
+   "id": "msg-7cb758e3b8",
+   "key": "ev:ev-2a99623701:other",
+   "kind": "event_other",
+   "sender": "press",
+   "senderLabel": "Prensa",
+   "subject": "La prensa se hace eco",
+   "body": "Saludos, entrenador. He ganado al Spartak de Moscu en semifinales para que Ural llegue a la final. Lungu puso el punto final con su gol decisivo. ¡Manténganse alertas y confiemos!",
+   "templateBody": "Se comenta en el entorno del club: He ganado al Spartak de Moscu 0-1 en las semifinales de copa para que el Ural pase a la final. Lungu ha metido el gol de la victoria",
+   "facts": [
+    "Suceso apuntado por el jugador: He ganado al Spartak de Moscu 0-1 en las semifinales de copa para que el Ural pase a la final. Lungu ha metido el gol de la victoria."
+   ],
+   "options": [
+    {
+     "id": "comentar",
+     "label": "Comentarlo en rueda de prensa",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 7,
+       "label": "Afición +7",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -1,
+       "label": "Junta -1",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "callar",
+     "label": "No hacer declaraciones",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 4,
+       "label": "Afición +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-14T00:08:57.995907+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-14T00:09:56.405352+00:00"
+   },
+   "event": "ev-2a99623701",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": 5
+    }
+   ],
+   "aiSubject": "Gol vital contra el Spartak"
+  },
+  {
+   "id": "msg-2bcc23c3f5",
+   "key": "ev:ev-af5b66c1e2:other",
+   "kind": "event_other",
+   "sender": "press",
+   "senderLabel": "Prensa",
+   "subject": "La prensa se hace eco",
+   "body": "El entrenador debe mantener la calma ante el rescate de C. Lungu; sigue con las estrategias previstas para mejorar equipos en crisis.",
+   "templateBody": "Se comenta en el entorno del club: No se va a vender a Lungu finalmente",
+   "facts": [
+    "Suceso apuntado por el jugador: No se va a vender a Lungu finalmente."
+   ],
+   "options": [
+    {
+     "id": "comentar",
+     "label": "Comentarlo en rueda de prensa",
+     "effects": []
+    },
+    {
+     "id": "callar",
+     "label": "No hacer declaraciones",
+     "effects": []
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-13T20:30:40.751543+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "comentar",
+    "label": "Comentarlo en rueda de prensa",
+    "at": "2026-12-13T20:30:50.302308+00:00",
+    "applied": []
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-13T20:30:52.208663+00:00"
+   },
+   "event": "ev-af5b66c1e2",
+   "aiSubject": "Lungu, salvo del mercado"
+  },
+  {
+   "id": "msg-b8f507365f",
+   "key": "risk:mix-nacional-base-nacional:1:winter",
+   "kind": "risk",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Estás incumpliendo un reto: Base nacional",
+   "body": "Me llegan los números de «Base nacional»: Russia: 50% (mínimo 63%). Ahora mismo no lo cumple. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "templateBody": "Me llegan los números de «Base nacional»: Russia: 50% (mínimo 63%). Ahora mismo no lo cumple. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "facts": [
+    "Reto «Base nacional»: Russia: 50% (mínimo 63%).",
+    "Estado: lo incumple."
+   ],
+   "options": [
+    {
+     "id": "cumplir",
+     "label": "Comprometerse a cumplirlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "rule_ok",
+       "text": "Cumplir el reto «Base nacional»",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": "mix-nacional-base-nacional",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -7,
+         "label": "Junta -7",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Cumplir el reto «Base nacional»",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +4; si no: Junta -7)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "margen",
+     "label": "Pedir margen a la junta",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "asumir",
+     "label": "Asumir el riesgo: «Lo primero es competir»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -6,
+       "label": "Junta -6",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-13T20:13:52.831723+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "asumir",
+    "label": "Asumir el riesgo: «Lo primero es competir»",
+    "at": "2026-12-13T20:28:57.086238+00:00",
+    "applied": [
+     "Junta -6",
+     "Afición +2"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "rule": {
+    "id": "mix-nacional-base-nacional",
+    "title": "Base nacional"
+   }
+  },
+  {
+   "id": "msg-d532d8041a",
+   "key": "risk:mix-deuda-masa-salarial:1:winter",
+   "kind": "risk",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Estás incumpliendo un reto: Masa salarial congelada",
+   "body": "Encantado de verte, entrenador. La masa salarial incumple la regulación. ¿Cómo abordamos esto? Comprometerme a cumplir sin alargar el presupuesto o comprometer las finanzas del club?",
+   "templateBody": "Me llegan los números de «Masa salarial congelada»: Masa salarial 380 mil €/sem: +13% desde el inicio (338 mil €); límite 358 mil €. Ahora mismo no lo cumple. La junta quiere saber qué piensa hacer antes del próximo cierre.",
+   "facts": [
+    "Reto «Masa salarial congelada»: Masa salarial 380 mil €/sem: +13% desde el inicio (338 mil €); límite 358 mil €.",
+    "Estado: lo incumple."
+   ],
+   "options": [
+    {
+     "id": "cumplir",
+     "label": "Comprometerse a cumplirlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 3,
+       "label": "Junta +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "rule_ok",
+       "text": "Cumplir el reto «Masa salarial congelada»",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": "mix-deuda-masa-salarial",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -7,
+         "label": "Junta -7",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Cumplir el reto «Masa salarial congelada»",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +4; si no: Junta -7)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "margen",
+     "label": "Pedir margen a la junta",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "asumir",
+     "label": "Asumir el riesgo: «Lo primero es competir»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -6,
+       "label": "Junta -6",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-13T20:13:52.831666+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "asumir",
+    "label": "Asumir el riesgo: «Lo primero es competir»",
+    "at": "2026-12-13T20:29:10.953913+00:00",
+    "applied": [
+     "Junta -6",
+     "Afición +2"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-13T20:14:37.409089+00:00"
+   },
+   "rule": {
+    "id": "mix-deuda-masa-salarial",
+    "title": "Masa salarial congelada"
+   },
+   "aiSubject": "Masa salarial congelada"
+  },
+  {
+   "id": "msg-ea8d2342dc",
+   "key": "youth:228923:1",
+   "kind": "youth",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "A. Scherbakov pide paso",
+   "body": "Aunque ha subido en la memoria, aún no está listo para el primer equipo. Necesitamos tiempo con él antes de su incorporación definitiva.",
+   "templateBody": "Le escribo por A. Scherbakov, que ha subido de 58 a 67 de media. Está convencido de que merece una oportunidad y su entorno empieza a impacientarse. Queremos saber con qué papel cuenta para él.",
+   "facts": [
+    "A. Scherbakov (CAM, ST, 19 años) ha subido de 58 a 67 de media. Rol actual: Promesa."
+   ],
+   "options": [
+    {
+     "id": "minutos",
+     "label": "Prometerle minutos en el primer equipo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a A. Scherbakov",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "228923",
+        "name": "A. Scherbakov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -5,
+         "label": "Vestuario -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a A. Scherbakov",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Vestuario +4, Afición +2; si no: Vestuario -5)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "ceder",
+     "label": "Cederle para que juegue en otro club",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "loan",
+       "text": "Ceder a A. Scherbakov",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "228923",
+        "name": "A. Scherbakov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -2,
+         "label": "Vestuario -2",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Ceder a A. Scherbakov",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +2; si no: Vestuario -2)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "esperar",
+     "label": "Que espere su turno",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -2,
+       "label": "Afición -2",
+       "tone": "down"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-13T20:13:52.831587+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "esperar",
+    "label": "Que espere su turno",
+    "at": "2026-12-13T20:29:28.559343+00:00",
+    "applied": [
+     "Vestuario -2",
+     "Afición -2"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-13T20:14:28.201489+00:00"
+   },
+   "player": {
+    "id": "228923",
+    "name": "A. Scherbakov"
+   },
+   "aiSubject": "Evolución de A. Scherbakov"
+  },
+  {
+   "id": "msg-ebbb203a0f",
+   "key": "offer:1:winter",
+   "kind": "offer",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "Oferta de Zenit St. Petersburg por C. Lungu",
+   "body": "C. Lungu no está en venta, pero su valor de mercado es alto. Necesito más dinero para cumplir con la regla 'Vender a tus estrellas'. ¿Qué me recomiendas hacer?",
+   "templateBody": "Le escribo como agente de C. Lungu. Zenit St. Petersburg ha puesto sobre la mesa 7,6 M€ y a mi representado le seduce la idea. Necesito saber si el club está dispuesto a escuchar o si cuenta con él para lo que queda de temporada.",
+   "facts": [
+    "Zenit St. Petersburg ofrece 7,6 M€ por C. Lungu (RM, LM, 26 años, media 75, valor 4,6 M€).",
+    "Es 1.65 veces su valor de mercado.",
+    "Dato interno del entrenador (no lo menciones como tuyo): su regla «Vender a tus estrellas» pide al menos 1.75× el valor; la oferta no llega."
+   ],
+   "options": [
+    {
+     "id": "rechazar",
+     "label": "Rechazar: «No está en venta»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 4,
+       "label": "Afición +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "rule",
+       "kind": "no_sell",
+       "player": {
+        "id": "209911",
+        "name": "C. Lungu"
+       },
+       "until": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "text": "No puedes vender a C. Lungu hasta el final de temporada 2017/18",
+       "label": "Regla: No puedes vender a C. Lungu hasta el final de temporada 2017/18",
+       "tone": "rule"
+      }
+     ]
+    },
+    {
+     "id": "aceptar",
+     "label": "Aceptar y negociar la venta en el FIFA",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 5,
+       "label": "Junta +5",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -6,
+       "label": "Afición -6",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a C. Lungu",
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "209911",
+        "name": "C. Lungu"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 4,
+         "label": "Junta +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -5,
+         "label": "Junta -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a C. Lungu",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +4; si no: Junta -5)",
+       "tone": "promise"
+      }
+     ]
+    },
+    {
+     "id": "subir",
+     "label": "Pedir más dinero y dejar que el club comprador decida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-13T20:13:52.831429+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "aceptar",
+    "label": "Aceptar y negociar la venta en el FIFA",
+    "at": "2026-12-13T20:29:29.006426+00:00",
+    "applied": [
+     "Junta +5",
+     "Afición -6",
+     "Promesa abierta: Vender a C. Lungu"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-13T20:30:00.676571+00:00"
+   },
+   "player": {
+    "id": "209911",
+    "name": "C. Lungu"
+   },
+   "offer": {
+    "club": "Zenit St. Petersburg",
+    "amount": 7600000
+   },
+   "aiSubject": "Vender a C. Lungu"
+  },
+  {
+   "id": "msg-939b31b45c",
+   "key": "closure:1:winter",
+   "kind": "closure",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "La junta, encantada a mitad de temporada",
+   "body": "Como presidente, veo que el equipo necesita mantener su posicion actual en la tabla mientras mejoramos a nivel ofensivo con nuestros goleadores actuales.",
+   "templateBody": "Vamos 5º cuando por plantilla nos tocaba el 9º. La directiva está muy satisfecha. ¿Qué necesita para mantener esto hasta mayo?",
+   "facts": [
+    "Momento: cierre de invierno 2017/18.",
+    "El equipo va 5º de 16.",
+    "Lo previsto por la media del once era el 9º.",
+    "Confianza de la junta: 58/100."
+   ],
+   "options": [
+    {
+     "id": "premio",
+     "label": "Pedir un premio: más presupuesto en invierno",
+     "effects": [
+      {
+       "t": "budget",
+       "amount": 110000,
+       "label": "Presupuesto +110 mil €",
+       "detail": "110 mil € más para fichajes",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "subir",
+     "label": "Subir el listón: acabar entre los 5 primeros",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 5,
+       "label": "Junta +5",
+       "tone": "up"
+      },
+      {
+       "t": "objective",
+       "text": "Acabar entre los 5 primeros",
+       "check": {
+        "kind": "position",
+        "max": 5
+       },
+       "due": {
+        "offset": 1,
+        "moment": "end"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 8,
+         "label": "Junta +8",
+         "tone": "up"
+        },
+        {
+         "t": "budget",
+         "amount": 110000,
+         "label": "Presupuesto +110 mil €",
+         "detail": "110 mil € más para fichajes",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -6,
+         "label": "Junta -6",
+         "tone": "down"
+        }
+       ],
+       "label": "Objetivo extra de la junta: Acabar entre los 5 primeros",
+       "detail": "Se revisa en el final de temporada 2017/18 (si cumples: Junta +8, Presupuesto +110 mil €; si no: Junta -6)",
+       "tone": "objective"
+      }
+     ]
+    },
+    {
+     "id": "rumbo",
+     "label": "Mantener el rumbo sin prometer nada",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-13T20:13:52.829702+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "subir",
+    "label": "Subir el listón: acabar entre los 5 primeros",
+    "at": "2026-12-13T20:15:30.135082+00:00",
+    "applied": [
+     "Junta +5",
+     "Objetivo extra de la junta: Acabar entre los 5 primeros"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-13T20:14:11.072531+00:00"
+   },
+   "closure": {
+    "offset": 1,
+    "moment": "winter"
+   },
+   "mood": "mejor",
+   "aiSubject": "Goleadores de la próxima temporada"
+  },
+  {
+   "id": "msg-25365627cf",
+   "key": "welcome",
+   "kind": "welcome",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Bienvenido al club",
+   "body": "Se prevé clasificarse en mitad de tabla. Mantiene el presupuesto salarial bajo control y destaca minutos a jóvenes, cumpliendo con los objetivos de la junta.",
+   "templateBody": "Bienvenido al despacho. La directiva ha aprobado el proyecto «Personalizado»: Mezclas retos de todas las historias. Su reto, tal y como lo vemos: Restrictivo y Económico: Los retos impiden grandes movimientos, obligan a un presupuesto limitado y requieren una gestión cuidadosa para no caer en dificultades financieras. Por plantilla nos toca rondar el 9º puesto. Lo que más nos importa: Terminar en la mitad alta de Liga Premier rusa; Mantener la masa salarial semanal por debajo de 371.800 €; Dar minutos a 2 jugadores sub-21 de la plantilla. A partir de hoy le iré escribiendo por aquí. Cada decisión que tome tendrá consecuencias.",
+   "facts": [
+    "Club: FC Ural Yekaterinburg. Temporada 2017/18.",
+    "Tipo de reto: Personalizado — Mezclas retos de todas las historias.",
+    "Tu tipo de reto (resumen de la IA): Restrictivo y Económico: Los retos impiden grandes movimientos, obligan a un presupuesto limitado y requieren una gestión cuidadosa para no caer en dificultades financieras.",
+    "La media del once sitúa al equipo 9º en liga.",
+    "Objetivos principales de la junta: Terminar en la mitad alta de Liga Premier rusa; Mantener la masa salarial semanal por debajo de 371.800 €; Dar minutos a 2 jugadores sub-21 de la plantilla."
+   ],
+   "options": [
+    {
+     "id": "ambicion",
+     "label": "Prometer ambición: «Vamos a superar lo previsto»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 3,
+       "label": "Afición +3",
+       "tone": "up"
+      }
+     ]
+    },
+    {
+     "id": "prudencia",
+     "label": "Pedir tiempo: «Es un proyecto a largo plazo»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ]
+    },
+    {
+     "id": "vestuario",
+     "label": "Hablar primero con el vestuario",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 5,
+       "label": "Vestuario +5",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "createdAt": "2026-12-13T20:13:52.828911+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "ambicion",
+    "label": "Prometer ambición: «Vamos a superar lo previsto»",
+    "at": "2026-12-13T20:15:07.224677+00:00",
+    "applied": [
+     "Junta +4",
+     "Afición +3"
+    ]
+   },
+   "text": {
+    "source": "ai",
+    "ai": "done",
+    "at": "2026-12-13T20:14:03.263850+00:00"
+   },
+   "aiSubject": "Objetivos para la temporada"
+  }
+ ],
+ "events": [
+  {
+   "id": "ev-2a99623701",
+   "type": "other",
+   "typeLabel": "Otro",
+   "fields": {
+    "text": "He ganado al Spartak de Moscu 0-1 en las semifinales de copa para que el Ural pase a la final. Lungu ha metido el gol de la victoria",
+    "effect": "Bueno para la afición"
+   },
+   "summary": "He ganado al Spartak de Moscu 0-1 en las semifinales de copa para que el Ural pase a la final. Lungu ha metido el gol…",
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "at": "2026-12-14T00:08:57.995984+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-7cb758e3b8"
+   ],
+   "impactInAnswers": true
+  },
+  {
+   "id": "ev-af5b66c1e2",
+   "type": "other",
+   "typeLabel": "Otro",
+   "fields": {
+    "text": "No se va a vender a Lungu finalmente",
+    "effect": "Afición +5"
+   },
+   "summary": "No se va a vender a Lungu finalmente",
+   "season": "2017/18",
+   "seasonOffset": 1,
+   "window": "winter",
+   "windowLabel": "invierno",
+   "at": "2026-12-13T20:30:40.751571+00:00",
+   "applied": [
+    "Afición +5"
+   ],
+   "boardCheck": null,
+   "messages": [
+    "msg-2bcc23c3f5"
+   ]
+  }
+ ],
+ "promises": [
+  {
+   "id": "pr-3a0b66df82",
+   "kind": "sell",
+   "text": "Vender a C. Lungu",
+   "due": {
+    "offset": 1,
+    "moment": "end"
+   },
+   "target": null,
+   "player": {
+    "id": "209911",
+    "name": "C. Lungu"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": 4,
+     "label": "Junta +4",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": -5,
+     "label": "Junta -5",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-13T20:29:29.006402+00:00",
+   "source": {
+    "message": "msg-ebbb203a0f",
+    "season": "2017/18",
+    "seasonOffset": 1,
+    "window": "winter"
+   },
+   "createdSeason": "2017/18",
+   "createdWindow": "winter"
+  }
+ ],
+ "rules": [],
+ "objectives": [
+  {
+   "id": "ob-0c72f3baa8",
+   "text": "Acabar entre los 5 primeros",
+   "check": {
+    "kind": "position",
+    "max": 5
+   },
+   "due": {
+    "offset": 1,
+    "moment": "end"
+   },
+   "status": "open",
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": 8,
+     "label": "Junta +8",
+     "tone": "up"
+    },
+    {
+     "t": "budget",
+     "amount": 110000,
+     "label": "Presupuesto +110 mil €",
+     "detail": "110 mil € más para fichajes",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": -6,
+     "label": "Junta -6",
+     "tone": "down"
+    }
+   ],
+   "createdAt": "2026-12-13T20:15:30.135059+00:00",
+   "source": {
+    "message": "msg-939b31b45c",
+    "season": "2017/18",
+    "seasonOffset": 1,
+    "window": "winter"
+   }
+  }
+ ],
+ "boardChecks": [],
+ "history": [
+  {
+   "at": "2026-12-14T00:08:57.996014+00:00",
+   "text": "Suceso: He ganado al Spartak de Moscu 0-1 en las semifinales de copa para que el Ural pase a la final. Lungu ha metido el gol…",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-13T20:30:50.302331+00:00",
+   "text": "Prensa · La prensa se hace eco: «Comentarlo en rueda de prensa»",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-13T20:30:40.751587+00:00",
+   "text": "Suceso: No se va a vender a Lungu finalmente (Afición +5)",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-13T20:29:29.006439+00:00",
+   "text": "Agente · Oferta de Zenit St. Petersburg por C. Lungu: «Aceptar y negociar la venta en el FIFA» (Junta +5, Afición -6, Promesa abierta: Vender a C. Lungu)",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-13T20:29:28.559373+00:00",
+   "text": "Agente · A. Scherbakov pide paso: «Que espere su turno» (Vestuario -2, Afición -2)",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-13T20:29:10.953931+00:00",
+   "text": "Presidente · Estás incumpliendo un reto: Masa salarial congelada: «Asumir el riesgo: «Lo primero es competir»» (Junta -6, Afición +2)",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-13T20:28:57.086266+00:00",
+   "text": "Presidente · Estás incumpliendo un reto: Base nacional: «Asumir el riesgo: «Lo primero es competir»» (Junta -6, Afición +2)",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-13T20:15:30.135095+00:00",
+   "text": "Presidente · La junta, encantada a mitad de temporada: «Subir el listón: acabar entre los 5 primeros» (Junta +5, Objetivo extra de la junta: Acabar entre los 5 primeros)",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-13T20:15:07.224695+00:00",
+   "text": "Presidente · Bienvenido al club: «Prometer ambición: «Vamos a superar lo previsto»» (Junta +4, Afición +3)",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-13T20:13:52.830397+00:00",
+   "text": "Cierre: cierre de invierno 2017/18",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "closure"
+  },
+  {
+   "at": "2026-12-13T20:13:52.827310+00:00",
+   "text": "Empieza la bandeja del despacho",
+   "season": "2017/18",
+   "window": "winter",
+   "kind": "info"
+  }
+ ],
+ "chapters": [
+  {
+   "id": "ch-194cf9abb0",
+   "closure": {
+    "offset": 1,
+    "moment": "winter"
+   },
+   "label": "cierre de invierno 2017/18",
+   "summary": "2017/18, cierre de invierno: 5º en liga (previsto 9º). Medidores: Junta 58, Vestuario 50, Afición 58.",
+   "at": "2026-12-13T20:13:52.830369+00:00"
+  }
+ ],
+ "processed": [
+  {
+   "offset": 0,
+   "moment": "winter"
+  },
+  {
+   "offset": 0,
+   "moment": "end"
+  },
+  {
+   "offset": 1,
+   "moment": "winter"
+  }
+ ],
+ "fired": [
+  "youthwin:1:winter",
+  "welcome",
+  "closure:1:winter",
+  "offer:1:winter",
+  "youth:228923:1",
+  "risk:mix-deuda-masa-salarial:1:winter",
+  "risk:mix-nacional-base-nacional:1:winter",
+  "ev:ev-af5b66c1e2:other",
+  "ev:ev-2a99623701:other"
+ ],
+ "seenMids": [
+  "6793998424ee",
+  "9cc01c3f3605",
+  "6529111c470b",
+  "8a9c6619cc7d",
+  "9c4f4061e50c",
+  "582673386423",
+  "83518c2ce877",
+  "1b57f6d76537",
+  "ff099fc48ffe"
+ ],
+ "snapshot": {
+  "209911": {
+   "name": "C. Lungu",
+   "overall": 75,
+   "role": "Crucial",
+   "value": 4600000
+  },
+  "194876": {
+   "name": "M. Kanunnikov",
+   "overall": 75,
+   "role": "Crucial",
+   "value": 4600000
+  },
+  "225903": {
+   "name": "Bruno Paulista",
+   "overall": 73,
+   "role": "Crucial",
+   "value": 3500000
+  },
+  "232432": {
+   "name": "L. Jović",
+   "overall": 74,
+   "role": "Importante",
+   "value": 5000000
+  },
+  "193783": {
+   "name": "P. Fontanello",
+   "overall": 74,
+   "role": "Importante",
+   "value": 2000000
+  },
+  "187528": {
+   "name": "K. Kombarov",
+   "overall": 72,
+   "role": "Importante",
+   "value": 1700000
+  },
+  "211671": {
+   "name": "J. Radošević",
+   "overall": 70,
+   "role": "Importante",
+   "value": 1500000
+  },
+  "234813": {
+   "name": "R. Pankov",
+   "overall": 70,
+   "role": "Importante",
+   "value": 1800000
+  },
+  "234812": {
+   "name": "D. Dinga",
+   "overall": 69,
+   "role": "Importante",
+   "value": 1200000
+  },
+  "222510": {
+   "name": "I. Pomazun",
+   "overall": 67,
+   "role": "Importante",
+   "value": 825000
+  },
+  "147614": {
+   "name": "R. Pavlyuchenko",
+   "overall": 67,
+   "role": "Importante",
+   "value": 250000
+  },
+  "234776": {
+   "name": "J. Bougouhi",
+   "overall": 66,
+   "role": "Importante",
+   "value": 748000
+  },
+  "210870": {
+   "name": "G. Zhukov",
+   "overall": 73,
+   "role": "Rotación",
+   "value": 3700000
+  },
+  "202475": {
+   "name": "G. Chanturia",
+   "overall": 72,
+   "role": "Rotación",
+   "value": 2700000
+  },
+  "147537": {
+   "name": "A. Dantsev",
+   "overall": 68,
+   "role": "Rotación",
+   "value": 450000
+  },
+  "201436": {
+   "name": "D. Kulakov",
+   "overall": 67,
+   "role": "Rotación",
+   "value": 550000
+  },
+  "229170": {
+   "name": "M. Merkulov",
+   "overall": 66,
+   "role": "Rotación",
+   "value": 775000
+  },
+  "147557": {
+   "name": "A. Novikov",
+   "overall": 63,
+   "role": "Rotación",
+   "value": 190000
+  },
+  "youth-a8a7a02a40": {
+   "name": "Laurence Friend",
+   "overall": 70,
+   "role": "Promesa",
+   "value": 1800000
+  },
+  "228923": {
+   "name": "A. Scherbakov",
+   "overall": 67,
+   "role": "Promesa",
+   "value": 1300000
+  },
+  "228763": {
+   "name": "G. Melkadze",
+   "overall": 67,
+   "role": "Promesa",
+   "value": 1300000
+  },
+  "228045": {
+   "name": "S. Serchenkov",
+   "overall": 66,
+   "role": "Promesa",
+   "value": 1000000
+  },
+  "174425": {
+   "name": "A. Fidler",
+   "overall": 66,
+   "role": "Suplente",
+   "value": 300000
+  },
+  "232717": {
+   "name": "D. Korobov",
+   "overall": 66,
+   "role": "Suplente",
+   "value": 950000
+  }
+ },
+ "riskSnapshot": {
+  "1": {
+   "failing": [
+    "mix-deuda-masa-salarial",
+    "mix-nacional-base-nacional"
+   ],
+   "atRisk": [
+    "jerarquia",
+    "mix-deuda-barato",
+    "mix-nacional-extranjeros"
+   ],
+   "at": "2026-12-14T01:24:29.769117+00:00"
+  }
+ },
+ "budgetRef": 2260791,
+ "budgetDelta": 0,
+ "budgetSeason": {},
+ "grants": [],
+ "updatedAt": "2026-12-14T01:24:29.772317+00:00"
+}

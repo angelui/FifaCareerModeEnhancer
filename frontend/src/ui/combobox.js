@@ -1,4 +1,4 @@
-import { escapeHtml } from "../ui.js";
+import { escapeHtml, foldText } from "../ui.js";
 
 function itemLabel(item) {
   if (typeof item === "string") return item;
@@ -12,14 +12,15 @@ function itemValue(item) {
   return String(item.value ?? "");
 }
 
+// Sin mayúsculas ni acentos: «barca» encuentra «Barça».
 function normalize(value) {
-  return value.trim().toLowerCase();
+  return foldText(value);
 }
 
 function filterItems(items, query) {
   const normalized = normalize(query);
   if (!normalized) return items;
-  return items.filter((item) => itemLabel(item).toLowerCase().includes(normalized));
+  return items.filter((item) => normalize(itemLabel(item)).includes(normalized));
 }
 
 export function renderCombobox({
@@ -357,9 +358,9 @@ export function mountCombobox(idPrefix, options = {}) {
     lastAutoSelected = selectedValue;
     controller.setStatus(`Selected: ${selectedValue}`, "success");
   } else if (disabled) {
-    controller.setStatus("Select a FIFA edition above first — the club list loads after that.", "info");
+    controller.setStatus("Elige antes una edición de FIFA arriba; después se carga la lista de clubes.", "info");
   } else if (!allItems.length) {
-    controller.setStatus("Loading clubs…", "loading");
+    controller.setStatus("Cargando clubes…", "loading");
   } else {
     updateStatusFromQuery("");
   }
@@ -373,13 +374,13 @@ export function formatLoadError(error) {
 
   if (message.includes("Could not load") || message.includes("fetch") || message.includes("Failed to fetch")) {
     return {
-      message: "Could not reach the backend API.",
+      message: "No se puede conectar con el servidor.",
       hint: "Start the backend (uvicorn) and frontend (npm run dev), then open http://localhost:5173.",
     };
   }
 
   return {
     message,
-    hint: "Check the browser console for details, then try again.",
+    hint: "Mira la consola del navegador para más detalles y vuelve a intentarlo.",
   };
 }

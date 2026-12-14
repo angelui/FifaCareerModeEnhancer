@@ -76,6 +76,18 @@ def _parse_bool(value) -> bool:
     return s in {"1", "true", "yes", "y", "t"}
 
 
+def _opt_str(value) -> str:
+    """Texto de una columna opcional del CSV («» si falta o viene vacía)."""
+    if value is None:
+        return ""
+    try:
+        if pd.isna(value):
+            return ""
+    except (TypeError, ValueError):
+        pass
+    return str(value).strip()
+
+
 def default_state() -> CareerSaveState:
     return CareerSaveState(season=1, objectives=[], matches=[], transactions=[])
 
@@ -196,6 +208,7 @@ def load_state(edition: int, team: str, profile_id: str) -> CareerSaveState:
                         season=int(season_raw) if pd.notna(season_raw) else 1,
                         objectives=[],
                         matches=[],
+                        transactions=[],
                     )
                 except Exception:
                     # Keep defaults if meta season is invalid
@@ -219,6 +232,9 @@ def load_state(edition: int, team: str, profile_id: str) -> CareerSaveState:
                             "done": _parse_bool(row.get("done")),
                             "season": int(row.get("season") or 1),
                             "gold": _parse_bool(row.get("gold")) if "gold" in row else False,
+                            # Columnas opcionales (partidas antiguas no las tienen): «board» si vino de la junta.
+                            "source": _opt_str(row.get("source")),
+                            "category": _opt_str(row.get("category")),
                         }
                     )
         except Exception:
@@ -265,6 +281,8 @@ def load_state(edition: int, team: str, profile_id: str) -> CareerSaveState:
                             "fee": str(row.get("fee") or "") if pd.notna(row.get("fee")) else "",
                             "wage": str(row.get("wage") or "") if pd.notna(row.get("wage")) else "",
                             "season": int(row.get("season") or 1),
+                            # Enlace con el movimiento del Editor (vacío en apuntes a mano).
+                            "movementId": str(row.get("movementId") or "") if pd.notna(row.get("movementId")) else "",
                         }
                     )
         except Exception:
@@ -308,12 +326,14 @@ def save_state(
                     "done": 1 if bool(o.get("done")) else 0,
                     "season": int(o.get("season") or 1),
                     "gold": 1 if bool(o.get("gold")) else 0,
+                    "source": str(o.get("source") or ""),
+                    "category": str(o.get("category") or ""),
                 }
                 for o in state.objectives
             ]
         )
     else:
-        obj_df = pd.DataFrame(columns=["id", "text", "done", "season", "gold"])
+        obj_df = pd.DataFrame(columns=["id", "text", "done", "season", "gold", "source", "category"])
     obj_df.to_csv(objectives_path(edition, team, profile_id), index=False, encoding="utf-8")
 
     # matches.csv
@@ -352,13 +372,14 @@ def save_state(
                     "fee": t.get("fee", ""),
                     "wage": t.get("wage", ""),
                     "season": int(t.get("season") or 1),
+                    "movementId": t.get("movementId", "") or "",
                 }
                 for t in state.transactions
             ]
         )
     else:
         tx_df = pd.DataFrame(
-            columns=["id", "playerName", "type", "details", "fee", "wage", "season"]
+            columns=["id", "playerName", "type", "details", "fee", "wage", "season", "movementId"]
         )
     tx_df.to_csv(transactions_path(edition, team, profile_id), index=False, encoding="utf-8")
 

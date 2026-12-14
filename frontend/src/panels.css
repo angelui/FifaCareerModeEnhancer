@@ -1,0 +1,596 @@
+/* =====================================================================================
+   Sistema de paneles · fase 0 (solo CSS)
+   Unifica el aspecto de las piezas que ya existen sin tocar el HTML de las vistas.
+   Para deshacerlo: quitar `import "./panels.css";` de main.js.
+   ===================================================================================== */
+
+:root {
+  /* Escala de espacios */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Panel */
+  --panel-pad-y: 1rem;
+  --panel-pad-x: 1.15rem;
+  --panel-gap: 0.75rem;
+  --panel-title-size: 1.05rem;
+
+  /* Radios: pequeño (controles), medio (avisos, sub-bloques), grande (paneles) */
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: var(--radius);
+
+  /* Etiquetas */
+  --tag-size: 0.72rem;
+  --tag-pad: 0.12rem 0.5rem;
+}
+
+/* ---------- 1. Contenedores de cada vista: misma separación entre bloques ----------
+   Las vistas pintan su contenido dentro de un <div id="…-root"> que no tenía separación,
+   por eso en Reglas las cifras quedaban pegadas al panel siguiente. */
+#realism-root,
+#academy-root,
+#gctx-root,
+#inbox-root,
+#journal-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ---------- 2. Panel único ---------- */
+.card,
+.panel,
+.section-panel,
+.narrative-card,
+.rule-card,
+.ib-msg {
+  padding: var(--panel-pad-y) var(--panel-pad-x);
+  border-radius: var(--r-lg);
+}
+
+/* Cabecera de panel: título a la izquierda, acciones o etiqueta a la derecha */
+.card-head,
+.panel-header,
+.rule-head,
+.tr-block-head,
+.ib-msg-head {
+  gap: var(--space-3);
+}
+.card-head,
+.panel-header {
+  margin-bottom: var(--panel-gap);
+}
+
+/* Título de panel: un solo tamaño, sea h2 o h3 */
+.card-head h2,
+.card-head h3,
+.block-head h2,
+.panel-header h2,
+.panel-header h3,
+.rule-head h3,
+.ib-msg-title h3,
+.tr-block-head h3,
+:is(.card, .panel, .section-panel, .narrative-card) > :is(h2, h3):first-child,
+:is(.card, .panel, .section-panel, .narrative-card) > header :is(h2, h3) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--panel-title-size);
+  font-weight: 700;
+  line-height: 1.3;
+}
+:is(.card, .panel, .section-panel, .narrative-card) > :is(h2, h3):first-child {
+  margin-bottom: var(--panel-gap);
+}
+
+/* Subtítulos dentro de un panel (secciones internas) */
+.gctx-sub,
+.ib-sub,
+.sum-sub,
+.subsection-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---------- 3. Pestañas dentro de un panel: una sola cápsula ---------- */
+.segmented,
+.seg-group {
+  padding: 0.2rem;
+  gap: 0.2rem;
+  background: #0c121c;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.segmented button,
+.seg {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+  border-radius: var(--r-sm);
+}
+.seg-big .seg {
+  padding: 0.5rem 1.2rem;
+  font-size: 0.92rem;
+}
+
+/* ---------- 4. Etiquetas: mismo tamaño y forma, cada una con su color ---------- */
+.pill,
+.verdict,
+.role-tag,
+.count-pill,
+.ed-tag,
+.story-chip,
+.rule-level-tag,
+.ib-text-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--tag-pad);
+  border-radius: 999px;
+  font-size: var(--tag-size);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* ---------- 5. Botones: dos tamaños y un solo botón-enlace ---------- */
+.btn-xs,
+.btn-sm,
+.btn-small {
+  padding: 0.32rem 0.7rem;
+  font-size: 0.82rem;
+  border-radius: var(--r-sm);
+}
+.btn-link,
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--club, var(--accent));
+  cursor: pointer;
+}
+.btn-link:hover,
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 6. Avisos: misma caja ---------- */
+.status,
+.rules-banner,
+.story-banner {
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--r-md);
+  font-size: 0.9rem;
+}
+
+/* ---------- 7. Bloques plegables: un solo estilo de cabecera ---------- */
+.view details > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.view details > summary:hover,
+.view details[open] > summary {
+  color: var(--text);
+}
+
+/* ---------- 8. Vacío ---------- */
+.empty-state,
+.panel-empty {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+}
+
+/* ---------- 9. Tablas: cifras alineadas ---------- */
+.view table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 10. Botón flotante «Preguntar»: hueco abajo para que no tape el final ---------- */
+.app-main {
+  padding-bottom: 5.5rem;
+}
+
+/* Títulos h3 sin clase propia (columnas de Roles, apartados de informes): tamaño de título de panel */
+.view h3:not([class]) {
+  font-family: var(--font-display);
+  font-size: var(--panel-title-size);
+  line-height: 1.3;
+}
+
+/* =====================================================================================
+   Fase 1 · piezas de src/ui/components.js
+   ===================================================================================== */
+
+/* ---------- Cabecera de página: hueco fijo para avisos a la derecha ---------- */
+.view-header-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.view-notices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.view-notices:empty { display: none; }
+
+/* Aviso plegado en una línea; al abrirlo se despliega por encima, sin mover la página */
+.ui-view-notice {
+  position: relative;
+}
+.ui-view-notice > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--notice-line);
+  background: var(--notice-bg);
+  color: var(--notice-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ui-view-notice > summary::-webkit-details-marker { display: none; }
+.ui-view-notice > summary::before { content: "!"; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--notice-ink); color: var(--bg); font-size: 0.72rem; }
+.ui-view-notice > summary::after { content: "▾"; opacity: 0.8; }
+.ui-view-notice[open] > summary::after { content: "▴"; }
+.ui-view-notice-body {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  width: min(440px, 86vw);
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--notice-line);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  font-size: 0.86rem;
+}
+.ui-view-notice-body ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; }
+
+/* ---------- Aviso (y colores por tono, compartidos) ---------- */
+.ui-notice-info { --notice-ink: var(--info); --notice-bg: rgba(90, 169, 255, 0.10); --notice-line: rgba(90, 169, 255, 0.35); }
+.ui-notice-ok   { --notice-ink: var(--accent); --notice-bg: rgba(62, 227, 143, 0.10); --notice-line: rgba(62, 227, 143, 0.35); }
+.ui-notice-warn { --notice-ink: var(--warn); --notice-bg: rgba(255, 181, 71, 0.10); --notice-line: rgba(255, 181, 71, 0.38); }
+.ui-notice-bad  { --notice-ink: var(--danger); --notice-bg: rgba(255, 107, 107, 0.10); --notice-line: rgba(255, 107, 107, 0.40); }
+.ui-notice {
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--notice-line);
+  background: var(--notice-bg);
+  font-size: 0.9rem;
+}
+.ui-notice-title { margin: 0 0 0.3rem; font-weight: 700; color: var(--notice-ink); }
+.ui-notice ul { margin: 0; padding-left: 1.1rem; }
+
+/* ---------- Panel (variantes) ---------- */
+.ui-panel-head { align-items: flex-start; }
+.ui-panel-titles { min-width: 0; }
+.ui-panel-sub { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
+.ui-panel-actions { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.ui-panel-foot { margin-top: var(--panel-gap); padding-top: var(--panel-gap); border-top: 1px solid var(--line); }
+.ui-panel-flush { padding: 0; overflow: hidden; }
+.ui-panel-flush > .ui-panel-head { padding: var(--panel-pad-y) var(--panel-pad-x) 0; }
+.ui-panel-ok { border-top: 3px solid var(--accent); }
+.ui-panel-warn { border-top: 3px solid var(--warn); }
+.ui-panel-bad { border-top: 3px solid var(--danger); }
+.ui-panel-accent { border-top: 3px solid var(--club); }
+
+/* ---------- Etiqueta ---------- */
+.ui-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--tag-pad);
+  border-radius: 999px;
+  font-size: var(--tag-size);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+}
+.ui-tag-ok { background: rgba(62, 227, 143, 0.16); color: var(--accent); }
+.ui-tag-warn { background: rgba(255, 181, 71, 0.16); color: var(--warn); }
+.ui-tag-bad { background: rgba(255, 107, 107, 0.16); color: var(--danger); }
+.ui-tag-info { background: rgba(90, 169, 255, 0.16); color: var(--info); }
+.ui-tag-accent { background: var(--club-soft); color: var(--club); }
+
+/* ---------- Vacío ---------- */
+.ui-empty p { margin: 0 0 var(--space-3); }
+.ui-empty p:last-child { margin-bottom: 0; }
+
+/* ---------- Error de carga con Reintentar ---------- */
+.ui-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0.8rem 1rem;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 107, 107, 0.40);
+  background: rgba(255, 107, 107, 0.08);
+}
+.ui-error p { margin: 0; }
+.ui-error-title { font-weight: 700; color: var(--danger); }
+.ui-error-detail { font-size: 0.85rem; color: var(--text-muted); }
+.ui-error .btn { flex: none; }
+
+/* ---------- Esqueleto de carga: si tarda, lo dice ---------- */
+.skeleton-block { position: relative; }
+.skeleton-block::after {
+  content: "Está tardando más de lo normal… sigue cargando";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  opacity: 0;
+  animation: ui-slow-hint 0.3s ease 8s forwards;
+}
+@keyframes ui-slow-hint { to { opacity: 1; } }
+
+/* ---------- Mensajes breves (toasts) ---------- */
+.ui-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.ui-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(560px, 92vw);
+  padding: 0.6rem 0.7rem 0.6rem 1rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+  animation: ui-toast-in 0.18s ease;
+}
+.ui-toast-bad { border-left-color: var(--danger); }
+.ui-toast-info { border-left-color: var(--info); }
+.ui-toast.is-leaving { opacity: 0; transition: opacity 0.2s ease; }
+.ui-toast-close { flex: none; background: none; border: 0; color: var(--text-muted); font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0.1rem 0.3rem; }
+.ui-toast-close:hover { color: var(--text); }
+@keyframes ui-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast { animation: none; }
+  .skeleton-block::after { animation-duration: 0s; }
+}
+
+@media (max-width: 860px) {
+  .view-header-side { align-items: flex-start; margin-left: 0; }
+  .view-notices { align-items: flex-start; }
+  .ui-view-notice-body { left: 0; right: auto; }
+}
+
+/* ---------- Ninguna página más ancha que la ventana ----------
+   Una tabla ancha estiraba todo el Editor y aparecía scroll horizontal en la página entera.
+   Ahora solo se desplaza la tabla. */
+.view > *,
+.subtab-layout,
+.subtab-content,
+.subtab-pane,
+.subtab-pane > *,
+.ed-pane,
+.ed-pane > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Pestañas de página: recuento y marca de estado (Reglas) */
+.subtab-count { margin-left: 0.3rem; padding: 0 0.4rem; border-radius: 999px; background: var(--bg-soft); color: var(--text-muted); font-size: 0.72rem; font-weight: 700; }
+.subtab-mark { display: inline-block; width: 0.5rem; height: 0.5rem; margin-left: 0.3rem; border-radius: 50%; vertical-align: middle; }
+.subtab-mark-bad { background: var(--danger); }
+.subtab-mark-warn { background: var(--warn); }
+
+/* ---------- Editor: tabla de la plantilla ---------- */
+/* Cantidad legible bajo los campos de dinero (6,5 M€ en vez de 6500000) */
+.ed-money-hint { display: block; margin-top: 0.1rem; padding-left: 0.35rem; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+.ed-money-hint:empty { display: none; }
+.ed-sell { padding-left: 0.35rem; }
+.ed-money { width: 6.6rem; }
+.ed-num { width: 3.8rem; }
+/* Guardar y Quitar siempre a la vista: la columna se queda fija a la derecha al desplazar la tabla */
+.ed-table td.ed-actions,
+.ed-table thead th:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: var(--bg-card);
+  box-shadow: -10px 0 12px -10px rgba(0, 0, 0, 0.7);
+}
+.ed-table thead th:last-child { z-index: 3; background: var(--bg-elevated); }
+.ed-table tr.is-on-loan td.ed-actions { background: color-mix(in srgb, var(--bg-card) 88%, #a78bfa); }
+
+/* ---------- Sección de página (título fuera de las tarjetas) ---------- */
+.ui-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.ui-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.ui-section-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+.ui-section-sub { margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--text-muted); max-width: 75ch; }
+.rival-grid > .empty-state { grid-column: 1 / -1; }
+
+/* =====================================================================================
+   Fase 2 · pantallas grandes
+   ===================================================================================== */
+
+/* Cabecera antigua «título + línea de ayuda» (Plantilla, Setup…): igual que la cabecera de panel */
+.panel-header-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-bottom: var(--panel-gap);
+}
+.panel-header-inline :is(h2, h3) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--panel-title-size);
+  font-weight: 700;
+}
+.panel-header-inline .form-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Columna de bloques con la separación común */
+.ui-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Formulario en rejilla: campos del mismo alto, botón alineado abajo */
+.ui-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
+  margin-top: var(--space-4);
+}
+.ui-form-grid .form-control,
+.ui-form-grid select,
+.ui-form-grid input:not([type="checkbox"]):not([type="radio"]) {
+  width: 100%;
+  min-height: 38px;
+}
+.ui-form-grid .btn { width: 100%; justify-content: center; min-height: 38px; }
+.tx-form { position: relative; z-index: 2; }
+.tx-form-player { position: relative; z-index: 3; }
+.tx-form-season { max-width: 96px; }
+
+/* Fila vacía dentro de una tabla */
+.table-empty { padding: var(--space-5) var(--space-4) !important; text-align: center; color: var(--text-muted); }
+
+/* Campo de formulario común (antes solo tenía estilo dentro del Editor) */
+.form-control {
+  width: 100%;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: var(--r-md);
+  padding: 0.5rem 0.7rem;
+  font: inherit;
+}
+.form-control:focus { outline: none; border-color: var(--accent); }
+select.form-control { color: var(--text); }
+select.form-control option { background: var(--bg-elevated); color: var(--text); }
+.form-group { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.form-group > label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.ui-panel.sim-card { margin-top: 0; }
+
+/* Filtros: todos los controles con la misma altura para que las etiquetas queden alineadas */
+.filter-bar input:not([type="checkbox"]):not([type="radio"]),
+.filter-bar select,
+.filter-bar .btn {
+  height: 40px;
+  box-sizing: border-box;
+}
+.filter-bar select {
+  padding: 0 0.6rem;
+  border-radius: var(--r-md);
+}
+.filter-bar label.check { padding-bottom: 0; height: 40px; }
+.filter-bar .nat-priority { display: inline-flex; align-items: center; gap: var(--space-2); height: 40px; }
+
+/* ---------- Setup: estilos que estaban escritos a mano dentro del HTML ---------- */
+.su-1 { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.su-2 { color: var(--text-muted); }
+.su-3 { color: var(--accent); }
+.su-4 { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 1rem; margin-bottom: 1rem; }
+.su-5 { margin: 0; font-size: 1.5rem; color: var(--accent); }
+.su-6 { margin: 0.25rem 0 0; color: var(--text-muted); }
+.su-7 { text-align: right; }
+.su-8 { margin-bottom: 1.5rem; }
+.su-9 { margin: 0 0 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.su-10 { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.su-11 { display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.su-12 { margin: 0 0 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; }
+.su-13 { list-style: none; padding: 0; margin: 0; }
+.su-14 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.su-15 { display: flex; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1rem; }
+.su-16 { margin-bottom: 0.75rem; }
+.su-17 { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem; }
+.su-18 { font-weight: 600; color: var(--text-muted); }
+.su-19 { height: 8px; background: var(--bg-soft); border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.su-20 { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+.su-21 { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; align-items: center; flex-wrap: wrap; }
+.su-22 { width: 72px; height: 72px; background: var(--bg-soft); border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: bold; color: var(--gold); }
+.su-23 { flex: 1; min-width: 200px; }
+.su-24 { margin: 0; font-size: 1.5rem; color: var(--text); }
+.su-25 { margin: 0.15rem 0 0.5rem; font-size: 0.9rem; color: var(--text-muted); }
+.su-26 { text-align: right; min-width: 120px; }
+.su-27 { margin: 0; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+.su-28 { margin: 0; font-size: 1.5rem; font-weight: bold; color: var(--accent); }
+.su-29 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; align-items: start; flex-wrap: wrap; }
+.su-30 { display: grid; gap: 1.25rem; }
+.su-31 { margin: 0 0 0.25rem; font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); }
+.su-32 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--accent); }
+.su-33 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.su-34 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--gold); }
+.su-35 { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 0.5rem; }
+.su-36 { margin: 0 0 1rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
+.su-37 { font-size: 0.75rem; font-weight: normal; text-transform: none; color: var(--text-muted); }
+.su-38 { animation: setup-fade-in 0.3s ease-out; margin-top: 1.5rem; }
+.su-39 { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+.su-40 { font-size: 2rem; font-weight: bold; color: var(--gold); }
+.su-41 { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.su-42 { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.su-43 { margin-top: 1.5rem; }
+.su-44 { margin-top: 1rem; }
+.su-45 { margin-top: 1.5rem; display: grid; gap: 1.25rem; }
+.su-46 { width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg-elevated); color: var(--text); }
+.su-47 { padding: 1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.su-48 { text-align: center; padding: 2rem; }
+.su-49 { display: inline-block; margin-bottom: 1rem; }
+.su-50 { text-align: center; padding: 2rem; border-color: var(--line); }
+@media (max-width: 760px) {
+  .su-14, .su-29, .su-33 { grid-template-columns: 1fr; }
+}
+.panel-header-inline { align-items: flex-start; text-align: left; justify-content: flex-start; }
+
+/* ---------- Móvil: ninguna rejilla obliga a la página a ser más ancha que la pantalla ---------- */
+.two-col, .dash-grid, .ed-top-grid { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.rule-grid { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+.sum-grid { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+.sum-ai-grid { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.pd-groups { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+
+/* Móvil: la columna única del shell no debe crecer con el contenido */
+@media (max-width: 860px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .app-main, .app-sidebar, .view, .subtab-layout, .subtabs { min-width: 0; max-width: 100%; }
+}
+.subtab-layout > * { min-width: 0; }

@@ -1,0 +1,1076 @@
+{
+ "periods": [
+  {
+   "seasonOffset": 0,
+   "window": "summer",
+   "label": "2016/17 verano",
+   "referenceDate": "2016-08-01",
+   "players": [
+    {
+     "id": "190156",
+     "name": "Rubén Pérez",
+     "dob": "1989-04-26",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210333",
+     "name": "A. Szymanowski",
+     "dob": "1988-10-13",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "207431",
+     "name": "Insua",
+     "dob": "1993-09-09",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208141",
+     "name": "Gabriel",
+     "dob": "1993-09-18",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202410",
+     "name": "Serantes",
+     "dob": "1989-10-24",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "220414",
+     "name": "Diego Rico",
+     "dob": "1993-02-23",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "199829",
+     "name": "Timor",
+     "dob": "1989-10-17",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "139836",
+     "name": "C. Medjani",
+     "dob": "1985-05-15",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208607",
+     "name": "M. Mantovani",
+     "dob": "1984-07-07",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "212060",
+     "name": "Luciano",
+     "dob": "1993-05-18",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "168930",
+     "name": "Omar Ramos",
+     "dob": "1988-01-26",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224921",
+     "name": "Marín",
+     "dob": "1997-01-09",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210463",
+     "name": "D. Machís",
+     "dob": "1993-02-07",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "183353",
+     "name": "Víctor Díaz",
+     "dob": "1988-06-12",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "219652",
+     "name": "Robert Ibáñez",
+     "dob": "1993-03-22",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "222390",
+     "name": "Unai López",
+     "dob": "1995-10-30",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "198150",
+     "name": "Guerrero",
+     "dob": "1990-07-12",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210358",
+     "name": "A. Brignoli",
+     "dob": "1991-08-19",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "170915",
+     "name": "Sastre",
+     "dob": "1986-03-26",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "212405",
+     "name": "Alberto Martín",
+     "dob": "1989-03-31",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "194955",
+     "name": "Toni Dovale",
+     "dob": "1990-04-04",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "204992",
+     "name": "M. Kone",
+     "dob": "1991-12-25",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224869",
+     "name": "Bustinza",
+     "dob": "1992-02-02",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236392",
+     "name": "Chiki",
+     "dob": "1996-10-05",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236384",
+     "name": "Diego Barrios",
+     "dob": "1994-07-30",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  },
+  {
+   "seasonOffset": 0,
+   "window": "winter",
+   "label": "2016/17 invierno",
+   "referenceDate": "2017-01-01",
+   "players": [
+    {
+     "id": "190156",
+     "name": "Rubén Pérez",
+     "dob": "1989-04-26",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210333",
+     "name": "A. Szymanowski",
+     "dob": "1988-10-13",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "207431",
+     "name": "Insua",
+     "dob": "1993-09-09",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208141",
+     "name": "Gabriel",
+     "dob": "1993-09-18",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202410",
+     "name": "Serantes",
+     "dob": "1989-10-24",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "220414",
+     "name": "Diego Rico",
+     "dob": "1993-02-23",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "199829",
+     "name": "Timor",
+     "dob": "1989-10-17",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "139836",
+     "name": "C. Medjani",
+     "dob": "1985-05-15",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208607",
+     "name": "M. Mantovani",
+     "dob": "1984-07-07",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "212060",
+     "name": "Luciano",
+     "dob": "1993-05-18",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "168930",
+     "name": "Omar Ramos",
+     "dob": "1988-01-26",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224921",
+     "name": "Marín",
+     "dob": "1997-01-09",
+     "age": 19,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210463",
+     "name": "D. Machís",
+     "dob": "1993-02-07",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "183353",
+     "name": "Víctor Díaz",
+     "dob": "1988-06-12",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "219652",
+     "name": "Robert Ibáñez",
+     "dob": "1993-03-22",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "222390",
+     "name": "Unai López",
+     "dob": "1995-10-30",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "198150",
+     "name": "Guerrero",
+     "dob": "1990-07-12",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210358",
+     "name": "A. Brignoli",
+     "dob": "1991-08-19",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "170915",
+     "name": "Sastre",
+     "dob": "1986-03-26",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "212405",
+     "name": "Alberto Martín",
+     "dob": "1989-03-31",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "194955",
+     "name": "Toni Dovale",
+     "dob": "1990-04-04",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "204992",
+     "name": "M. Kone",
+     "dob": "1991-12-25",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224869",
+     "name": "Bustinza",
+     "dob": "1992-02-02",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236392",
+     "name": "Chiki",
+     "dob": "1996-10-05",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236384",
+     "name": "Diego Barrios",
+     "dob": "1994-07-30",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  },
+  {
+   "seasonOffset": 1,
+   "window": "summer",
+   "label": "2017/18 verano",
+   "referenceDate": "2017-08-01",
+   "players": [
+    {
+     "id": "190156",
+     "name": "Rubén Pérez",
+     "dob": "1989-04-26",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210333",
+     "name": "A. Szymanowski",
+     "dob": "1988-10-13",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "207431",
+     "name": "Insua",
+     "dob": "1993-09-09",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208141",
+     "name": "Gabriel",
+     "dob": "1993-09-18",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202410",
+     "name": "Serantes",
+     "dob": "1989-10-24",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "220414",
+     "name": "Diego Rico",
+     "dob": "1993-02-23",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "199829",
+     "name": "Timor",
+     "dob": "1989-10-17",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "139836",
+     "name": "C. Medjani",
+     "dob": "1985-05-15",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208607",
+     "name": "M. Mantovani",
+     "dob": "1984-07-07",
+     "age": 33,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "212060",
+     "name": "Luciano",
+     "dob": "1993-05-18",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "168930",
+     "name": "Omar Ramos",
+     "dob": "1988-01-26",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224921",
+     "name": "Marín",
+     "dob": "1997-01-09",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210463",
+     "name": "D. Machís",
+     "dob": "1993-02-07",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "183353",
+     "name": "Víctor Díaz",
+     "dob": "1988-06-12",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "219652",
+     "name": "Robert Ibáñez",
+     "dob": "1993-03-22",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "222390",
+     "name": "Unai López",
+     "dob": "1995-10-30",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "198150",
+     "name": "Guerrero",
+     "dob": "1990-07-12",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "204992",
+     "name": "M. Kone",
+     "dob": "1991-12-25",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224869",
+     "name": "Bustinza",
+     "dob": "1992-02-02",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236392",
+     "name": "Chiki",
+     "dob": "1996-10-05",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236384",
+     "name": "Diego Barrios",
+     "dob": "1994-07-30",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  },
+  {
+   "seasonOffset": 1,
+   "window": "winter",
+   "label": "2017/18 invierno",
+   "referenceDate": "2018-01-01",
+   "players": [
+    {
+     "id": "190156",
+     "name": "Rubén Pérez",
+     "dob": "1989-04-26",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210333",
+     "name": "A. Szymanowski",
+     "dob": "1988-10-13",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "207431",
+     "name": "Insua",
+     "dob": "1993-09-09",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208141",
+     "name": "Gabriel",
+     "dob": "1993-09-18",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202410",
+     "name": "Serantes",
+     "dob": "1989-10-24",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "220414",
+     "name": "Diego Rico",
+     "dob": "1993-02-23",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "199829",
+     "name": "Timor",
+     "dob": "1989-10-17",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "139836",
+     "name": "C. Medjani",
+     "dob": "1985-05-15",
+     "age": 32,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208607",
+     "name": "M. Mantovani",
+     "dob": "1984-07-07",
+     "age": 33,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "212060",
+     "name": "Luciano",
+     "dob": "1993-05-18",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "168930",
+     "name": "Omar Ramos",
+     "dob": "1988-01-26",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224921",
+     "name": "Marín",
+     "dob": "1997-01-09",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210463",
+     "name": "D. Machís",
+     "dob": "1993-02-07",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "183353",
+     "name": "Víctor Díaz",
+     "dob": "1988-06-12",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "219652",
+     "name": "Robert Ibáñez",
+     "dob": "1993-03-22",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "222390",
+     "name": "Unai López",
+     "dob": "1995-10-30",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "198150",
+     "name": "Guerrero",
+     "dob": "1990-07-12",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "204992",
+     "name": "M. Kone",
+     "dob": "1991-12-25",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224869",
+     "name": "Bustinza",
+     "dob": "1992-02-02",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236392",
+     "name": "Chiki",
+     "dob": "1996-10-05",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236384",
+     "name": "Diego Barrios",
+     "dob": "1994-07-30",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  },
+  {
+   "seasonOffset": 2,
+   "window": "summer",
+   "label": "2018/19 verano",
+   "referenceDate": "2018-08-01",
+   "players": [
+    {
+     "id": "190156",
+     "name": "Rubén Pérez",
+     "dob": "1989-04-26",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210333",
+     "name": "A. Szymanowski",
+     "dob": "1988-10-13",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "207431",
+     "name": "Insua",
+     "dob": "1993-09-09",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208141",
+     "name": "Gabriel",
+     "dob": "1993-09-18",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202410",
+     "name": "Serantes",
+     "dob": "1989-10-24",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "220414",
+     "name": "Diego Rico",
+     "dob": "1993-02-23",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "199829",
+     "name": "Timor",
+     "dob": "1989-10-17",
+     "age": 28,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "139836",
+     "name": "C. Medjani",
+     "dob": "1985-05-15",
+     "age": 33,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "212060",
+     "name": "Luciano",
+     "dob": "1993-05-18",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "168930",
+     "name": "Omar Ramos",
+     "dob": "1988-01-26",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224921",
+     "name": "Marín",
+     "dob": "1997-01-09",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210463",
+     "name": "D. Machís",
+     "dob": "1993-02-07",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "183353",
+     "name": "Víctor Díaz",
+     "dob": "1988-06-12",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "219652",
+     "name": "Robert Ibáñez",
+     "dob": "1993-03-22",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "222390",
+     "name": "Unai López",
+     "dob": "1995-10-30",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "204992",
+     "name": "M. Kone",
+     "dob": "1991-12-25",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224869",
+     "name": "Bustinza",
+     "dob": "1992-02-02",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236392",
+     "name": "Chiki",
+     "dob": "1996-10-05",
+     "age": 21,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236384",
+     "name": "Diego Barrios",
+     "dob": "1994-07-30",
+     "age": 24,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  },
+  {
+   "seasonOffset": 3,
+   "window": "summer",
+   "label": "2019/20 verano",
+   "referenceDate": "2019-08-01",
+   "players": [
+    {
+     "id": "190156",
+     "name": "Rubén Pérez",
+     "dob": "1989-04-26",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210333",
+     "name": "A. Szymanowski",
+     "dob": "1988-10-13",
+     "age": 30,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "207431",
+     "name": "Insua",
+     "dob": "1993-09-09",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "208141",
+     "name": "Gabriel",
+     "dob": "1993-09-18",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "202410",
+     "name": "Serantes",
+     "dob": "1989-10-24",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "220414",
+     "name": "Diego Rico",
+     "dob": "1993-02-23",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "199829",
+     "name": "Timor",
+     "dob": "1989-10-17",
+     "age": 29,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "139836",
+     "name": "C. Medjani",
+     "dob": "1985-05-15",
+     "age": 34,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "212060",
+     "name": "Luciano",
+     "dob": "1993-05-18",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "168930",
+     "name": "Omar Ramos",
+     "dob": "1988-01-26",
+     "age": 31,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "224921",
+     "name": "Marín",
+     "dob": "1997-01-09",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "210463",
+     "name": "D. Machís",
+     "dob": "1993-02-07",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "219652",
+     "name": "Robert Ibáñez",
+     "dob": "1993-03-22",
+     "age": 26,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "222390",
+     "name": "Unai López",
+     "dob": "1995-10-30",
+     "age": 23,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "204992",
+     "name": "M. Kone",
+     "dob": "1991-12-25",
+     "age": 27,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236392",
+     "name": "Chiki",
+     "dob": "1996-10-05",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "236384",
+     "name": "Diego Barrios",
+     "dob": "1994-07-30",
+     "age": 25,
+     "ageManual": false,
+     "where": "plantilla"
+    }
+   ]
+  }
+ ]
+}

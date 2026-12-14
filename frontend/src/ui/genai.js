@@ -34,7 +34,7 @@ export function bindGenAiButton({ btn, statusRoot, career, scope, onSuccess, ext
     .then((status) => {
       if (!status.available) {
         statusRoot.innerHTML = renderGenAiStatus(
-          status.hint ?? "Ollama is offline. Install it and pull a small model to enable AI.",
+          status.hint ?? "Ollama no está arrancado. Instálalo y descarga un modelo pequeño para activar la IA.",
           "muted",
         );
         btn.disabled = true;
@@ -48,6 +48,6 @@ export function bindGenAiButton({ btn, statusRoot, career, scope, onSuccess, ext
       statusRoot.innerHTML = renderGenAiStatus(`Ready · ${status.model} (offline)`, "muted");
     })
     .catch(() => {
-      statusRoot.innerHTML = renderGenAiStatus("Could not reach GenAI status endpoint.", "muted");
+      statusRoot.innerHTML = renderGenAiStatus("No se pudo consultar el estado de la IA.", "muted");
     });
 }

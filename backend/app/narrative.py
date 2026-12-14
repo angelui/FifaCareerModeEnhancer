@@ -1,6 +1,21 @@
 from __future__ import annotations
 
+import hashlib
+
 from .config import editions
+
+
+def _pick(options: list[str], *seed_parts) -> str:
+    """Deterministic variant choice: same club/edition always gets the same wording, different clubs differ."""
+    key = "|".join(str(part) for part in seed_parts).encode("utf-8")
+    index = int(hashlib.md5(key).hexdigest(), 16) % len(options)
+    return options[index]
+
+
+def nationalities_to_show(counts: dict[str, int], minimum: int = 3) -> list[str]:
+    """Todas las nacionalidades con más de 1 jugador (y como mínimo las `minimum` principales)."""
+    ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0].casefold()))
+    return [nat for index, (nat, n) in enumerate(ordered) if n > 1 or index < minimum]
 
 
 def _to_int(value) -> int | None:
@@ -105,11 +120,7 @@ def analyze_squad(players: list[dict]) -> dict:
     distinct_nats_count = len({nat.casefold() for nat in nationality_counts.keys()}) if nationality_counts else 0
 
     if nationality_counts:
-        dominant_nationalities = [
-            nat
-            for nat, _
-            in sorted(nationality_counts.items(), key=lambda kv: (-kv[1], kv[0].casefold()))[:3]
-        ]
+        dominant_nationalities = nationalities_to_show(nationality_counts)
 
     return {
         "count": len(players),
@@ -136,7 +147,28 @@ def analyze_squad(players: list[dict]) -> dict:
     }
 
 
-def _tier_from_overall(avg_overall: int | None) -> str:
+def _sample(options: list, count: int, *seed_parts) -> list:
+    """Elige `count` elementos distintos de forma reproducible para una semilla dada."""
+    if count >= len(options):
+        ordered = list(options)
+    else:
+        ordered = sorted(
+            options,
+            key=lambda item: hashlib.md5(("|".join(map(str, seed_parts)) + repr(item)).encode("utf-8")).hexdigest(),
+        )
+    return ordered[:count]
+
+
+def _money(value: int | float | None) -> str:
+    amount = int(value or 0)
+    if amount >= 1_000_000:
+        return f"{amount / 1_000_000:.1f} M€".replace(".", ",")
+    if amount >= 1_000:
+        return f"{round(amount / 1_000)} mil €"
+    return f"{amount} €"
+
+
+def tier_from_overall(avg_overall: int | None) -> str:
     if avg_overall is None:
         return "unknown"
     if avg_overall >= 78:
@@ -148,439 +180,413 @@ def _tier_from_overall(avg_overall: int | None) -> str:
     return "underdog"
 
 
-def derive_philosophy(club_name: str, profile: dict, top_players: list[dict]) -> dict:
+def tier_from_prestige(prestige: dict | None, best11: int | None) -> str:
+    """Nivel del club relativo a su liga (si se conoce), si no por media absoluta."""
+    rank = (prestige or {}).get("leagueRank")
+    size = (prestige or {}).get("leagueSize") or 0
+    if rank and size >= 6:
+        pct = rank / size
+        if rank <= 2 or pct <= 0.12:
+            return "elite"
+        if pct <= 0.35:
+            return "contender"
+        if pct <= 0.65:
+            return "midtable"
+        return "underdog"
+    return tier_from_overall(best11)
+
+
+# Compatibilidad con código antiguo.
+_tier_from_overall = tier_from_overall
+
+TIER_LABELS = {
+    "elite": "Aspirante al título",
+    "contender": "Candidato a Europa",
+    "midtable": "Zona media",
+    "underdog": "Modesto",
+    "unknown": "Sin datos",
+}
+
+
+# --------------------------------------------------------------------------------------
+# Filosofía del club
+# --------------------------------------------------------------------------------------
+
+_TIER_VOICE = {
+    "elite": [
+        "En {club} no se negocia: cada temporada se juega para ganar títulos.",
+        "Cualquier cosa que no sea pelear la liga se considerará un fracaso en {club}.",
+        "{club} vive con la presión del favorito: cada empate abre portadas.",
+        "La afición de {club} está acostumbrada a celebrar; el banquillo se mide en trofeos.",
+        "En {club} el mercado no es para completar plantilla, es para fichar diferencia.",
+    ],
+    "contender": [
+        "{club} está a un buen mercado de sentarse en la mesa de los grandes.",
+        "El objetivo de {club} es Europa, y el sueño, asaltar a alguno de los gigantes.",
+        "{club} es el rival que nadie quiere en un cruce de copa.",
+        "En {club} la exigencia crece: la afición ya no se conforma con competir.",
+        "{club} tiene base para crecer, pero un mal arranque puede apagar el proyecto.",
+    ],
+    "midtable": [
+        "{club} vive en la zona templada de la tabla: sin agobios, pero sin identidad clara.",
+        "Una buena dirección deportiva puede convertir a {club} en la revelación del año.",
+        "{club} puede ir hacia arriba o hacia abajo: un fichaje acertado marca la diferencia.",
+        "En {club} se valora más la gestión inteligente que los nombres grandes.",
+        "{club} necesita una idea clara para no quedarse en tierra de nadie.",
+    ],
+    "underdog": [
+        "{club} juega sin red: la permanencia es el primer objetivo y cada punto vale oro.",
+        "Las expectativas en {club} son bajas, y eso convierte cada victoria en una historia.",
+        "{club} no tiene nada que perder, y eso lo hace peligroso.",
+        "En {club} se ficha con lupa: cedidos, libres y jugadores con hambre.",
+        "Sobrevivir con {club} es una hazaña; hacer algo más sería leyenda.",
+    ],
+    "unknown": ["{club} no tiene datos suficientes para definir una identidad clara."],
+}
+
+
+def derive_philosophy(club_name: str, profile: dict, top_players: list[dict], variant: int = 0, tier: str | None = None) -> dict:
     avg_age = profile.get("avgAge")
-    avg_overall = profile.get("avgOverall")
-    best11_overall = profile.get("best11Overall")
     count = profile.get("count") or 1
-    tier = _tier_from_overall(best11_overall if best11_overall is not None else avg_overall)
+    tier = tier or tier_from_overall(profile.get("best11Overall") or profile.get("avgOverall"))
 
     tags: list[str] = []
     pillars: list[str] = []
 
     if avg_age is not None and avg_age <= 24.5:
-        tags.append("Youth project")
-        pillars.append("Promote internal growth and sell high before contracts stall.")
+        tags.append("Proyecto joven")
+        pillars.append("Hacer crecer a los jóvenes y vender caro antes de que sus contratos se estanquen.")
     elif avg_age is not None and avg_age >= 28.5:
-        tags.append("Win-now")
-        pillars.append("Short window — results matter more than long-term asset building.")
+        tags.append("Ganar ya")
+        pillars.append("La ventana es corta: importan los resultados, no los activos a largo plazo.")
     else:
-        tags.append("Balanced squad")
-        pillars.append("Blend experienced starters with players still climbing the curve.")
+        tags.append("Plantilla equilibrada")
+        pillars.append("Mezclar titulares con experiencia y jugadores que aún tienen margen de mejora.")
 
-    youth_ratio = profile.get("youthCount", 0) / count
-    if youth_ratio >= 0.22:
-        tags.append("Academy pipeline")
-        pillars.append("Use the youth core to keep wage growth under control.")
-
-    # New counters: young (<23) and senior (>32) balance.
-    young_23_ratio = (profile.get("youngUnder23Count", 0) or 0) / count
-    senior_32_count = profile.get("seniorOver32Count", 0) or 0
-    if young_23_ratio >= 0.25:
-        tags.append("Young core")
-        pillars.append("Give consistent minutes to under-23 talent to accelerate growth.")
-    if senior_32_count >= 4:
-        tags.append("Leadership core")
-        pillars.append("Treat senior leaders as your stability anchors during transitions.")
-
+    if (profile.get("youngUnder23Count", 0) or 0) / count >= 0.25:
+        tags.append("Núcleo sub-23")
+        pillars.append("Dar minutos constantes a los sub-23 para acelerar su progresión.")
+    if (profile.get("seniorOver32Count", 0) or 0) >= 4:
+        tags.append("Vestuario veterano")
+        pillars.append("Los veteranos son el ancla en las transiciones: protégelos pero planifica relevos.")
     if profile.get("starCount", 0) >= 2:
-        tags.append("Star-driven")
-        pillars.append("Build around elite match-winners — squad depth supports the talisman.")
-
+        tags.append("Equipo de estrellas")
+        pillars.append("Construir alrededor de los cracks: la profundidad de plantilla les sirve a ellos.")
     if profile.get("prospectCount", 0) >= 4:
-        tags.append("Development club")
-        pillars.append("Buy or grow high-potential profiles even if current OVR is uneven.")
+        tags.append("Club formador")
+        pillars.append("Fichar o subir perfiles de alto potencial aunque su media actual sea irregular.")
 
     mix = profile.get("positionMix", {})
-    forward_share = mix.get("FWD", 0) / count
-    if forward_share >= 0.38:
-        tags.append("Attack-first")
-        pillars.append("Invest in chance creation and finishing — defensive risk is acceptable.")
+    if mix.get("FWD", 0) / count >= 0.38:
+        tags.append("Ataque primero")
+        pillars.append("Invertir en generar y finalizar ocasiones: el riesgo atrás se asume.")
     elif mix.get("DEF", 0) / count >= 0.38:
-        tags.append("Defensive foundation")
-        pillars.append("Control games through structure; upgrade only when clear upgrades appear.")
+        tags.append("Bloque defensivo")
+        pillars.append("Controlar los partidos con orden; mejorar solo cuando haya un salto claro.")
 
-    tier_voice = {
-        "elite": f"{club_name} are expected to compete for titles and marquee signings.",
-        "contender": f"{club_name} should target Europe and punch up against top-six sides.",
-        "midtable": f"{club_name} need smart recruitment to avoid a flat mid-table drift.",
-        "underdog": f"{club_name} thrive on low expectations — every cup run becomes a story.",
-        "unknown": f"{club_name} lack enough squad data to pin down a clear identity.",
-    }
+    voice = _pick(_TIER_VOICE[tier], club_name, tier, variant).format(club=club_name)
 
     star_line = ""
     if top_players:
         names = ", ".join(player["name"] for player in top_players[:3])
-        star_line = f"On-pitch identity runs through {names}."
+        star_line = _pick([
+            f"El equipo gira alrededor de {names}.",
+            f"Los nombres que mandan en el vestuario: {names}.",
+            f"{names} marcan el techo competitivo de la plantilla.",
+        ], club_name, "stars", variant)
 
-    nationality_line = ""
-    dom_nats = profile.get("dominantNationalities") or []
-    if dom_nats:
-        nat_count = profile.get("nationalityCount")
+    dom = profile.get("dominantNationalities") or []
+    nat_line = ""
+    if dom:
         counts = profile.get("nationalityCounts") or {}
-        dom_parts = [f"{nat} ({counts.get(nat) or 0})" for nat in dom_nats[:3]]
-        nationality_line = (
-            f"The squad’s national identity leans on {', '.join(dom_parts)}"
-            f"{f' across {nat_count} nationalities' if nat_count else ''}."
-        )
+        nat_line = f"Base nacional: {', '.join(f'{n} ({counts.get(n, 0)})' for n in dom)}."
 
-    age_line = ""
-    young_under_23 = profile.get("youngUnder23Count")
-    senior_over_32 = profile.get("seniorOver32Count")
-    if isinstance(young_under_23, int) and isinstance(senior_over_32, int):
-        age_line = f"Squad balance: {young_under_23} under 23 and {senior_over_32} over 32."
-
-    summary = " ".join(
-        part
-        for part in [
-            tier_voice[tier],
-            star_line,
-            age_line,
-            nationality_line,
-            pillars[0] if pillars else "",
-        ]
-        if part
-    )
-
+    summary = " ".join(part for part in [voice, star_line, nat_line, pillars[0] if pillars else ""] if part)
     return {
-        "title": tags[0] if tags else "Club identity",
+        "title": tags[0] if tags else "Identidad del club",
         "tags": tags[:4],
         "tier": tier,
+        "tierLabel": TIER_LABELS[tier],
         "summary": summary,
         "pillars": pillars[:3],
     }
 
 
-def derive_budget(profile: dict) -> dict:
+# --------------------------------------------------------------------------------------
+# Presupuesto
+# --------------------------------------------------------------------------------------
+
+def derive_budget(profile: dict, prestige: dict | None = None, league: dict | None = None) -> dict:
     total_value = profile.get("totalSquadValue") or 0
     top_value = profile.get("topValue") or 0
     top_wage = profile.get("topWage") or 0
     median_wage = profile.get("medianWage") or 0
-    avg_overall = profile.get("avgOverall")
-    tier = _tier_from_overall(avg_overall)
+    tier = tier_from_prestige(prestige, profile.get("best11Overall") or profile.get("avgOverall"))
 
-    tier_transfer_floor = {
-        "elite": 45_000_000,
-        "contender": 22_000_000,
-        "midtable": 9_000_000,
-        "underdog": 3_000_000,
-        "unknown": 5_000_000,
-    }[tier]
+    floors = {"elite": 45_000_000, "contender": 22_000_000, "midtable": 9_000_000, "underdog": 3_000_000, "unknown": 5_000_000}
+    wage_floors = {"elite": 220_000, "contender": 120_000, "midtable": 55_000, "underdog": 18_000, "unknown": 25_000}
+    multipliers = {"elite": 0.28, "contender": 0.22, "midtable": 0.16, "underdog": 0.12, "unknown": 0.15}
 
-    tier_wage_floor = {
-        "elite": 220_000,
-        "contender": 120_000,
-        "midtable": 55_000,
-        "underdog": 18_000,
-        "unknown": 25_000,
-    }[tier]
-
-    tier_multiplier = {
-        "elite": 0.28,
-        "contender": 0.22,
-        "midtable": 0.16,
-        "underdog": 0.12,
-        "unknown": 0.15,
-    }[tier]
+    # Las ligas con más ingresos (TV) dan algo más de margen, como en FIFA.
+    league_factor = {5: 1.15, 4: 0.9, 3: 0.75, 2: 0.6, 1: 0.45}.get((league or {}).get("stars", 3), 0.75)
 
     if total_value > 0 or top_value > 0:
-        suggested_transfer = max(
-            int(top_value * 0.85),
-            int(total_value * tier_multiplier),
-            tier_transfer_floor // 3,
-        )
-        suggested_wage = max(int(top_wage * 0.75), int(median_wage * 2.5), tier_wage_floor // 2)
-        rationale = (
-            f"Derived from squad value (€{total_value:,}) and tier ({tier}). "
-            f"Target one marquee move or two squad upgrades without breaking the wage structure."
-        )
+        transfer = max(int(top_value * 0.85), int(total_value * multipliers[tier]), floors[tier] // 3)
+        wage = max(int(top_wage * 0.75), int(median_wage * 2.5), wage_floors[tier] // 2)
     else:
-        suggested_transfer = tier_transfer_floor
-        suggested_wage = tier_wage_floor
-        rationale = (
-            f"Financial data is sparse in this edition — budget is estimated from squad tier ({tier}) "
-            f"and average OVR ({avg_overall})."
-        )
+        transfer = floors[tier]
+        wage = wage_floors[tier]
 
+    transfer = int(transfer * league_factor)
+    wage = int(wage * max(0.7, league_factor))
+
+    rationale = (
+        f"Estimado a partir del valor de la plantilla ({_money(total_value)}), el nivel del club "
+        f"({TIER_LABELS[tier].lower()})"
+        + (f" y la liga ({(league or {}).get('short')})" if league else "")
+        + ". Da para un fichaje importante o dos refuerzos sin romper la estructura salarial."
+    )
     return {
-        "maxTransfer": max(suggested_transfer, 500_000),
-        "maxWage": max(suggested_wage, 5_000),
+        "maxTransfer": max(transfer, 500_000),
+        "maxWage": max(wage, 5_000),
         "rationale": rationale,
     }
 
 
+# --------------------------------------------------------------------------------------
+# Eras (evolución entre ediciones)
+# --------------------------------------------------------------------------------------
+
 def _player_delta(current_players: list[dict], previous_players: list[dict]) -> dict:
     current_ids = {player["id"] for player in current_players if player.get("id")}
     previous_ids = {player["id"] for player in previous_players if player.get("id")}
-
     arrivals = [player for player in current_players if player.get("id") not in previous_ids]
     departures = [player for player in previous_players if player.get("id") not in current_ids]
-
-    return {
-        "arrivals": arrivals[:5],
-        "departures": departures[:5],
-        "turnover": len(arrivals) + len(departures),
-    }
+    return {"arrivals": arrivals[:5], "departures": departures[:5], "turnover": len(arrivals) + len(departures)}
 
 
-def derive_era_narrative(
-    club_name: str,
-    edition: int,
-    summary: dict,
-    previous_summary: dict | None,
-    delta: dict,
-    league: str | None = None,
-) -> dict:
+def _league_move(league, previous_league) -> tuple[str, str] | None:
+    """("up" | "down", liga) si el club cambió de categoría entre dos ediciones (según league_level)."""
+    if not league or not previous_league or league == previous_league:
+        return None
+    from . import dataset_extra, realism
+
+    level, prev_level = dataset_extra.league_level(league), dataset_extra.league_level(previous_league)
+    if not level or not prev_level or level == prev_level:
+        return None
+    return ("up" if level < prev_level else "down", realism.league_info(league)["short"])
+
+
+def derive_era_narrative(club_name, edition, summary, previous_summary, delta, league=None, variant: int = 0, previous_league=None) -> dict:
     count = summary.get("count") or 0
-    avg_overall = summary.get("avgOverall")
-    best11_overall = summary.get("best11Overall")
-    headline = f"FIFA {edition} snapshot"
-
+    best11 = summary.get("best11Overall")
     if count == 0:
         return {
             "edition": edition,
-            "headline": f"Not in FIFA {edition}",
-            "narrative": f"{club_name} do not appear in the FIFA {edition} dataset.",
+            "headline": f"Fuera de FIFA {edition}",
+            "narrative": f"{club_name} no aparece en la base de datos de FIFA {edition}.",
             "avgOverall": None,
             "best11Overall": None,
             "deltaOverall": None,
             "league": league,
         }
 
-    prev_best11 = previous_summary.get("best11Overall") if previous_summary else None
-    delta_overall = best11_overall - prev_best11 if best11_overall is not None and prev_best11 is not None else None
-
+    prev = (previous_summary or {}).get("best11Overall")
+    delta_overall = best11 - prev if best11 is not None and prev is not None else None
+    headline = f"FIFA {edition}"
     if delta_overall is not None:
         if delta_overall >= 2:
-            headline = f"FIFA {edition} — squad upgrade"
+            headline += " · " + _pick(["salto de calidad", "el club da un paso adelante", "año de ambición"], club_name, edition, variant)
         elif delta_overall <= -2:
-            headline = f"FIFA {edition} — reset phase"
+            headline += " · " + _pick(["reconstrucción", "año de transición", "la plantilla pierde nivel"], club_name, edition, variant)
         else:
-            headline = f"FIFA {edition} — steady evolution"
+            headline += " · " + _pick(["continuidad", "pocos cambios", "evolución tranquila"], club_name, edition, variant)
 
     parts: list[str] = []
-    if best11_overall is not None:
-        parts.append(f"Best XI baseline sits at {best11_overall} OVR.")
-    if avg_overall is not None:
-        parts.append(f"Average squad rating is {avg_overall} across {count} players.")
-
-    if delta_overall is not None:
-        direction = "rose" if delta_overall > 0 else "fell" if delta_overall < 0 else "held"
-        parts.append(f"Best XI level {direction} by {abs(delta_overall)} from the prior edition.")
-
-    if delta.get("arrivals"):
-        names = ", ".join(player["name"] for player in delta["arrivals"][:3])
-        parts.append(f"New faces included {names}.")
-
-    if delta.get("departures"):
-        names = ", ".join(player["name"] for player in delta["departures"][:3])
-        parts.append(f"Key exits: {names}.")
-
-    if delta.get("turnover", 0) >= 12:
-        parts.append("Heavy squad churn — expect a transitional narrative in career mode.")
-
-    young_under_23 = summary.get("youngUnder23Count")
-    senior_over_32 = summary.get("seniorOver32Count")
-    if isinstance(young_under_23, int) and isinstance(senior_over_32, int):
-        prev_y = (previous_summary or {}).get("youngUnder23Count") if previous_summary else None
-        prev_s = (previous_summary or {}).get("seniorOver32Count") if previous_summary else None
-        if isinstance(prev_y, int) and isinstance(prev_s, int) and (prev_y != young_under_23 or prev_s != senior_over_32):
-            parts.append(
-                f"Generation mix shifts: now {young_under_23} under-23 and {senior_over_32} over-32."
-            )
+    move = _league_move(league, previous_league)
+    if move:
+        direction, short = move
+        if direction == "up":
+            headline = f"FIFA {edition} · ascenso"
+            parts.append(_pick([f"El club sube a {short}.", f"Ascenso: ahora compite en {short}.", f"Temporada de estreno en {short} tras subir."], club_name, edition, "move", variant))
         else:
-            parts.append(f"Generation mix: {young_under_23} under-23 and {senior_over_32} over-32.")
-
-    current_doms = summary.get("dominantNationalities") or []
-    prev_doms = (previous_summary or {}).get("dominantNationalities") or []
-    if current_doms:
-        if not prev_doms or current_doms[0] != prev_doms[0]:
-            nat_count = summary.get("nationalityCount")
-            counts = summary.get("nationalityCounts") or {}
-            current_dom = current_doms[0]
-            current_dom_players = counts.get(current_dom) or 0
-            if nat_count:
-                parts.append(
-                    f"National identity shifts toward {current_dom} ({current_dom_players} players) across {nat_count} nationalities."
-                )
-            else:
-                parts.append(f"National identity shifts toward {current_dom} ({current_dom_players} players).")
+            headline = f"FIFA {edition} · descenso"
+            parts.append(_pick([f"El club baja a {short}.", f"Descenso: toca jugar en {short}.", f"Año de reconstrucción en {short} tras bajar."], club_name, edition, "move", variant))
+    if delta.get("arrivals"):
+        names = ", ".join(p["name"] for p in delta["arrivals"][:3])
+        parts.append(_pick([f"Llegan {names}.", f"Caras nuevas: {names}.", f"El mercado trae a {names}."], club_name, edition, "in", variant))
+    if delta.get("departures"):
+        names = ", ".join(p["name"] for p in delta["departures"][:3])
+        parts.append(_pick([f"Se marchan {names}.", f"Salidas destacadas: {names}.", f"El club despide a {names}."], club_name, edition, "out", variant))
+    if delta_overall:
+        direction = "sube" if delta_overall > 0 else "baja"
+        parts.append(f"El once ideal {direction} {abs(delta_overall)} puntos (ahora {best11}).")
+    elif best11 is not None and not parts:
+        parts.append(f"Once ideal de {best11} de media con {count} jugadores.")
+    if delta.get("turnover", 0) >= 12:
+        parts.append("Mucho movimiento: temporada de transición.")
 
     return {
         "edition": edition,
         "headline": headline,
         "narrative": " ".join(parts),
-        "avgOverall": avg_overall,
-        "best11Overall": best11_overall,
+        "avgOverall": summary.get("avgOverall"),
+        "best11Overall": best11,
         "deltaOverall": delta_overall,
         "league": league,
     }
 
 
-def derive_board_objectives(philosophy: dict, profile: dict, club_name: str) -> list[dict]:
-    tier = philosophy.get("tier", "midtable")
-    avg_overall = profile.get("avgOverall")
-    best11_overall = profile.get("best11Overall")
+# --------------------------------------------------------------------------------------
+# Historias de la temporada
+# --------------------------------------------------------------------------------------
 
-    objectives_by_tier = {
-        "elite": [
-            "Win the league or reach the final stages of Europe.",
-            "Keep star players happy — no squad downgrade at key positions.",
-            "Add one elite signing that matches the club’s ambition.",
-        ],
-        "contender": [
-            "Secure European football through the league or cups.",
-            "Beat at least one direct rival in head-to-head fixtures.",
-            "Upgrade the starting XI without bloating the wage bill.",
-        ],
-        "midtable": [
-            "Finish in the upper half and build momentum for next season.",
-            "Promote or integrate at least one youth standout.",
-            "Sell smart — reinvest transfer profit into the starting lineup.",
-        ],
-        "underdog": [
-            "Avoid relegation or exceed preseason expectations.",
-            "Make a cup run that creates a legacy moment.",
-            "Keep the squad lean — prioritize free transfers and loanees.",
-        ],
-        "unknown": [
-            f"Establish a clear identity for {club_name} in year one.",
-            "Identify three core players to build around.",
-            "Set a realistic transfer ceiling before the first window.",
-        ],
-    }
+def derive_storylines(club_name, edition, profile, philosophy, era_narratives, future_players, ex_players, variant: int = 0) -> list[dict]:
+    stories: list[dict] = []
+    v = variant
 
-    items = objectives_by_tier.get(tier, objectives_by_tier["midtable"]).copy()
+    young = profile.get("youngUnder23Count", 0) or 0
+    if young >= 4:
+        stories.append({"type": "squad", "title": _pick(["La ola joven", "Generación sub-23", "Hambre de minutos"], club_name, "y", v),
+                        "body": _pick([
+                            f"{young} jugadores tienen menos de 23 años. Es la temporada perfecta para apostar por ellos y gastar menos en fichajes.",
+                            f"Con {young} sub-23 en plantilla, el vestuario pide oportunidades. Darlas puede ahorrar millones en el mercado.",
+                            f"El futuro de {club_name} ya está en la plantilla: {young} jugadores sub-23 esperan su momento.",
+                        ], club_name, "yb", v)})
 
-    # Use the Best XI OVR as the main signal (more relevant to career-mode outcomes).
-    if best11_overall is not None and best11_overall >= 80:
-        items = [items[0], "Push for domestic dominance — anything less is underachievement.", items[2]]
-
-    # Ensure we always generate exactly 5 objectives.
-    extras: list[str] = []
-    if profile.get("youngUnder23Count", 0) >= 3:
-        extras.append("Integrate one academy standout into the matchday spine.");
-    if profile.get("seniorOver32Count", 0) >= 4:
-        extras.append("Build cohesion around your veterans and protect key roles.");
-    if profile.get("starCount", 0) >= 2:
-        extras.append("Design your season around one match-winner to avoid drift.");
-    if profile.get("prospectCount", 0) >= 3:
-        extras.append("Secure one high-potential addition to raise your ceiling.");
-
-    extras.extend(
-        [
-            "Win at least one high-leverage fixture against a top-side (or your nearest rival).",
-            "Keep finances stable by reinvesting smartly instead of panic spending.",
-        ]
-    )
-
-    # De-duplicate while keeping order.
-    full: list[str] = []
-    for t in items + extras:
-        if t not in full:
-            full.append(t)
-
-    full = full[:5]
-    return [{"id": f"obj-{index}", "text": text, "source": "generated"} for index, text in enumerate(full, start=1)]
-
-
-def derive_storylines(
-    club_name: str,
-    edition: int,
-    profile: dict,
-    philosophy: dict,
-    era_narratives: list[dict],
-    future_players: list[dict],
-    ex_players: list[dict],
-) -> list[dict]:
-    storylines: list[dict] = []
-    current_era = next((era for era in era_narratives if era["edition"] == edition), None)
-
-    if current_era and current_era.get("narrative"):
-        storylines.append(
-            {
-                "type": "era",
-                "title": current_era["headline"],
-                "body": current_era["narrative"],
-            }
-        )
-
-    storylines.append(
-        {
-            "type": "philosophy",
-            "title": philosophy.get("title", "Club philosophy"),
-            "body": philosophy.get("summary", ""),
-        }
-    )
-
-    if profile.get("youngUnder23Count", 0) >= 4:
-        storylines.append(
-            {
-                "type": "squad",
-                "title": "Youth wave",
-                "body": (
-                    f"{profile['youngUnder23Count']} players are under 23 — "
-                    f"career mode can lean into homegrown minutes and lower transfer spend."
-                ),
-            }
-        )
-
-    if profile.get("seniorOver32Count", 0) >= 6:
-        storylines.append(
-            {
-                "type": "squad",
-                "title": "Experience spine",
-                "body": (
-                    f"{profile['seniorOver32Count']} senior players are over 32, suggesting a focused leadership window "
-                    f"before a rebuild becomes unavoidable."
-                ),
-            }
-        )
+    seniors = profile.get("seniorOver32Count", 0) or 0
+    if seniors >= 4:
+        stories.append({"type": "squad", "title": _pick(["La vieja guardia", "Última bala", "El reloj corre"], club_name, "s", v),
+                        "body": _pick([
+                            f"{seniors} jugadores pasan de los 32. Hay una ventana para ganar algo antes de una reconstrucción inevitable.",
+                            f"El vestuario tiene {seniors} veteranos: experiencia de sobra, pero piernas contadas. Planifica relevos.",
+                        ], club_name, "sb", v)})
 
     if future_players:
-        names = ", ".join(player["name"] for player in future_players[:4])
-        next_edition = min(player.get("joinsClubEdition", edition + 1) for player in future_players)
-        storylines.append(
-            {
-                "type": "future",
-                "title": "Destined arrivals",
-                "body": (
-                    f"Dataset timeline points to {names} joining {club_name} by FIFA {next_edition}. "
-                    f"Plan your save around those arrivals or try to sign them early."
-                ),
-            }
-        )
+        names = ", ".join(p["name"] for p in future_players[:3])
+        nxt = min(p.get("joinsClubEdition", edition + 1) for p in future_players)
+        stories.append({"type": "future", "title": _pick(["Fichajes del destino", "Escrito en el futuro", "Se adelanta la historia"], club_name, "f", v),
+                        "body": f"En la vida real {names} acabaron en {club_name} (FIFA {nxt}). Puedes ficharlos antes y cambiar la historia."})
 
     if ex_players:
-        names = ", ".join(player["name"] for player in ex_players[:4])
-        storylines.append(
-            {
-                "type": "legacy",
-                "title": "Club legends elsewhere",
-                "body": (
-                    f"Former {club_name} players still active in FIFA {edition}: {names}. "
-                    f"Re-signing ex-players fits the club narrative and squad gaps."
-                ),
-            }
-        )
+        names = ", ".join(p["name"] for p in ex_players[:3])
+        stories.append({"type": "legacy", "title": _pick(["Vuelta a casa", "Hijos pródigos", "Deudas pendientes"], club_name, "l", v),
+                        "body": _pick([
+                            f"Exjugadores de {club_name} siguen en activo: {names}. Recuperar a uno encaja con la identidad del club.",
+                            f"{names} vistieron esta camiseta. La afición aplaudiría un regreso.",
+                        ], club_name, "lb", v)})
 
-    later_eras = [era for era in era_narratives if era["edition"] > edition and era.get("avgOverall")]
-    if later_eras:
-        peak = max(later_eras, key=lambda era: era.get("avgOverall") or 0)
-        if peak.get("avgOverall") and profile.get("avgOverall") and peak["avgOverall"] - profile["avgOverall"] >= 2:
-            storylines.append(
-                {
-                    "type": "timeline",
-                    "title": f"Brighter future in FIFA {peak['edition']}",
-                    "body": (
-                        f"The squad peaks in the dataset around FIFA {peak['edition']} "
-                        f"(avg OVR {peak['avgOverall']}). A long-term career arc rewards patience."
-                    ),
-                }
-            )
+    later = [e for e in era_narratives if e["edition"] > edition and e.get("best11Overall")]
+    if later and profile.get("best11Overall"):
+        peak = max(later, key=lambda e: e.get("best11Overall") or 0)
+        if peak["best11Overall"] - profile["best11Overall"] >= 2:
+            stories.append({"type": "timeline", "title": f"El techo llega en FIFA {peak['edition']}",
+                            "body": f"La base de datos muestra que el club alcanza su mejor nivel en FIFA {peak['edition']} (once de {peak['best11Overall']}). Un proyecto paciente tiene premio."})
 
-    return storylines
+    if profile.get("starCount", 0) == 0 and philosophy.get("tier") in {"midtable", "underdog"}:
+        stories.append({"type": "philosophy", "title": _pick(["Sin estrellas, con bloque", "El colectivo manda"], club_name, "c", v),
+                        "body": "No hay ningún jugador de 85 o más. La fuerza está en el grupo: un sistema claro vale más que un fichaje caro."})
 
+    return stories
+
+
+def _story_event(event_id: str, title: str, body: str, question: str, options: list[str], tag: str) -> dict:
+    return {"id": event_id, "title": title, "body": body, "question": question, "options": options, "tag": tag}
+
+
+def derive_season_events(club_name: str, edition: int, players: list[dict], profile: dict, philosophy: dict,
+                         ex_players: list[dict], future_players: list[dict], variant: int = 0) -> list[dict]:
+    """Eventos tipo carta: situaciones realistas que el usuario decide cómo vivir en su partida."""
+    from .realism import contract_status  # import local para evitar ciclos
+
+    pool: list[dict] = []
+    by_ovr = sorted(players, key=lambda p: -(_to_int(p.get("overall")) or 0))
+    best11 = profile.get("best11Overall") or 0
+    tier = philosophy.get("tier")
+
+    if by_ovr:
+        star = by_ovr[0]
+        if tier in {"midtable", "underdog", "contender"}:
+            pool.append(_story_event(
+                "big-club-offer", f"Un grande pregunta por {star['name']}",
+                f"Un club de mayor prestigio sondea a {star['name']} ({star['overall']}). El jugador escucha.",
+                "¿Qué haces?", ["Lo vendes y reinviertes", "Le subes el sueldo y le prometes rol Crucial", "Lo blindas y asumes el riesgo de que se enfade"],
+                "Mercado"))
+        if star.get("wage") and profile.get("medianWage") and star["wage"] < profile["medianWage"] * 3:
+            pool.append(_story_event(
+                "wage-demand", f"{star['name']} pide un aumento",
+                f"{star['name']} cree que cobra poco para lo que aporta y su agente ya ha llamado.",
+                "¿Cómo respondes?", ["Renuevas con aumento", "Esperas a final de temporada", "Le invitas a buscar equipo"], "Vestuario"))
+
+    for player in by_ovr[:11]:
+        status = contract_status(player, edition)
+        if status and status["yearsLeft"] <= 1:
+            pool.append(_story_event(
+                f"contract-{player.get('id')}", f"El caso {player['name']}",
+                f"A {player['name']} le queda un año de contrato. Si no renueva, en enero podrá negociar con otros clubes.",
+                "¿Qué decides?", ["Renovar cueste lo que cueste", "Venderlo en verano", "Dejarlo marchar gratis y usar el sueldo en otro"],
+                "Contratos"))
+            break
+
+    prospects = [p for p in players if (_to_int(p.get("age")) or 99) <= 21 and (_to_int(p.get("potential")) or 0) - (_to_int(p.get("overall")) or 0) >= 8]
+    if prospects:
+        kid = max(prospects, key=lambda p: _to_int(p.get("potential")) or 0)
+        pool.append(_story_event(
+            "youth-push", f"{kid['name']} pide paso",
+            f"{kid['name']} ({kid['age']} años, potencial {kid['potential']}) brilla en los entrenamientos y su entorno quiere minutos.",
+            "¿Qué haces?", ["Le das rol de Rotación", "Lo cedes a un club de tu liga", "Paciencia: sigue en el filial"], "Cantera"))
+
+    veterans = [p for p in by_ovr if (_to_int(p.get("age")) or 0) >= 33]
+    if veterans:
+        vet = veterans[0]
+        pool.append(_story_event(
+            "farewell", f"¿Última temporada de {vet['name']}?",
+            f"{vet['name']} tiene {vet['age']} años. La prensa especula con su retirada.",
+            "¿Cómo lo gestionas?", ["Renovación de un año como líder", "Homenaje y despedida en el último partido", "Lo vendes a una liga exótica"], "Vestuario"))
+
+    if ex_players:
+        ex = ex_players[0]
+        pool.append(_story_event(
+            "homecoming", f"{ex['name']} quiere volver",
+            f"{ex['name']} ha dicho en una entrevista que le encantaría volver a {club_name}.",
+            "¿Abres la puerta?", ["Le fichas si encaja en presupuesto", "Solo como agente libre", "El pasado, pasado está"], "Mercado"))
+
+    if future_players:
+        fut = future_players[0]
+        pool.append(_story_event(
+            "destiny", f"El ojeador insiste con {fut['name']}",
+            f"Tu jefe de ojeadores está convencido de que {fut['name']} será clave en {club_name} en el futuro.",
+            "¿Te adelantas?", ["Lo fichas ya", "Lo sigues una temporada", "Lo descartas"], "Ojeo"))
+
+    if tier == "elite":
+        pool.append(_story_event(
+            "pressure", "La prensa aprieta",
+            "Tras un arranque irregular, los periódicos hablan de crisis y de posibles sustitutos en el banquillo.",
+            "¿Cómo respondes?", ["Rueda de prensa contundente", "Rotaciones para revolucionar el once", "Silencio y trabajo"], "Prensa"))
+    else:
+        pool.append(_story_event(
+            "cup-dream", "Sueño de copa",
+            "El sorteo de copa te empareja con uno de los grandes del país. La ciudad se vuelca.",
+            "¿Qué planteas?", ["Once de gala aunque peligre la liga", "Oportunidad para los suplentes", "Partido de orgullo con los veteranos"], "Competición"))
+
+    injured = (by_ovr[1] if len(by_ovr) > 1 else by_ovr[0])["name"] if by_ovr else "Un titular"
+    pool.append(_story_event(
+        "injury", "Lesión en el peor momento",
+        f"{injured} se lesiona tres meses justo antes del mercado de invierno.",
+        "¿Cómo lo cubres?", ["Fichaje urgente en enero", "Oportunidad para un canterano", "Cambio de sistema"], "Plantilla"))
+
+    if best11 and (profile.get("subsOverall") or best11) <= best11 - 8:
+        pool.append(_story_event(
+            "depth", "Banquillo corto",
+            f"Hay mucha distancia entre titulares ({best11}) y suplentes ({profile.get('subsOverall')}). La junta pide profundidad.",
+            "¿Cuál es el plan?", ["Dos fichajes baratos de Rotación", "Subir juveniles", "Asumir el riesgo"], "Plantilla"))
+
+    return _sample(pool, 4, club_name, edition, "events", variant)
+
+
+# --------------------------------------------------------------------------------------
+# Ensamblado
+# --------------------------------------------------------------------------------------
 
 def build_club_narrative(
     club_name: str,
@@ -589,78 +595,49 @@ def build_club_narrative(
     timeline: list[dict],
     future_players: list[dict] | None = None,
     ex_players: list[dict] | None = None,
+    variant: int = 0,
+    league: dict | None = None,
+    prestige: dict | None = None,
 ) -> dict:
     profile = analyze_squad(players)
-    top_players = sorted(
-        players,
-        key=lambda player: (_to_int(player.get("overall")) or 0, player.get("name", "")),
-        reverse=True,
-    )[:3]
-    philosophy = derive_philosophy(club_name, profile, top_players)
-    budget = derive_budget(profile)
-
-    # Historical nationality core (across the club’s presence in FIFA editions).
-    # This is used to enrich philosophy/story with a “based on history” flavor.
-    hist_counts: dict[str, int] = {}
-    for entry in timeline or []:
-        summary = entry.get("summary") or {}
-        for nat in summary.get("dominantNationalities") or []:
-            if nat:
-                hist_counts[nat] = hist_counts.get(nat, 0) + 1
-    hist_doms = [nat for nat, _ in sorted(hist_counts.items(), key=lambda kv: (-kv[1], kv[0].casefold()))[:3]]
-    if hist_doms:
-        hist_nat_counts = [((entry.get("summary") or {}).get("nationalityCount")) for entry in timeline or []]
-        hist_nat_counts = [n for n in hist_nat_counts if isinstance(n, int) and n > 0]
-        max_span = max(hist_nat_counts) if hist_nat_counts else None
-        history_line = (
-            f"Across the dataset, the club’s identity often centers on {', '.join(f'{n} ({hist_counts.get(n, 0)} players)' for n in hist_doms[:3])}"
-            f"{f' with squads spanning up to {max_span} nationalities' if max_span else ''}."
-        )
-        if philosophy.get("summary"):
-            philosophy["summary"] = f"{philosophy['summary']} {history_line}"
-        else:
-            philosophy["summary"] = history_line
+    top_players = sorted(players, key=lambda p: (_to_int(p.get("overall")) or 0, p.get("name", "")), reverse=True)[:3]
+    # La edad "real" del proyecto la marca el núcleo (los 16 mejores), no los juveniles de relleno.
+    core = sorted(players, key=lambda p: -(_to_int(p.get("overall")) or 0))[:16]
+    core_ages = [_to_int(p.get("age")) for p in core if _to_int(p.get("age"))]
+    philosophy_profile = {**profile, "avgAge": round(sum(core_ages) / len(core_ages), 1) if core_ages else profile.get("avgAge")}
+    tier = tier_from_prestige(prestige, profile.get("best11Overall"))
+    philosophy = derive_philosophy(club_name, philosophy_profile, top_players, variant, tier=tier)
+    budget = derive_budget(profile, prestige=prestige, league=league)
 
     era_narratives: list[dict] = []
     previous_players: list[dict] | None = None
     previous_summary: dict | None = None
-
+    previous_league: str | None = None
     for entry in timeline:
-        current_players = entry.get("players") or []
+        current = entry.get("players") or []
         summary = entry.get("summary") or {}
-        delta = _player_delta(current_players, previous_players or [])
-        era_narratives.append(
-            derive_era_narrative(
-                club_name,
-                entry["edition"],
-                summary,
-                previous_summary,
-                delta,
-                league=entry.get("league"),
-            )
-        )
-        previous_players = current_players
+        era_narratives.append(derive_era_narrative(
+            club_name, entry["edition"], summary, previous_summary, _player_delta(current, previous_players or []),
+            league=entry.get("league"), variant=variant, previous_league=previous_league,
+        ))
+        previous_players = current
         previous_summary = summary
+        previous_league = entry.get("league") or previous_league
 
-    storylines = derive_storylines(
-        club_name,
-        edition,
-        profile,
-        philosophy,
-        era_narratives,
-        future_players or [],
-        ex_players or [],
-    )
-    objectives = derive_board_objectives(philosophy, profile, club_name)
+    storylines = derive_storylines(club_name, edition, profile, philosophy, era_narratives, future_players or [], ex_players or [], variant)
+    events = derive_season_events(club_name, edition, players, profile, philosophy, ex_players or [], future_players or [], variant)
 
     return {
         "edition": edition,
         "club": club_name,
+        "variant": variant,
         "profile": profile,
         "philosophy": philosophy,
         "budget": budget,
+        "league": league,
+        "prestige": prestige,
         "eraNarratives": era_narratives,
         "storylines": storylines,
-        "suggestedObjectives": objectives,
+        "seasonEvents": events,
         "datasetEditions": editions(),
     }

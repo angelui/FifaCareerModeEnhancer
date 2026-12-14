@@ -1,0 +1,92 @@
+{
+ "1": {
+  "answers": {
+   "rule:vender": {
+    "kind": "rule",
+    "text": "Vender a tus estrellas",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +1"
+    ],
+    "at": "2026-12-14T16:32:18.158743+00:00"
+   },
+   "rule:renovaciones": {
+    "kind": "rule",
+    "text": "Renovaciones de veteranos",
+    "verdict": "partial",
+    "verdictLabel": "A medias",
+    "applied": [
+     "Junta -1"
+    ],
+    "at": "2026-12-14T16:32:24.306443+00:00"
+   },
+   "board:Fichar o subir a un juvenil con potencial 80+": {
+    "kind": "board",
+    "text": "Fichar o subir a un juvenil con potencial 80+",
+    "verdict": "no",
+    "verdictLabel": "No cumplido",
+    "applied": [
+     "Junta -4 al cerrar la temporada"
+    ],
+    "at": "2026-12-14T16:32:29.872454+00:00"
+   },
+   "board:Firmar a un jugador del país de la liga para conectar con la afición": {
+    "kind": "board",
+    "text": "Firmar a un jugador del país de la liga para conectar con la afición",
+    "verdict": "yes",
+    "verdictLabel": "Cumplido",
+    "applied": [
+     "Junta +4 al cerrar la temporada"
+    ],
+    "at": "2026-12-14T16:32:35.580864+00:00"
+   }
+  }
+ },
+ "2": {
+  "answers": {
+   "rule:vender": {
+    "kind": "rule",
+    "text": "Vender a tus estrellas",
+    "verdict": "no",
+    "verdictLabel": "No cumplido",
+    "applied": [
+     "Junta -3",
+     "Afición -1"
+    ],
+    "at": "2026-12-14T16:33:24.845996+00:00"
+   },
+   "rule:renovaciones": {
+    "kind": "rule",
+    "text": "Renovaciones de veteranos",
+    "verdict": "no",
+    "verdictLabel": "No cumplido",
+    "applied": [
+     "Junta -3",
+     "Afición -1"
+    ],
+    "at": "2026-12-14T16:33:26.669785+00:00"
+   },
+   "board:Fichar o subir a un juvenil con potencial 80+": {
+    "kind": "board",
+    "text": "Fichar o subir a un juvenil con potencial 80+",
+    "verdict": "no",
+    "verdictLabel": "No cumplido",
+    "applied": [
+     "Junta -4 al cerrar la temporada"
+    ],
+    "at": "2026-12-14T16:33:29.226415+00:00"
+   },
+   "board:Firmar a un jugador del país de la liga para conectar con la afición": {
+    "kind": "board",
+    "text": "Firmar a un jugador del país de la liga para conectar con la afición",
+    "verdict": "no",
+    "verdictLabel": "No cumplido",
+    "applied": [
+     "Junta -4 al cerrar la temporada"
+    ],
+    "at": "2026-12-14T16:33:32.010124+00:00"
+   }
+  }
+ }
+}

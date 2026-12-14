@@ -1,4 +1,4 @@
-import { escapeHtml } from "../ui.js";
+import { escapeHtml, nationalitiesToShow } from "../ui.js";
 import { formatLoadError } from "../ui/combobox.js";
 import { renderLoadComplete, renderLoadingPanel, startLoadTimer } from "../ui/loading.js";
 import { resolveClubIndex } from "../utils/clubs.js";
@@ -19,7 +19,7 @@ function renderEditionCard(edition, summary, activeEdition, league) {
       <article class="era-card era-card-empty${activeClass}">
         <div class="era-card-head">
           <strong>FIFA ${edition}</strong>
-          <span class="pill pill-muted">Not in dataset</span>
+          <span class="pill pill-muted">No aparece en esta edición</span>
         </div>
       </article>
     `;
@@ -31,13 +31,13 @@ function renderEditionCard(edition, summary, activeEdition, league) {
   const nationalityCounts = summary.nationalityCounts ?? {};
   const sortedNationals = Object.entries(nationalityCounts)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], undefined, { sensitivity: "base" }));
-  const topNationals = sortedNationals.slice(0, 6);
+  const topNationals = nationalitiesToShow(sortedNationals, 6);
   const moreCount = Math.max(0, sortedNationals.length - topNationals.length);
   const nationalityLine = topNationals.length
-    ? `<p class="table-sub">National identity: ${topNationals
+    ? `<p class="table-sub">Nacionalidades: ${topNationals
         .map(([n, c]) => `<span class="pill pill-muted">${escapeHtml(n)} (${c})</span>`)
-        .join(" ")} <span class="pill pill-muted">${nationalityCount} nationalities</span>${
-        moreCount ? ` <span class="pill pill-muted">+${moreCount} more</span>` : ""
+        .join(" ")} <span class="pill pill-muted">${nationalityCount} nacionalidades</span>${
+        moreCount ? ` <span class="pill pill-muted">+${moreCount} más</span>` : ""
       }</p>`
     : "";
 
@@ -90,7 +90,7 @@ function renderEditionCard(edition, summary, activeEdition, league) {
 
 function renderTimeline(editionData, activeEdition) {
   if (editionData.length === 0) {
-    return `<div class="panel section-panel"><p class="status">Select a club to explore its timeline.</p></div>`;
+    return `<div class="panel section-panel"><p class="status">Elige un club para ver su evolución.</p></div>`;
   }
 
   const cards = editionData
@@ -109,8 +109,8 @@ export async function renderClubArchive({ config, career, params = {} }) {
 
   return renderSectionShell({
     career,
-    title: "Club Archive",
-    description: "Browse how clubs evolved across FIFA editions.",
+    title: "Archivo de clubes",
+    description: "Cómo han cambiado los clubes de una edición de FIFA a otra.",
     origin,
     content: `
       <section class="panel section-panel archive-controls">
@@ -118,9 +118,9 @@ export async function renderClubArchive({ config, career, params = {} }) {
           ${renderClubPicker({
             idPrefix: "archive-club",
             selectedClub: initialClub,
-            label: "Club to inspect",
-            placeholder: initialClub ? initialClub : "Select a club to inspect…",
-            hint: "Preparing club index…",
+            label: "Club a consultar",
+            placeholder: initialClub ? initialClub : "Elige un club…",
+            hint: "Preparando el índice de clubes…",
             hintVariant: "loading",
             disabled: true,
           })}
@@ -142,9 +142,9 @@ export function bindClubArchive({ config, career, scope, params = {} }) {
 
   if (!statusRoot) return;
 
-  statusRoot.innerHTML = renderLoadingPanel("Loading club index…", {
-    detail: "Loading clubs edition by edition (first load can take up to a minute).",
-    step: "Starting…",
+  statusRoot.innerHTML = renderLoadingPanel("Cargando el índice de clubes…", {
+    detail: "Cargando los clubes edición a edición (la primera vez puede tardar hasta un minuto).",
+    step: "Empezando…",
   });
 
   let clubPicker = null;
@@ -164,27 +164,27 @@ export function bindClubArchive({ config, career, scope, params = {} }) {
 
       pickerReady = true;
       clubPicker.setDisabled(false);
-      clubPicker.setPlaceholder("Type a club name and press Enter…");
+      clubPicker.setPlaceholder("Escribe un club y pulsa Enter…");
     } else {
       clubPicker.updateItems(clubs, clubPicker.getValue() || initialClub, { renderList: false });
     }
 
-    const suffix = partial ? " (still loading more editions…)" : "";
-    clubPicker.setStatus(`${clubs.length.toLocaleString()} clubs ready — type to search, Enter to select.${suffix}`, partial ? "info" : "success");
+    const suffix = partial ? " (todavía cargando más ediciones…)" : "";
+    clubPicker.setStatus(`${clubs.length.toLocaleString("es-ES")} clubes listos: escribe para buscar y pulsa Enter para elegir.${suffix}`, partial ? "info" : "success");
   };
 
   const loadTimeline = async (clubName) => {
     if (!scope.isActive()) return;
 
     if (!clubName) {
-      statusRoot.innerHTML = renderStatus("Pick a club to compare its squads across editions.", "muted");
+      statusRoot.innerHTML = renderStatus("Elige un club para comparar su plantilla entre ediciones.", "muted");
       timeline.innerHTML = "";
       return;
     }
 
-    statusRoot.innerHTML = renderLoadingPanel(`Loading ${clubName} timeline…`, {
-      detail: `Scanning ${config.editions.length} FIFA editions.`,
-      step: "Fetching squad summaries…",
+    statusRoot.innerHTML = renderLoadingPanel(`Cargando la evolución de ${clubName}…`, {
+      detail: `Revisando ${config.editions.length} ediciones de FIFA.`,
+      step: "Leyendo las plantillas…",
     });
     timeline.innerHTML = "";
     const timer = startLoadTimer(statusRoot);
@@ -195,8 +195,8 @@ export function bindClubArchive({ config, career, scope, params = {} }) {
 
       timer.stop();
       const present = editionData.filter(({ summary }) => (summary?.count ?? 0) > 0).length;
-      statusRoot.innerHTML = renderLoadComplete(`${clubName} timeline ready`, {
-        detail: `Found in ${present} of ${config.editions.length} editions.`,
+      statusRoot.innerHTML = renderLoadComplete(`Evolución de ${clubName} lista`, {
+        detail: `Aparece en ${present} de ${config.editions.length} ediciones.`,
       });
       timeline.innerHTML = renderTimeline(editionData, initialEdition ?? career.edition);
     } catch (error) {
@@ -227,8 +227,8 @@ export function bindClubArchive({ config, career, scope, params = {} }) {
 
       ensurePicker(clubs, { partial: false });
       indexTimer.stop();
-      statusRoot.innerHTML = renderLoadComplete("Club index ready", {
-        detail: `${clubs.length.toLocaleString()} clubs available. ${initialClub ? `Loading ${initialClub}…` : "Select a club below."}`,
+      statusRoot.innerHTML = renderLoadComplete("Índice de clubes listo", {
+        detail: `${clubs.length.toLocaleString("es-ES")} clubes disponibles. ${initialClub ? `Cargando ${initialClub}…` : "Elige un club abajo."}`,
       });
 
       if (initialClub) {

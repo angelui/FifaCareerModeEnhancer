@@ -1,0 +1,205 @@
+/* =====================================================================================
+   Mapa del club (vista #/map). Estilos propios con prefijo map-/mm-: no toca styles.css
+   ni panels.css. Para quitarlo basta con borrar la ruta y este archivo.
+   ===================================================================================== */
+
+.map-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.map-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.map-head p {
+  margin: 0.2rem 0 0;
+}
+
+.map-frame {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #3f6a2a;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
+.mm-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 230px);
+  user-select: none;
+}
+
+/* ---------- Lugares ---------- */
+
+.mm-place {
+  cursor: pointer;
+  outline: none;
+}
+
+.mm-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  transition: fill 0.25s, stroke 0.25s;
+}
+
+.mm-art-inner {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1.2), filter 0.28s;
+}
+
+.mm-place:hover .mm-art-inner,
+.mm-place:focus-visible .mm-art-inner {
+  transform: translateY(-6px) scale(1.035);
+  filter: drop-shadow(0 0 12px rgba(255, 228, 150, 0.75)) brightness(1.06);
+}
+
+.mm-place:hover .mm-hit {
+  fill: rgba(255, 240, 200, 0.07);
+}
+
+.mm-place:focus-visible .mm-hit {
+  fill: rgba(255, 240, 200, 0.1);
+  stroke: rgba(255, 230, 150, 0.9);
+  stroke-dasharray: 8 6;
+}
+
+.mm-label rect {
+  fill: rgba(12, 18, 28, 0.84);
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
+  transition: fill 0.2s, stroke 0.2s;
+}
+
+.mm-label text {
+  fill: #fff;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.mm-place:hover .mm-label rect,
+.mm-place:focus-visible .mm-label rect {
+  fill: var(--club);
+  stroke: #fff;
+}
+
+.mm-place:hover .mm-label text,
+.mm-place:focus-visible .mm-label text {
+  fill: #06110a;
+}
+
+/* ---------- Ficha del lugar ---------- */
+
+.map-caption {
+  /* Va debajo del mapa para no tapar ningún edificio */
+  min-height: 4.6rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--line-strong);
+  background: rgba(9, 13, 20, 0.92);
+  transition: box-shadow 0.2s;
+}
+
+.map-caption.is-active {
+  box-shadow: inset 4px 0 0 var(--club);
+}
+
+.map-caption-sub {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.map-caption strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  margin: 0.1rem 0 0.25rem;
+}
+
+.map-caption p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Animaciones ambientales ---------- */
+
+.mm-flag {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: mm-wave 2.6s ease-in-out infinite;
+}
+
+.mm-blink {
+  animation: mm-blink 1.6s steps(2) infinite;
+}
+
+.mm-pulse {
+  animation: mm-pulse 3s ease-in-out infinite;
+}
+
+.mm-spark {
+  animation: mm-spark 2.4s ease-in-out infinite;
+}
+
+.mm-float {
+  animation: mm-float 3.2s ease-in-out infinite;
+}
+
+.mm-ripples {
+  animation: mm-ripple 4s ease-in-out infinite;
+}
+
+.mm-clouds {
+  animation: mm-clouds 70s linear infinite alternate;
+}
+
+@keyframes mm-wave {
+  50% { transform: skewY(4deg) scaleX(0.94); }
+}
+@keyframes mm-blink {
+  50% { opacity: 0.2; }
+}
+@keyframes mm-pulse {
+  50% { opacity: 0.35; }
+}
+@keyframes mm-spark {
+  0%, 100% { opacity: 0; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-6px); }
+}
+@keyframes mm-float {
+  50% { transform: translateY(-6px); }
+}
+@keyframes mm-ripple {
+  50% { opacity: 0.3; transform: translateX(6px); }
+}
+@keyframes mm-clouds {
+  to { transform: translate(260px, -60px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-flag,
+  .mm-blink,
+  .mm-pulse,
+  .mm-spark,
+  .mm-float,
+  .mm-ripples,
+  .mm-clouds {
+    animation: none;
+  }
+  .mm-art-inner {
+    transition: none;
+  }
+}

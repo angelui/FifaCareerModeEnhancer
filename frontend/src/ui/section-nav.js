@@ -1,8 +1,8 @@
 import { escapeHtml, icon } from "../ui.js";
 
 /**
- * Renders a left-sidebar layout with one visible pane at a time.
- * @param {{ id: string, label: string, icon?: string, content: string }[]} panes
+ * Pestañas horizontales (una sola barra de navegación lateral en toda la app).
+ * @param {{ id: string, label: string, icon?: string, badge?: string, content: string }[]} panes
  * @param {string} [activeId] - defaults to first pane
  * @param {string} [navId] - optional root id for bindSectionNav
  */
@@ -12,15 +12,16 @@ export function renderSectionNav(panes, activeId, navId = "section-nav") {
   const defaultId = activeId ?? panes[0].id;
   const buttons = panes
     .map(
-      ({ id, label, icon: iconName }) => `
+      ({ id, label, icon: iconName, badge }) => `
         <button
           type="button"
-          class="sidebar-menu-btn${id === defaultId ? " active" : ""}"
+          role="tab"
+          class="subtab${id === defaultId ? " active" : ""}"
           data-section-pane="${escapeHtml(id)}"
           aria-current="${id === defaultId ? "page" : "false"}"
         >
           ${iconName ? icon(iconName, "icon-inline") : ""}
-          ${escapeHtml(label)}
+          ${escapeHtml(label)}${badge ? `<sup class="subtab-badge">${escapeHtml(badge)}</sup>` : ""}
         </button>
       `,
     )
@@ -30,7 +31,7 @@ export function renderSectionNav(panes, activeId, navId = "section-nav") {
     .map(
       ({ id, content }) => `
         <div
-          class="sidebar-pane${id === defaultId ? " active" : ""}"
+          class="subtab-pane${id === defaultId ? " active" : ""}"
           data-pane-panel="${escapeHtml(id)}"
           ${id !== defaultId ? "hidden" : ""}
         >
@@ -41,9 +42,9 @@ export function renderSectionNav(panes, activeId, navId = "section-nav") {
     .join("");
 
   return `
-    <div id="${escapeHtml(navId)}" class="sidebar-layout">
-      <aside class="sidebar-nav">${buttons}</aside>
-      <div class="sidebar-content">${paneHtml}</div>
+    <div id="${escapeHtml(navId)}" class="subtab-layout">
+      <nav class="subtabs" role="tablist">${buttons}</nav>
+      <div class="subtab-content">${paneHtml}</div>
     </div>
   `;
 }
@@ -66,6 +67,12 @@ export function bindSectionNav(root, { onActivate, defaultPane } = {}) {
       const isActive = btn.getAttribute("data-section-pane") === paneId;
       btn.classList.toggle("active", isActive);
       btn.setAttribute("aria-current", isActive ? "page" : "false");
+      // Si la barra no cabe y se desplaza, la pestaña activa queda a la vista (sin mover la página).
+      if (isActive && btn.parentElement && btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
+        const bar = btn.parentElement;
+        const delta = btn.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - btn.offsetWidth) / 2;
+        bar.scrollLeft = Math.max(0, bar.scrollLeft + delta);
+      }
     });
 
     panels.forEach((panel) => {
@@ -82,7 +89,7 @@ export function bindSectionNav(root, { onActivate, defaultPane } = {}) {
 
   const initial =
     defaultPane ??
-    navRoot.querySelector(".sidebar-menu-btn.active")?.getAttribute("data-section-pane") ??
+    navRoot.querySelector(".subtab.active")?.getAttribute("data-section-pane") ??
     buttons[0]?.getAttribute("data-section-pane");
 
   if (initial) {
