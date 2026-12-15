@@ -1,5 +1,5 @@
 import { apiFetchAcademy, postSquadEditor } from "../api.js";
-import { escapeHtml, ratingBadge } from "../ui.js";
+import { escapeHtml, ratingBadge, positionTags } from "../ui.js";
 import { emptyState, errorState, toast } from "../ui/components.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { formatMoney, renderSectionShell } from "./section-shell.js";
@@ -82,10 +82,10 @@ function academyTable(view) {
       return `
         <tr data-academy-row="${id}">
           <td><strong>${escapeHtml(p.name)}</strong>${p.nationality ? `<span class="table-sub">${escapeHtml(p.nationality)}</span>` : ""}</td>
-          <td>${escapeHtml(p.positions)}</td>
+          <td>${positionTags(p.positions)}</td>
           <td>${escapeHtml(String(p.age))}${overAge ? ` <span class="ed-tag">ya no es sub-21</span>` : ""}</td>
           <td>${ratingBadge(p.overall)}</td>
-          <td>${escapeHtml(String(p.potential))}</td>
+          <td>${ratingBadge(p.potential)}</td>
           <td><button type="button" class="btn btn-primary btn-sm" data-promote="${id}">Subir al primer equipo</button></td>
           <td><button type="button" class="btn btn-ghost btn-sm" data-academy-remove="${id}" title="Quitar de la cantera">Quitar</button></td>
         </tr>
@@ -113,10 +113,10 @@ function firstTeamYoung(view) {
             (p) => `
           <tr>
             <td><strong>${escapeHtml(p.name)}</strong>${p.fromAcademy ? `<span class="ed-tag ed-tag-youth">Cantera</span>` : ""}</td>
-            <td>${escapeHtml(p.positions ?? "")}</td>
+            <td>${positionTags(p.positions)}</td>
             <td>${escapeHtml(String(p.age ?? ""))}</td>
             <td>${ratingBadge(p.overall)}</td>
-            <td>${escapeHtml(String(p.potential ?? ""))}</td>
+            <td>${ratingBadge(p.potential)}</td>
             <td>${formatMoney(p.wage)}</td>
           </tr>`,
           )

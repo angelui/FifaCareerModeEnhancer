@@ -1,7 +1,7 @@
 import { clearApiMemo, fetchClubRealism, fetchPlayersByClub, fetchPlayerSearch } from "../api.js";
 import { roleTag } from "./home.js";
 import { mountCombobox, renderCombobox } from "../ui/combobox.js";
-import { escapeHtml, nationalitiesToShow, ratingBadge } from "../ui.js";
+import { escapeHtml, nationalitiesToShow, ratingBadge, positionTags } from "../ui.js";
 import { assertCareerReady, runSectionLoader } from "../ui/section-loader.js";
 import { bindSectionNav } from "../ui/section-nav.js";
 import { formatMoney, renderSectionShell } from "./section-shell.js";
@@ -206,9 +206,9 @@ function renderSquadTable(players, sortKey, sortDir) {
             ${playerLink(player)}
             <span class="table-sub">${escapeHtml(player.fullName ?? "")}</span>
           </td>
-          <td>${escapeHtml(player.positions ?? "—")}</td>
+          <td>${positionTags(player.positions)}</td>
           <td>${ratingBadge(player.overall)}</td>
-          <td>${escapeHtml(String(player.potential ?? "—"))}</td>
+          <td>${ratingBadge(player.potential)}</td>
           <td>${formatMoney(player.value)}</td>
           <td>${formatMoney(player.wage)}</td>
           <td>${player.contract ? escapeHtml(String(player.contract)) : "—"}</td>
@@ -705,7 +705,7 @@ export function bindSquadInfo({ career, scope }) {
             if (!list.length) return "";
             return `<section class="role-col"><h3>${roleTag(g)} <span class="muted small">${list.length}</span></h3><ul class="role-list">${list
               .map(
-                (r) => `<li>${ratingBadge(r.overall)}<div>${playerLink(r)}<span class="muted small">${escapeHtml(r.positions)} · ${r.age} años · POT ${r.potential}</span>${r.flags.map((f) => `<span class="flag">${escapeHtml(f)}</span>`).join("")}</div></li>`,
+                (r) => `<li>${ratingBadge(r.overall)}<div class="role-main">${playerLink(r)}${positionTags(r.positions)}</div><span class="role-age muted small">${escapeHtml(String(r.age))} años</span><span class="role-pot" title="Potencial"><span class="muted small">POT</span> ${ratingBadge(r.potential)}</span><div class="role-flags">${(r.flags ?? []).map((f) => `<span class="flag">${escapeHtml(f)}</span>`).join("")}</div></li>`,
               )
               .join("")}</ul></section>`;
           })

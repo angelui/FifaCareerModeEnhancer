@@ -220,3 +220,27 @@ def _write_csv(path, periods: list[dict]) -> None:
                                      p.get("dob") or "", p.get("age"), p.get("where"), "sí" if p.get("ageManual") else ""])
     except OSError:
         pass  # p. ej. el CSV abierto en Excel: el JSON ya está guardado
+
+
+# ---- Grupos de edad (interno) -----------------------------------------------------------
+# Un solo sitio para decidir quién es «muy joven», «joven», etc. Límites (edad cumplida):
+#   muy joven: hasta 19 · joven: 20-24 · adulto: 25-29 · veterano: 30-33 · leyenda: 34 o más.
+AGE_GROUPS = ("muy_joven", "joven", "adulto", "veterano", "leyenda")
+AGE_GROUP_LABEL = {"muy_joven": "Muy joven", "joven": "Joven", "adulto": "Adulto", "veterano": "Veterano", "leyenda": "Leyenda"}
+
+
+def age_group(age: Any) -> str:
+    """Grupo de edad de un jugador. Sin edad válida se trata como adulto."""
+    try:
+        years = int(float(age))
+    except (TypeError, ValueError):
+        return "adulto"
+    if years < 20:
+        return "muy_joven"
+    if years < 25:
+        return "joven"
+    if years < 30:
+        return "adulto"
+    if years < 34:
+        return "veterano"
+    return "leyenda"

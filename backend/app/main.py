@@ -465,6 +465,7 @@ class GenAiEnhancePayload(BaseModel):
     natMin: int | None = None
     includeImprobable: bool = False
     excludeFree: bool = False
+    useAi: bool = True  # Director deportivo: False = plan automático sin Ollama
 
 
 @app.post("/api/genai/enhance")
@@ -487,7 +488,7 @@ def genai_enhance(payload: GenAiEnhancePayload = Body(...)) -> dict:
             filters={
                 "positionMode": payload.positionMode, "nationality": payload.nationality,
                 "minAge": payload.minAge, "maxAge": payload.maxAge, "natMin": payload.natMin,
-                "includeImprobable": payload.includeImprobable, "excludeFree": payload.excludeFree,
+                "includeImprobable": payload.includeImprobable, "excludeFree": payload.excludeFree, "useAi": payload.useAi,
             },
         )
     except ConnectionError as error:
@@ -501,7 +502,7 @@ def genai_enhance(payload: GenAiEnhancePayload = Body(...)) -> dict:
     try:
         ai_jobs.record_result(
             int(payload.edition), payload.team.strip(), payload.profileId,
-            (payload.scope or "temporada").strip().lower(), result,
+            "director_auto" if result.get("tool") == "director" and result.get("source") == "auto" else (payload.scope or "temporada").strip().lower(), result,
         )
     except Exception:
         pass
@@ -1385,11 +1386,12 @@ class InboxPayload(BaseModel):
     edition: int
     team: str
     profileId: str | None = None
-    action: str  # answer | event | event_delete | promise_cancel | rewrite | template | rivals_ask | rivals_pick
+    action: str  # answer | event | event_delete | promise_cancel | promise_close | rivals_ask | rivals_pick
     messageId: str | None = None
     optionId: str | None = None
     eventId: str | None = None
     promiseId: str | None = None
+    status: str | None = None
     type: str | None = None
     fields: dict | None = None
     clubs: list[str] | None = None
@@ -1522,17 +1524,15 @@ def inbox_post(payload: InboxPayload = Body(...)) -> dict:
             return inbox.view(*key, inbox.remove_event(*key, payload.eventId or ""))
         if action == "promise_cancel":
             return inbox.view(*key, inbox.cancel_promise(*key, payload.promiseId or ""))
-        if action == "rewrite":
-            return inbox.view(*key, inbox.queue_rewrite(*key, payload.messageId or ""))
-        if action == "template":
-            return inbox.view(*key, inbox.restore_template(*key, payload.messageId or ""))
+        if action == "promise_close":
+            return inbox.view(*key, inbox.close_promise(*key, payload.promiseId or "", payload.status or ""))
         if action == "rivals_ask":
             return inbox.view(*key, inbox.ask_rivals(*key))
         if action == "rivals_pick":
             return inbox.view(*key, inbox.pick_rivals(*key, payload.messageId or "", payload.clubs or []))
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
-    raise HTTPException(status_code=400, detail="Acción no válida (answer, event, event_delete, promise_cancel, rewrite, template, rivals_ask o rivals_pick).")
+    raise HTTPException(status_code=400, detail="Acción no válida (answer, event, event_delete, promise_cancel, promise_close, rivals_ask o rivals_pick).")
 
 
 class StoryPayload(BaseModel):

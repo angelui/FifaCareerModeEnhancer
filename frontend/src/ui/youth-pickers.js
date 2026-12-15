@@ -1,5 +1,5 @@
 import { fetchNationalities } from "../api.js";
-import { escapeHtml } from "../ui.js";
+import { escapeHtml, positionLine } from "../ui.js";
 import { mountCombobox, renderCombobox } from "./combobox.js";
 import { POSITION_OPTIONS } from "./position-filter.js";
 
@@ -79,7 +79,7 @@ export function bindPositionPicker(scope, id) {
   const paint = () => {
     extra = extra.filter((p) => p !== main.value);
     chips.innerHTML = extra
-      .map((p) => `<span class="pos-chip">${p}<button type="button" data-youth-pos-remove="${p}" aria-label="Quitar ${p}">×</button></span>`)
+      .map((p) => `<span class="pos-chip pos-${positionLine(p) || "none"}">${p}<button type="button" data-youth-pos-remove="${p}" aria-label="Quitar ${p}">×</button></span>`)
       .join("");
   };
   main.addEventListener("change", paint);

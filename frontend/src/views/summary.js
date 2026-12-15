@@ -8,7 +8,7 @@ import {
 } from "../api.js";
 import { loadCareerData } from "../career-data.js";
 import { getNarrativeVariant } from "../career-prefs.js";
-import { escapeHtml, icon, ratingBadge, stars } from "../ui.js";
+import { escapeHtml, icon, ratingBadge, stars, positionTags } from "../ui.js";
 import { getAiBackground, refreshAiBackground } from "../ui/ai-background.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { errorState } from "../ui/components.js";
@@ -151,7 +151,7 @@ function paintPlantilla(real) {
     <h3 class="sum-sub">Avisos</h3>
     ${miniList(
       flagged.map(
-        (r) => `${ratingBadge(r.overall)} <strong>${escapeHtml(r.name)}</strong> <span class="muted small">${escapeHtml(r.positions)} · ${r.age} años · ${escapeHtml(r.flags.join(" · "))}</span>`,
+        (r) => `${ratingBadge(r.overall)} <strong>${escapeHtml(r.name)}</strong> <span class="muted small">${positionTags(r.positions)} · ${r.age} años · ${escapeHtml(r.flags.join(" · "))}</span>`,
       ),
       "Ningún jugador con avisos.",
     )}`,
@@ -231,7 +231,7 @@ function paintMercado(payload, real) {
     ${miniList(
       top.map(
         (p) =>
-          `${ratingBadge(p.overall)} <strong>${escapeHtml(p.name)}</strong> <span class="muted small">${escapeHtml(p.nationality || "—")} · ${escapeHtml(p.isFreeAgent ? "Agente libre" : p.club)} · ${escapeHtml(p.positions)} · ${p.age} años · ${formatMoney(p.feasibility?.estimatedFee ?? p.value)}</span> <span class="verdict verdict-${escapeHtml(p.feasibility?.tone ?? "")}">${escapeHtml(p.feasibility?.verdict ?? "")}</span>`,
+          `${ratingBadge(p.overall)} <strong>${escapeHtml(p.name)}</strong> <span class="muted small">${escapeHtml(p.nationality || "—")} · ${escapeHtml(p.isFreeAgent ? "Agente libre" : p.club)} · ${positionTags(p.positions)} · ${p.age} años · ${formatMoney(p.feasibility?.estimatedFee ?? p.value)}</span> <span class="verdict verdict-${escapeHtml(p.feasibility?.tone ?? "")}">${escapeHtml(p.feasibility?.verdict ?? "")}</span>`,
       ),
       "Nadie encaja ahora mismo con tu presupuesto y tus reglas.",
     )}`,
@@ -330,12 +330,12 @@ function aiDigest(tool, r) {
     case "ojeador": {
       const p = r.player ?? {};
       const f = r.feasibility ?? {};
-      return `<p>${ratingBadge(p.overall)} <strong>${text(p.name, "")}</strong> <span class="muted small">${text(p.club, "")} · ${text(p.positions, "")}</span> <span class="verdict verdict-${escapeHtml(f.tone ?? "")}">${text(f.verdict, "")}</span></p>
+      return `<p>${ratingBadge(p.overall)} <strong>${text(p.name, "")}</strong> <span class="muted small">${text(p.club, "")} · ${positionTags(p.positions, { empty: "" })}</span> <span class="verdict verdict-${escapeHtml(f.tone ?? "")}">${text(f.verdict, "")}</span></p>
         <p class="small"><strong>${text(r.veredicto, "")}.</strong> ${text(r.resumen, "")}</p>`;
     }
     case "director":
       return `<p class="small sum-clamp">${text(r.plan, "")}</p>${miniList(
-        (r.fichajes ?? []).slice(0, 5).map((p) => `<strong>${escapeHtml(p.name)}</strong> <span class="muted small">${escapeHtml(p.club ?? "")} · ${escapeHtml(p.positions ?? "")} · ${formatMoney(p.feasibility?.estimatedFee ?? p.value)}</span>`),
+        (r.fichajes ?? []).slice(0, 5).map((p) => `<strong>${escapeHtml(p.name)}</strong> <span class="muted small">${escapeHtml(p.club ?? "")} · ${positionTags(p.positions)} · ${formatMoney(p.feasibility?.estimatedFee ?? p.value)}</span>`),
       )}`;
     case "prensa":
       return miniList((r.titulares ?? []).slice(0, 4).map((t) => escapeHtml(t)));

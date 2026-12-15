@@ -12,7 +12,7 @@
  * jugadores parecidos (posición, media, edad y nacionalidad), no frente al valor del propio jugador.
  */
 import { fetchGenAiStatus, fetchPlayerSearch, fetchShortlist, fetchTransferReports, postTransferReport, updateShortlist } from "../api.js";
-import { escapeHtml, icon, ratingBadge } from "../ui.js";
+import { escapeHtml, icon, ratingBadge, positionTags } from "../ui.js";
 import { playerLink } from "../ui/player-detail.js";
 import { emptyState, notice } from "../ui/components.js";
 import { formatMoney, renderStatus } from "./section-shell.js";
@@ -185,10 +185,10 @@ function renderShortlist(st) {
           <td>${escapeHtml(p.nationality || "—")}</td>
           <td>${escapeHtml(p.isFreeAgent ? "Agente libre" : p.club)}</td>
           <td>${escapeHtml(p.leagueShort || "—")}</td>
-          <td>${escapeHtml(p.positions || "—")}</td>
+          <td>${positionTags(p.positions)}</td>
           <td>${escapeHtml(String(p.age ?? "—"))}</td>
           <td>${ratingBadge(p.overall)}</td>
-          <td>${escapeHtml(String(p.potential ?? "—"))}</td>
+          <td>${ratingBadge(p.potential)}</td>
           <td>${formatMoney(p.isFreeAgent ? 0 : f.estimatedFee ?? p.value)}</td>
           <td>${formatMoney(p.wage)}</td>
           <td>${escapeHtml(p.contract || "—")}</td>
@@ -275,7 +275,7 @@ function renderPlayerEntry(entry, st, report) {
       <div class="scout-head">${ratingBadge(p.overall, { size: "lg" })}
         <div>
           <h3>${playerLink(p)}</h3>
-          <p class="muted small">${escapeHtml(p.isFreeAgent ? "Agente libre" : p.club ?? "")} · ${escapeHtml(p.positions ?? "")} · ${escapeHtml(String(p.age ?? "—"))} años · POT ${escapeHtml(String(p.potential ?? "—"))} · ${escapeHtml(p.nationality ?? "")}</p>
+          <p class="muted small">${escapeHtml(p.isFreeAgent ? "Agente libre" : p.club ?? "")} · ${positionTags(p.positions)} · ${escapeHtml(String(p.age ?? "—"))} años · POT ${ratingBadge(p.potential)} · ${escapeHtml(p.nationality ?? "")}</p>
           <p class="muted small">${p.agreedFee != null ? `Traspaso ${p.agreedFee ? formatMoney(p.agreedFee) : "0 €"}` : `Precio est. ${formatMoney(p.isFreeAgent ? 0 : f.estimatedFee ?? p.value)}`} · Sueldo ${formatMoney(p.wage)}/sem · Viabilidad ${escapeHtml(f.verdict ?? "—")}${f.expectedRole ? ` · Rol ${escapeHtml(f.expectedRole)}` : ""}</p>
         </div>
         <div class="tr-final">
@@ -590,7 +590,7 @@ function bindEvents(root, career) {
             .map((p) => {
               const inList = ids.has(String(p.id));
               const label = p.inMySquad ? "Ya en tu plantilla" : inList ? "Ya preseleccionado" : `${p.feasibility?.verdict ?? ""}`;
-              return `<button type="button" class="pick" data-tr-add="${escapeHtml(p.id)}" ${p.inMySquad || inList ? "disabled" : ""}>${ratingBadge(p.overall)} <span><strong>${escapeHtml(p.name)}</strong> <span class="muted small">${escapeHtml(p.club)} · ${escapeHtml(p.positions)} · ${escapeHtml(String(p.age))} años${label ? ` · ${escapeHtml(label)}` : ""}</span></span></button>`;
+              return `<button type="button" class="pick" data-tr-add="${escapeHtml(p.id)}" ${p.inMySquad || inList ? "disabled" : ""}>${ratingBadge(p.overall)} <span><strong>${escapeHtml(p.name)}</strong> <span class="muted small">${escapeHtml(p.club)} · ${positionTags(p.positions)} · ${escapeHtml(String(p.age))} años${label ? ` · ${escapeHtml(label)}` : ""}</span></span></button>`;
             })
             .join("")
         : `<p class="muted small">Sin resultados.</p>`;

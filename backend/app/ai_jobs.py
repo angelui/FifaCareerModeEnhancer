@@ -23,6 +23,7 @@ TOOL_LABELS = {
     "temporada": "Narrador",
     "ojeador": "Ojeador",
     "director": "Director deportivo",
+    "director_auto": "Director deportivo (sin IA)",
     "prensa": "Sala de prensa",
     "junta": "Presidente",
 }

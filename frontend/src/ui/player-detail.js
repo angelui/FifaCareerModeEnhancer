@@ -2,7 +2,7 @@
 // se abre un panel con sus atributos (del CSV de la edición) y sus datos de contrato.
 import { fetchPlayerDetail } from "../api.js";
 import { loadCareer } from "../state.js";
-import { escapeHtml, ratingBadge, ratingClass, stars } from "../ui.js";
+import { escapeHtml, positionTag, ratingBadge, ratingClass, stars } from "../ui.js";
 import { formatMoney } from "../views/section-shell.js";
 
 // Datos que ya conoce la vista (pueden venir de la plantilla editada: edad, contrato, club...).
@@ -78,12 +78,12 @@ function renderDetail(detail, known, edition) {
 
   return `
     <header class="pd-head">
-      <div class="pd-head-rating">${ratingBadge(p.overall, { size: "lg" })}<span class="pd-pot">POT ${escapeHtml(String(p.potential ?? "—"))}</span></div>
+      <div class="pd-head-rating">${ratingBadge(p.overall, { size: "lg" })}<span class="pd-pot">POT ${ratingBadge(p.potential)}</span></div>
       <div class="pd-head-main">
         <h3 id="pd-title">${escapeHtml(p.name || "—")}</h3>
         <p class="table-sub">${escapeHtml(p.fullName || "")}</p>
         <div class="pd-chips">
-          ${positions.map((pos, i) => `<span class="pd-chip${i === 0 ? " pd-chip-main" : ""}">${escapeHtml(pos)}</span>`).join("")}
+          ${positions.map((pos, i) => positionTag(pos, `pd-chip${i === 0 ? " pd-chip-main" : ""}`)).join("")}
           <span class="pd-chip">${escapeHtml(p.nationality || "—")}</span>
           <span class="pd-chip">${escapeHtml(p.club || "—")}</span>
         </div>
@@ -136,7 +136,7 @@ function renderDetail(detail, known, edition) {
     ${
       bestRatings.length
         ? `<h4 class="pd-section-title">Media por posición</h4>
-           <div class="pd-pos-ratings">${bestRatings.map(([pos, val]) => `<span class="pd-chip">${escapeHtml(pos)} ${ratingBadge(val)}</span>`).join("")}</div>`
+           <div class="pd-pos-ratings">${bestRatings.map(([pos, val]) => `<span class="pd-chip">${positionTag(pos)} ${ratingBadge(val)}</span>`).join("")}</div>`
         : ""
     }
     ${

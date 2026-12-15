@@ -1,4 +1,4 @@
-import { escapeHtml } from "../ui.js";
+import { escapeHtml, positionLine } from "../ui.js";
 
 // Filtro de posiciones: se añaden de una en una desde un desplegable, quedan como etiquetas,
 // y una casilla decide si el jugador debe tener todas (AND) o basta con una (OR).
@@ -34,7 +34,7 @@ export function bindPositionFilter(scope, id, onChange) {
 
   const paintChips = () => {
     chips.innerHTML = state.positions
-      .map((p) => `<span class="pos-chip">${p}<button type="button" data-pos-remove="${p}" aria-label="Quitar ${p}">×</button></span>`)
+      .map((p) => `<span class="pos-chip pos-${positionLine(p) || "none"}">${p}<button type="button" data-pos-remove="${p}" aria-label="Quitar ${p}">×</button></span>`)
       .join("");
   };
 

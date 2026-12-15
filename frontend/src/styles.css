@@ -1827,7 +1827,16 @@ input:focus, textarea:focus { outline: 2px solid hsl(var(--club-hue) 70% 55% / 0
 .role-prospect { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
 .role-sub { background: var(--bg-soft); color: var(--text-muted); }
 .role-sell { background: rgba(255, 107, 107, 0.15); color: var(--danger); }
-.role-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; align-items: start; }
+.role-columns { display: flex; flex-direction: column; gap: 1rem; }
+.role-list li { display: grid; grid-template-columns: auto minmax(10rem, 1.4fr) 5.5rem 6rem minmax(0, 2fr); align-items: center; gap: 0.9rem; }
+.role-list li > .role-main { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
+.role-pot { display: inline-flex; align-items: center; gap: 0.4rem; }
+.role-list li > .role-flags { flex-direction: row; display: flex; flex-wrap: wrap; gap: 0.2rem 0.7rem; }
+@media (max-width: 720px) {
+  .role-list li { grid-template-columns: auto 1fr auto; }
+  .role-list li .role-age { display: none; }
+  .role-list li .role-flags { grid-column: 1 / -1; }
+}
 .role-col { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1rem; }
 .role-col h3 { margin: 0 0 0.5rem; display: flex; gap: 0.4rem; align-items: center; }
 .flag { font-size: 0.74rem; color: var(--warn); }
@@ -2120,6 +2129,8 @@ tr.st-retire .ed-status { color: #ff8a8a; }
 .rule-state-warn { color: var(--warn); border-color: rgba(255, 181, 71, 0.4); background: rgba(255, 181, 71, 0.1); }
 .rule-state-bad { color: var(--danger); border-color: rgba(255, 107, 107, 0.45); background: rgba(255, 107, 107, 0.1); }
 .rule-state-manual { color: var(--info); border-color: rgba(90, 169, 255, 0.4); background: rgba(90, 169, 255, 0.1); }
+.rule-extra { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em; vertical-align: middle; cursor: help; color: var(--accent); border: 1px solid rgba(62, 227, 143, 0.4); background: rgba(62, 227, 143, 0.1); }
+.rule-extra:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rule-limit { margin: 0; font-weight: 600; }
 .rule-status { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
 .rule-bad .rule-status { color: var(--danger); }
@@ -2201,6 +2212,7 @@ tr.st-retire .ed-status { color: #ff8a8a; }
 .pd-head { display: flex; gap: 1rem; align-items: flex-start; }
 .pd-head-rating { display: grid; justify-items: center; gap: 0.3rem; }
 .pd-pot { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-display); }
+.pd-pot .rating { min-width: 1.8rem; height: 1.35rem; font-size: 0.8rem; margin-left: 0.25rem; }
 .pd-head-main { flex: 1; min-width: 0; }
 .pd-head-main h3 { margin: 0; font-family: var(--font-display); font-size: 1.4rem; }
 .pd-head-main .table-sub { margin: 0.1rem 0 0.5rem; }
@@ -2657,6 +2669,10 @@ tr.st-retire .ed-status { color: #ff8a8a; }
 .ev-form { display: grid; gap: 0.6rem; }
 .ev-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.7rem; }
 .ev-fields .ev-wide { grid-column: 1 / -1; }
+.ev-multi { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.35rem 0.8rem; }
+.ev-multi legend { padding: 0; margin-bottom: 0.3rem; }
+.ev-check { display: flex; flex-direction: row; align-items: center; gap: 0.45rem; font-weight: 500; color: var(--text); cursor: pointer; }
+.ev-check input { width: auto; min-width: 0; padding: 0; accent-color: var(--accent); }
 .ev-fields select, .ev-fields input { background: #0c121c; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text); padding: 0.55rem 0.7rem; font: inherit; min-width: 0; }
 .ev-hint { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
 
@@ -2908,3 +2924,7 @@ tr.st-retire .ed-status { color: #ff8a8a; }
 .sb-bridge p { margin: 0 0 0.5rem; font-style: italic; color: var(--text-muted); }
 .sb-bridge p:last-child { margin-bottom: 0; font-style: normal; font-weight: 600; color: var(--text); }
 .sb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; margin-bottom: 0.4rem; }
+.ib-fx-nominal { opacity: 0.55; margin-left: 0.2em; font-weight: 400; }
+.ib-close-row { display: inline-flex; gap: 0.25rem; flex: none; align-items: flex-start; }
+.ib-close-ok:hover:not(:disabled) { color: var(--accent); border-color: rgba(62, 227, 143, 0.5); }
+.ib-close-bad:hover:not(:disabled) { color: var(--danger); border-color: rgba(255, 107, 107, 0.5); }

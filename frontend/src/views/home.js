@@ -1,6 +1,6 @@
 import { fetchClubNarrative, fetchClubRealism, fetchInbox, fetchStory } from "../api.js";
 import { emptyState, errorState, tag } from "../ui/components.js";
-import { escapeHtml, icon, ratingBadge, stars } from "../ui.js";
+import { escapeHtml, icon, ratingBadge, stars, positionTags } from "../ui.js";
 import { getNarrativeVariant } from "../career-prefs.js";
 import { formatMoney } from "./section-shell.js";
 import { playerLink } from "../ui/player-detail.js";
@@ -168,7 +168,7 @@ export function bindHome({ career, scope }) {
           <button type="button" class="link-btn" data-nav="section" data-nav-params="id" data-id="squad-info">Plantilla</button></header>
         <ul class="role-list">${keyRoles
           .map(
-            (r) => `<li>${ratingBadge(r.overall)}<div>${playerLink(r)}<span class="muted small">${escapeHtml(r.positions)} · ${r.age} años${r.flags?.length ? ` · ${escapeHtml(r.flags[0])}` : ""}</span></div>${roleTag(r.role)}</li>`,
+            (r) => `<li>${ratingBadge(r.overall)}<div>${playerLink(r)}<span class="muted small">${positionTags(r.positions)} · ${r.age} años${r.flags?.length ? ` · ${escapeHtml(r.flags[0])}` : ""}</span></div>${roleTag(r.role)}</li>`,
           )
           .join("")}</ul>
       `;

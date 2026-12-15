@@ -4,8 +4,8 @@
  "profile": "aur",
  "seasonOffset": 2,
  "budget": {
-  "maxTransfer": 4053301,
-  "maxWage": 56797
+  "maxTransfer": 4500000,
+  "maxWage": 49500
  },
  "players": [
   {
@@ -55,7 +55,7 @@
    "positions": "RM",
    "nationality": "Georgia",
    "age": 25,
-   "contract": "2019",
+   "contract": "2021",
    "reputation": 1,
    "releaseClause": 0,
    "dob": "1993-04-11"
@@ -94,24 +94,6 @@
    "reputation": 1,
    "releaseClause": 0,
    "dob": "1994-11-19"
-  },
-  {
-   "id": "232717",
-   "name": "D. Korobov",
-   "fullName": "Dmitriy Korobov",
-   "club": "FC Ural Yekaterinburg",
-   "overall": 67,
-   "potential": 76,
-   "value": 1100000,
-   "wage": 8100,
-   "positions": "RM",
-   "nationality": "Russia",
-   "age": 24,
-   "contract": "2020",
-   "reputation": 1,
-   "releaseClause": 0,
-   "dob": "1994-06-01",
-   "squadStatus": "transfer"
   },
   {
    "id": "147557",
@@ -166,23 +148,6 @@
    "dob": "1998-04-07"
   },
   {
-   "id": "234776",
-   "name": "J. Bougouhi",
-   "fullName": "Jean-Jacques Bougouhi",
-   "club": "FC Ural Yekaterinburg",
-   "overall": 67,
-   "potential": 70,
-   "value": 900000,
-   "wage": 9700,
-   "positions": "ST",
-   "nationality": "Ivory Coast",
-   "age": 26,
-   "contract": "2019",
-   "reputation": 1,
-   "releaseClause": 0,
-   "dob": "1992-06-12"
-  },
-  {
    "id": "229170",
    "name": "M. Merkulov",
    "fullName": "Mikhail Merkulov",
@@ -190,11 +155,11 @@
    "overall": 67,
    "potential": 75,
    "value": 875000,
-   "wage": 7300,
+   "wage": 9000,
    "positions": "LB, RB",
    "nationality": "Russia",
    "age": 24,
-   "contract": "2020",
+   "contract": "2022",
    "reputation": 1,
    "releaseClause": 0,
    "dob": "1994-01-26"
@@ -207,11 +172,11 @@
    "overall": 67,
    "potential": 77,
    "value": 1100000,
-   "wage": 7300,
+   "wage": 9000,
    "positions": "RM, LM",
    "nationality": "Russia",
    "age": 21,
-   "contract": "2019",
+   "contract": "2022",
    "reputation": 1,
    "releaseClause": 0,
    "dob": "1997-01-01"
@@ -241,11 +206,11 @@
    "overall": 71,
    "potential": 71,
    "value": 1300000,
-   "wage": 25000,
+   "wage": 30000,
    "positions": "RB, RM",
    "nationality": "Russia",
    "age": 31,
-   "contract": "2019",
+   "contract": "2021",
    "reputation": 1,
    "releaseClause": 0,
    "joinedFrom": "FC Tom Tomsk",
@@ -425,6 +390,26 @@
    "squadRole": "Promesa",
    "promotionFee": 25000,
    "ageManual": true
+  },
+  {
+   "id": "189576",
+   "name": "Ramalho",
+   "fullName": "Jonás  Ramalho Chimeno",
+   "club": "FC Ural Yekaterinburg",
+   "overall": 72,
+   "potential": 75,
+   "value": 1808000,
+   "wage": 10000,
+   "positions": "CB, RB",
+   "nationality": "Spain",
+   "age": 25,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "joinedFrom": "Girona FC",
+   "joinedAs": "signing",
+   "squadRole": "Crucial",
+   "dob": "1993-06-10"
   }
  ],
  "seasonStart": {
@@ -479,9 +464,86 @@
   "228103",
   "201436",
   "147614",
-  "174425"
+  "174425",
+  "232717",
+  "234776"
  ],
  "log": [
+  {
+   "at": "2026-12-15T15:44:10.908095+00:00",
+   "season": 2,
+   "text": "Editado M. Merkulov: wage, contract"
+  },
+  {
+   "at": "2026-12-15T12:30:34.310037+00:00",
+   "season": 2,
+   "text": "Presupuesto actualizado"
+  },
+  {
+   "at": "2026-12-15T12:27:28.567871+00:00",
+   "season": 2,
+   "text": "Editado Ramalho: contract"
+  },
+  {
+   "at": "2026-12-15T12:10:45.872127+00:00",
+   "season": 2,
+   "text": "Venta: J. Bougouhi por 725.000 €"
+  },
+  {
+   "at": "2026-12-14T23:58:00.379421+00:00",
+   "season": 2,
+   "text": "Cantera: apuntas a Viktor Yeksov (CF, 15 años, 51/84)"
+  },
+  {
+   "at": "2026-12-14T23:55:31.125598+00:00",
+   "season": 2,
+   "text": "Cantera: apuntas a Artem Galerkin (GK, 17 años, 53/83)"
+  },
+  {
+   "at": "2026-12-14T23:54:53.342405+00:00",
+   "season": 2,
+   "text": "Cantera: apuntas a Kirill Ivanov (LW, 17 años, 53/78)"
+  },
+  {
+   "at": "2026-12-14T23:54:12.919609+00:00",
+   "season": 2,
+   "text": "Cantera: apuntas a Denis Yartsev (GK, 16 años, 50/77)"
+  },
+  {
+   "at": "2026-12-14T23:53:10.254356+00:00",
+   "season": 2,
+   "text": "Cantera: apuntas a Vadim Artamonov (CDM, 17 años, 51/82)"
+  },
+  {
+   "at": "2026-12-14T23:46:48.202733+00:00",
+   "season": 2,
+   "text": "Venta: D. Korobov"
+  },
+  {
+   "at": "2026-12-14T23:46:17.597571+00:00",
+   "season": 2,
+   "text": "Fichaje: llega Ramalho desde Girona FC por 1.200.000 €"
+  },
+  {
+   "at": "2026-12-14T23:40:01.585891+00:00",
+   "season": 2,
+   "text": "Editado G. Chanturia: contract"
+  },
+  {
+   "at": "2026-12-14T23:39:03.201435+00:00",
+   "season": 2,
+   "text": "Editado S. Serchenkov: wage, contract"
+  },
+  {
+   "at": "2026-12-14T23:32:32.636337+00:00",
+   "season": 2,
+   "text": "Editado K. Kombarov: wage, contract"
+  },
+  {
+   "at": "2026-12-14T22:41:00.968310+00:00",
+   "season": 2,
+   "text": "Editado J. Bougouhi: en lista de traspasos"
+  },
   {
    "at": "2026-12-14T20:04:16.298543+00:00",
    "season": 2,
@@ -1363,7 +1425,7 @@
    "text": "Nueva temporada 2017/18: 7 renovaciones, 0 salidas libres, 0 retiradas"
   }
  ],
- "updatedAt": "2026-12-14T20:04:16.299212+00:00",
+ "updatedAt": "2026-12-15T15:44:10.909201+00:00",
  "loanedOut": [],
  "lastAdvance": {
   "season": "2018/19",
@@ -1488,6 +1550,44 @@
   ]
  },
  "movements": [
+  {
+   "mid": "5359b5f4a2a8",
+   "season": 2,
+   "window": "summer",
+   "kind": "sale",
+   "id": "234776",
+   "name": "J. Bougouhi",
+   "fee": 725000,
+   "wage": 9700,
+   "budgetFee": 725000,
+   "budgetWage": 9700
+  },
+  {
+   "mid": "5d2e81485112",
+   "season": 2,
+   "window": "summer",
+   "kind": "sale",
+   "id": "232717",
+   "name": "D. Korobov",
+   "fee": 0,
+   "wage": 8100,
+   "budgetFee": 0,
+   "budgetWage": 8100
+  },
+  {
+   "mid": "8237243b824a",
+   "season": 2,
+   "window": "summer",
+   "kind": "signing",
+   "id": "189576",
+   "name": "Ramalho",
+   "fee": 1200000,
+   "verdict": "Difícil",
+   "estimatedFee": 1084800,
+   "wage": 10000,
+   "budgetFee": -1200000,
+   "budgetWage": -10000
+  },
   {
    "mid": "c5757d28d96c",
    "season": 1,
@@ -1929,6 +2029,56 @@
    "potential": 88,
    "nationality": "Russia",
    "addedSeason": 1
+  },
+  {
+   "id": "academy-a6ab2605d7",
+   "name": "Vadim Artamonov",
+   "positions": "CDM",
+   "age": 17,
+   "overall": 51,
+   "potential": 82,
+   "nationality": "Russia",
+   "addedSeason": 2
+  },
+  {
+   "id": "academy-7949d1b934",
+   "name": "Denis Yartsev",
+   "positions": "GK",
+   "age": 16,
+   "overall": 50,
+   "potential": 77,
+   "nationality": "Russia",
+   "addedSeason": 2
+  },
+  {
+   "id": "academy-c9c2d086ab",
+   "name": "Kirill Ivanov",
+   "positions": "LW",
+   "age": 17,
+   "overall": 53,
+   "potential": 78,
+   "nationality": "Russia",
+   "addedSeason": 2
+  },
+  {
+   "id": "academy-51aa1f0b1e",
+   "name": "Artem Galerkin",
+   "positions": "GK",
+   "age": 17,
+   "overall": 53,
+   "potential": 83,
+   "nationality": "Russia",
+   "addedSeason": 2
+  },
+  {
+   "id": "academy-07fd39f8d0",
+   "name": "Viktor Yeksov",
+   "positions": "CF",
+   "age": 15,
+   "overall": 51,
+   "potential": 84,
+   "nationality": "Russia",
+   "addedSeason": 2
   }
  ]
 }

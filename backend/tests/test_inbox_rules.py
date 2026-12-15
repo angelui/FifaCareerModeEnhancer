@@ -40,33 +40,6 @@ def test_sucesos_sin_numeros_en_el_formulario() -> None:
                 assert not re.search(r"[+−-]\d", str(opt)), (etype, opt)
 
 
-def test_respuestas_de_la_ia_validadas() -> None:
-    o = inbox.option
-    derrota = [
-        o("perdon", "«Os pido perdón por lo de Spartak, ese 0-2 no se repetirá»", [], "pedir perdón a la grada"),
-        o("defender", "«Los jugadores lo dieron todo ante Spartak»", [], "defender a los jugadores"),
-        o("castigo", "«Algunos no estuvieron a la altura ante Spartak»", [], "señalar a los culpables"),
-    ]
-    got = inbox._match_answers({"1": "Pido perdón a la grada por ese 0-2 ante Spartak",
-                                "2": "Mis jugadores lo dieron todo, no hay reproche",
-                                "3": "Hubo culpables que no estuvieron a la altura"}, derrota)
-    assert got and got[0].startswith("Pido perdón")
-    # Desordenadas: se recolocan según la postura.
-    otro = [o("comentar", "Dar explicaciones en rueda de prensa sobre lo ocurrido", [], "dar explicaciones en público"),
-            o("callar", "«De eso no voy a hablar»", [], "no hacer declaraciones")]
-    got = inbox._match_answers(["Prefiero no hablar de ese tema", "Daré explicaciones en rueda de prensa"], otro)
-    assert got == ["Daré explicaciones en rueda de prensa", "Prefiero no hablar de ese tema"]
-    # Caso real de qwen2.5:3b: una frase de «humildad» puesta en «dedicar a la afición» -> plantilla.
-    victoria = [o("celebrar", "«Esta victoria ante Spartak Moscow es vuestra»", [], "dedicar la victoria a la afición"),
-                o("humildad", "«Ganar a Spartak Moscow vale tres puntos, nada más»", [], "humildad, pies en el suelo")]
-    assert inbox._match_answers(["Ganar a Spartak Moscow vale tres puntos, nada más.",
-                                 "Esto no cambiará nada si seguimos trabajando duro."], victoria) is None
-    assert inbox._match_answers(["Una sola respuesta válida aquí"], otro) is None             # número distinto
-    assert inbox._match_answers(["Pedir perdón: Afición +3", "No voy a hablar de eso"], otro) is None  # habla de efectos
-    assert inbox._body_leaks_answers("Pedir paciencia: caer en octavos entra en lo posible. ¿Planes?",
-                                     [o("p", "Pedir paciencia: caer en octavos entra en lo posible", [])], [])
-
-
 def _state() -> dict:
     st = inbox._empty()
     st["meters"] = {"board": 50, "dressing": 50, "fans": 50}
@@ -184,15 +157,13 @@ def test_secuencia_reacciona_a_la_respuesta() -> None:
     inbox._apply_voice(st, first, "derby.Derrota.fans", data, "s")
     first["sequence"] = inbox._followups(st, ctx, "derby.Derrota.fans", data, "e1", single=True)
     nxt = inbox._next_in_sequence(st, first, first["options"][0])
-    assert nxt["sender"] == "captain" and nxt["receiving"]
+    assert nxt["sender"] == "captain"
     said = first["options"][0]["label"].rstrip(".")
     assert said in nxt["body"] and "señalados" in nxt["body"] or "tocado" in nxt["body"] or "mal dentro" in nxt["body"]
     # Señalar en público pesa más en el vestuario: el siguiente mensaje baja Vestuario en todas sus respuestas.
     assert nxt.get("reactionBase") == [{"m": "dressing", "d": -2}]
     assert nxt["templateBody"] == nxt["body"]  # «Ver texto de plantilla» vuelve a esta pregunta
     # La IA debe conservar los datos y la cita; si no, se queda la pregunta del banco.
-    assert not inbox._keeps_facts("El vestuario está molesto. ¿Qué hacemos?", nxt)
-    assert inbox._keeps_facts(f"Míster, usted dijo «{said}» tras perder ante Zenit. ¿Lo hablamos?", nxt)
 
 
 def test_propuesta_de_rivales() -> None:
@@ -233,7 +204,7 @@ def test_mensajes_por_movimientos() -> None:
     kinds = sorted(m["kind"] for m in out)
     assert kinds == ["move_minor", "move_signing", "move_youth"], kinds
     minor = next(m for m in out if m["kind"] == "move_minor")
-    assert "Nuevo Menor" in minor["body"] and "Veterano" in minor["body"] and minor["receiving"]
+    assert "Nuevo Menor" in minor["body"] and "Veterano" in minor["body"]
     big = next(m for m in out if m["kind"] == "move_signing")
     assert "Zenit" in " ".join(big["facts"]) and big["sequence"] and inbox.has_stakeholder_option(big)
     # Reabrir: nada nuevo. Deshacer y volver a apuntar el fichaje grande (otro mid): no se repite.
@@ -264,9 +235,6 @@ def test_ia_no_arrastra_la_temporada_pasada() -> None:
            "templateBody": "Represento a K. Kombarov. Su contrato termina en 2019 y todavía no hemos hablado de renovar."}
     bad = "Entrenador, el próximo partido será crucial en nuestro camino hacia la Copa con exigencia ante el Zenit."
     good = "Buenos días, míster. Represento a K. Kombarov: su contrato acaba en 2019 y nadie del club nos ha llamado para renovar."
-    assert not inbox._keeps_core(bad, msg, "FC Ural Yekaterinburg")
-    assert inbox._keeps_core(good, msg, "FC Ural Yekaterinburg")
-    assert inbox._keeps_core(msg["templateBody"], msg, "FC Ural Yekaterinburg")
 
 
 def test_preguntas_del_tramo_caducan_al_cerrar() -> None:
@@ -281,13 +249,179 @@ def test_preguntas_del_tramo_caducan_al_cerrar() -> None:
     assert new["status"] == "pending" and contract["status"] == "pending" and old["answer"]["applied"] == []
 
 
+def test_medidores_altos_cuestan_mas() -> None:
+    # +10 nominal: a 90 se queda en +4 (35 %), a 75 en +6 (60 %), a 40 entero. Los negativos no se reducen: a 90, ×1,2.
+    assert inbox.scaled_meter(90, 10) == 4 and inbox.scaled_meter(75, 10) == 6 and inbox.scaled_meter(40, 10) == 10
+    assert inbox.scaled_meter(70, 10) == 10 and inbox.scaled_meter(95, 1) == 1
+    assert inbox.scaled_meter(90, -5) == -6 and inbox.scaled_meter(60, -5) == -5 and inbox.scaled_meter(99, -15) == -15
+    st = inbox._empty()
+    st["meters"] = {"board": 90, "dressing": 40, "fans": 50}
+    out = inbox._apply_effects(17, "X", "p", st, [inbox.meter("board", 10), inbox.meter("dressing", 10)], source={}, high_meters=True)
+    assert st["meters"]["board"] == 94 and st["meters"]["dressing"] == 50 and "cuesta más" in out[0]
+    # Sin la marca (promesas, objetivos, sucesos) el efecto es el nominal.
+    inbox._apply_effects(17, "X", "p", st, [inbox.meter("dressing", 10)], source={})
+    assert st["meters"]["dressing"] == 60
+
+
+def test_ninguna_carta_sale_gratis() -> None:
+    msg = {"key": "k", "sender": "captain", "options": [
+        inbox.option("a", "Que estén tranquilos", [inbox.meter("dressing", 4)]),
+        inbox.option("b", "Que compitan", [inbox.meter("dressing", -1), inbox.meter("board", 2)]),
+        inbox.option("c", "Hacedle sentir uno más", [inbox.meter("dressing", 3), inbox.meter("fans", 1)]),
+    ]}
+    inbox._balance_options(msg)
+    nets = [sum(e["d"] for e in o["effects"] if e["t"] == "meter") for o in msg["options"]]
+    assert nets == [4, -2, 4], nets  # la menos premiada (+1) pasa a coste real (−2)
+    solo = {"key": "s", "sender": "press", "options": [
+        inbox.option("a", "A", [inbox.meter("fans", 5)]), inbox.option("b", "B", [inbox.meter("fans", 2)]), inbox.option("c", "C", [inbox.meter("board", 1)])]}
+    inbox._balance_options(solo)
+    assert [sum(e["d"] for e in o["effects"] if e["t"] == "meter") for o in solo["options"]] == [4, 2, -2]  # y la más premiada pierde 1
+    # El impacto del suceso ya sumado no cuenta como «gratis»: se mira solo la postura.
+    ev = {"key": "e", "sender": "fans", "eventBase": [{"m": "fans", "d": 10}], "options": [
+        inbox.option("x", "Celebrarlo", [inbox.meter("fans", 12)]), inbox.option("y", "Con mesura", [inbox.meter("fans", 9)])]}
+    inbox._balance_options(ev)
+    assert any(sum(e["d"] for e in o["effects"] if e["t"] == "meter") - 10 <= -2 for o in ev["options"])
+    # Control de expectativas: con la afición en 95 sale casi siempre, con 60 nunca; una tirada por ventana.
+    ctx = {"game": {"season": "2017/18", "seasonOffset": 1, "window": "winter", "windowLabel": "invierno"}}
+    hits = 0
+    for i in range(40):
+        st = inbox._empty()
+        st["createdAt"] = f"seed-{i}"
+        st["meters"] = {"board": 60, "dressing": 60, "fans": 95}
+        got = inbox._trigger_expectations(st, ctx, 17)
+        hits += len(got)
+        assert inbox._trigger_expectations(st, ctx, 17) == []
+        for m in got:
+            assert m["kind"] == "expectations" and all(sum(e["d"] for e in o["effects"] if e["t"] == "meter") <= 0 for o in m["options"][::2])
+    assert 25 <= hits <= 40, hits
+
+
+def test_cerrar_promesas_a_mano() -> None:
+    """Cerrar una promesa desde la bandeja aplica su premio o castigo y la deja anotada en el cierre que toca."""
+    st = inbox._empty()
+    due = {"offset": 0, "moment": "end"}
+    ctx = {"game": {"season": "16/17", "seasonOffset": 0, "window": "summer", "windowLabel": "verano"}, "squad": [], "standings": {}, "rules": {"board": []}}
+    saved = {k: getattr(inbox, k) for k in ("load", "_store", "_context")}
+    try:
+        inbox.load = lambda e, t, p: st
+        inbox._store = lambda e, t, p, s: None
+        inbox._context = lambda e, t, p: ctx
+        for kind, status in (("position", "kept"), ("position", "broken"), ("position", "partial"), ("word", "kept"), ("word", "broken")):
+            st["meters"] = {"board": 50, "dressing": 50, "fans": 50}
+            eff = inbox._promise_effect("position", "Acabar entre los 5 primeros", due, 17, target=5, kept=[inbox.meter("board", 6)], broken=[inbox.meter("board", -8)])
+            if kind == "word":
+                eff = inbox._word_promise("win3", "Ganar 3", due, 17, kept=[inbox.meter("fans", 3)], broken=[inbox.meter("fans", -4)])
+            st["promises"] = []
+            inbox._apply_effects(17, "X", "p", st, [eff], source={"season": "16/17"})
+            prom = st["promises"][0]
+            out = inbox.close_promise(17, "X", "p", prom["id"], status)
+            prom = out["promises"][0]
+            assert prom["status"] == status and prom["resolvedClosure"] == {"offset": 0, "moment": "winter"}, (kind, status, prom["status"])
+            key = "board" if kind == "position" else "fans"
+            delta = out["meters"][key] - 50
+            assert {"kept": delta > 0, "broken": delta < 0, "partial": delta <= 0}[status], (kind, status, delta)
+            try:
+                inbox.close_promise(17, "X", "p", prom["id"], "kept")
+                raise AssertionError("no debería poder cerrarse dos veces")
+            except ValueError:
+                pass
+    finally:
+        for k, v in saved.items():
+            setattr(inbox, k, v)
+
+
+def test_competicion_y_momento_pesan_en_las_respuestas() -> None:
+    from backend.app import inbox as ib
+
+    cat = {"league": {"name": "L", "kind": "league"}, "cups": [{"name": "Copa X", "kind": "cup", "rounds": ["Primeras rondas", "Octavos", "Cuartos", "Semifinal", "Final", "Campeón"]}],
+           "continental": [{"name": "Liga Y", "kind": "continental", "rounds": ["Fase previa", "Fase de grupos", "Octavos", "Final", "Campeón"]}]}
+    types = {t["id"]: t for t in ib.event_types_for(cat)}
+    for tid in ("derby", "key_match"):
+        fields = {f["key"]: f for f in types[tid]["fields"]}
+        assert fields["competition"]["options"] == ["L", "Copa X", "Liga Y"], tid
+        by = fields["stage"]["byValue"]
+        assert by["L"] == ["Inicio de liga", "Mitad de liga", "Final de liga"], by
+        assert by["Copa X"] == ["Primeras rondas", "Octavos", "Cuartos", "Semifinal", "Final"], by
+        assert by["Liga Y"][0] == "Eliminatorias previas" and "Fase de grupos" in by["Liga Y"], by
+    assert ib._stage_stakes("Final de liga") > ib._stage_stakes("Inicio de liga")
+    effs = [ib.meter("fans", 10), ib._word_promise("win3", "x", {"offset": 0, "moment": "end"}, 17, kept=[ib.meter("fans", 5)], broken=[ib.meter("fans", -5)])]
+    big = ib._scale_effects(effs, ib.STAKES_FACTOR[3])
+    small = ib._scale_effects(effs, ib.STAKES_FACTOR[0])
+    assert big[0]["d"] > 10 > small[0]["d"] and big[1]["onKept"][0]["d"] > 5 > small[1]["onKept"][0]["d"]
+
+
+def test_grupos_de_edad() -> None:
+    from backend.app import ages
+
+    got = {a: ages.age_group(a) for a in (16, 19, 20, 24, 25, 29, 30, 33, 34, 40)}
+    assert got == {16: "muy_joven", 19: "muy_joven", 20: "joven", 24: "joven", 25: "adulto", 29: "adulto",
+                   30: "veterano", 33: "veterano", 34: "leyenda", 40: "leyenda"}, got
+    assert ages.age_group(None) == "adulto"
+
+
+def test_sucesos_nuevos_y_extra_de_la_junta() -> None:
+    """Los sucesos nuevos dan 3 respuestas con impacto; el extra de la junta se suma entero a las reglas de dinero."""
+    import copy
+    from backend.app import rules_engine
+
+    st = inbox._empty()
+    st["budgetRef"] = 10_000_000
+    squad = [{"id": "1", "name": "Pepe Gomez", "positions": "DC", "overall": 80, "role": "Crucial", "age": 28, "contract": "2018", "potential": 80, "value": 1_000_000},
+             {"id": "2", "name": "Juan Joven", "positions": "MC", "overall": 62, "role": "Rotación", "age": 19, "potential": 80, "value": 500_000},
+             {"id": "3", "name": "Vic Veterano", "positions": "MC", "overall": 75, "role": "Importante", "age": 32, "potential": 75, "value": 400_000},
+             {"id": "4", "name": "Leo Leyenda", "positions": "DC", "overall": 74, "role": "Importante", "age": 36, "potential": 74, "value": 100_000},
+             {"id": "5", "name": "Ada Adulta", "positions": "EI", "overall": 77, "role": "Importante", "age": 27, "potential": 77, "value": 900_000}]
+    ctx = {"game": {"season": "16/17", "seasonOffset": 0, "window": "summer", "windowLabel": "verano"}, "squad": squad,
+           "standings": {"predictedPosition": 5}, "rules": {"board": []}}
+    saved = {k: getattr(inbox, k) for k in ("sync", "load", "_store", "_context", "_comp_catalog")}
+    try:
+        inbox.sync = lambda e, t, p: st
+        inbox.load = lambda e, t, p: st
+        inbox._store = lambda e, t, p, s: None
+        inbox._context = lambda e, t, p: ctx
+        inbox._comp_catalog = lambda e, t, o: {"league": {"name": "L", "kind": "league", "rounds": []},
+                                               "cups": [{"id": "c", "name": "Copa X", "kind": "cup", "rounds": ["Primeras rondas", "Octavos", "Cuartos", "Semifinal", "Final", "Campeón"]}],
+                                               "continental": [{"id": "e", "name": "Liga Y", "kind": "continental", "rounds": ["Fase previa", "Fase de grupos", "Octavos", "Cuartos", "Semifinal", "Final", "Campeón"]}]}
+        cases = {
+            "key_match": [{"kind": "Final", "rival": "Zenit"}, {"kind": "Derbi", "rival": "Rubin", "competition": "Liga Y", "stage": "Eliminatorias previas"},
+                          {"kind": "Eliminatoria de copa", "rival": "Rubin", "competition": "Copa X", "stage": "Semifinal"}],
+            "derby": [{"rival": "Rubin", "result": "Victoria", "competition": "L", "stage": "Final de liga"}, {"rival": "Rubin", "result": "Derrota", "competition": "Copa X", "stage": "Octavos"}],
+            "big_result": [{"kind": "Remontada épica", "rival": "Rubin"}, {"kind": "Goleada en contra", "rival": "Rubin"}],
+            "discipline": [{"player": "1", "kind": "Roja directa"}],
+            "youth_debut": [{"player": pid, "kinds": ks, "status": st} for pid in ("2", "1", "3", "4", "5") for ks in ("Primer gol", "Primer gol|Gran actuación|Gol decisivo|Hombre del partido") for st in inbox.ESTADOS],
+            "bad_form": [{"player": pid, "kinds": ks, "status": st} for pid in ("2", "1", "3", "4", "5") for ks in ("Debut para olvidar", "Debut para olvidar|Penalti fallado|Autogol|Pitada de la grada") for st in inbox.ESTADOS],
+            "rumor": [{"player": "1", "kind": k} for k in ("Un grande pregunta por él", "Quiere salir", "Pide un contrato mejor", "No sabe si quiere renovar")],
+            "referee": [{"kind": "Expulsión injusta", "rival": "CSKA"}],
+        }
+        for etype, variants in cases.items():
+            for fields in variants:
+                ev = inbox.add_event(17, "X", "p", etype, copy.deepcopy(fields))["event"]
+                msgs = [m for m in st["messages"] if m.get("event") == ev["id"]]
+                seq = [x for m in msgs for x in m.get("sequence") or []]
+                assert msgs, etype
+                for m in msgs + seq:
+                    assert len(m["options"]) == 3, (etype, m["subject"])
+                    assert inbox.has_stakeholder_option(m), (etype, m["subject"])
+    finally:
+        for k, v in saved.items():
+            setattr(inbox, k, v)
+    # El extra de la junta: 80 % de 10 M + 0,5 M extra enteros = 8,5 M.
+    env = {"spent": 8_600_000, "earned": 0, "budget_start": 10_000_000, "board_extra": 500_000, "arrivals": [], "squad": [], "arrival_players": []}
+    assert rules_engine._check("presupuesto", "medium", 0.8, {}, env)["state"] == "bad"
+    env["spent"] = 8_500_000
+    assert rules_engine._check("presupuesto", "medium", 0.8, {}, env)["state"] != "bad"
+    env["arrivals"] = [{"kind": "signing", "fee": 6_500_000, "name": "Z"}]
+    assert rules_engine._check("estrella", "medium", 6_000_000, {}, env)["state"] != "bad"
+
+
 if __name__ == "__main__":
+    test_medidores_altos_cuestan_mas()
+    test_ninguna_carta_sale_gratis()
     test_preguntas_del_tramo_caducan_al_cerrar()
     test_ia_no_arrastra_la_temporada_pasada()
     test_regla_impacto_en_stakeholders()
     test_impacto_del_suceso_va_en_las_respuestas()
     test_sucesos_sin_numeros_en_el_formulario()
-    test_respuestas_de_la_ia_validadas()
     test_promesas_de_palabra()
     test_animo_y_perfil()
     test_restricciones_de_mercado()
@@ -296,4 +430,8 @@ if __name__ == "__main__":
     test_secuencia_reacciona_a_la_respuesta()
     test_propuesta_de_rivales()
     test_mensajes_por_movimientos()
+    test_cerrar_promesas_a_mano()
+    test_competicion_y_momento_pesan_en_las_respuestas()
+    test_grupos_de_edad()
+    test_sucesos_nuevos_y_extra_de_la_junta()
     print("OK: reglas de la bandeja")

@@ -13,6 +13,8 @@ import os
 import random
 import re
 import socket
+import threading
+import time
 import urllib.error
 import urllib.request
 from typing import Any
@@ -23,6 +25,9 @@ DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 DEFAULT_MODEL = "qwen2.5:3b"  # Solo si no hay OLLAMA_MODEL ni "ai.ollamaModel" en app.json
 REQUEST_TIMEOUT_SEC = 240
 SIGNING_CANDIDATE_LIMIT = 20
+DIRECTOR_AI_CANDIDATES = 12  # candidatos que ve la IA (el modo sin IA puntúa los 20)
+DIRECTOR_AI_PICKS = 4  # con IA se muestran 4 jugadores; sin IA, 8
+DIRECTOR_MAX_TOKENS = 400  # plan + 5 motivos + 1-2 salidas caben de sobra
 
 TOOLS = {"temporada", "ojeador", "director", "prensa", "junta"}
 LEGACY_SCOPES = {"all": "temporada", "narrative": "temporada", "context": "temporada", "objectives": "junta", "signings": "director"}
@@ -137,7 +142,7 @@ def _partida(edition: int, club: str, profile_id: str | None, real: dict) -> dic
         return None
 
 
-def _club_context(edition: int, club: str, profile_id: str | None = None) -> dict[str, Any]:
+def _club_context(edition: int, club: str, profile_id: str | None = None, with_partida: bool = True) -> dict[str, Any]:
     real = data.club_realism(edition, club)
     narrative = data.club_narrative(edition, club)
     profile = narrative.get("profile") or {}
@@ -182,11 +187,37 @@ def _club_context(edition: int, club: str, profile_id: str | None = None) -> dic
         ][:8],
         "reglasRotas": [v["text"] for v in ((real.get("rules") or {}).get("violations") or [])],
         # Lo que ha pasado en la partida: úsalo para que el texto encaje con el momento real.
-        "partida": _partida(edition, club, profile_id, real),
+        "partida": _partida(edition, club, profile_id, real) if with_partida else None,
     }
 
 
-def _candidate_pool(edition: int, club: str, max_value, max_wage, position, filters: dict | None = None) -> list[dict]:
+def _director_context(edition: int, club: str, profile_id: str | None = None) -> dict[str, Any]:
+    """Contexto reducido para el Director deportivo.
+
+    El contexto completo incluye «partida» (clasificación, goleadores, historia, reglas repetidas…:
+    más de 12.000 caracteres, el 60 % del prompt) y el director no lo necesita para elegir fichajes.
+    Solo se manda lo que pesa en un fichaje: presupuesto, ventana, plantilla por posiciones y reglas.
+    """
+    ctx = _club_context(edition, club, profile_id, with_partida=False)
+    real = data.club_realism(edition, club)
+    market = (real.get("rules") or {}).get("market") or {}
+    ctx["ventana"] = {
+        "fichajesHechos": market.get("arrivals"),
+        "fichajesMaximos": market.get("maxArrivals"),
+        "presupuestoQueQueda": market.get("budgetLeft"),
+        "traspasoMaximoPorJugador": market.get("maxSingleFee"),
+        "plantilla": f"{market.get('squadSize')} de {market.get('squadMax')}" if market.get("squadSize") else None,
+        "rivales": market.get("rivals"),
+    }
+    by_group: dict[str, list[str]] = {}
+    for r in real.get("roles") or []:
+        by_group.setdefault(r.get("group") or "?", []).append(f"{r['name']} {r['overall']} ({r['age']}a)")
+    ctx["plantillaPorPosicion"] = by_group
+    ctx.pop("historia", None)
+    return ctx
+
+
+def _candidate_pool(edition: int, club: str, max_value, max_wage, position, filters: dict | None = None, limit: int = SIGNING_CANDIDATE_LIMIT) -> list[dict]:
     """Candidatos con los mismos filtros que el Mercado (posición AND/OR, nacionalidad, edad…)."""
     f = filters or {}
     suggestions = data.signing_suggestions(
@@ -214,7 +245,7 @@ def _candidate_pool(edition: int, club: str, max_value, max_wage, position, filt
         nats = suggestions.get("clubNationalities") or {}
         hit = lambda p: (nats.get(p.get("nationality")) or 0) >= nat_min  # noqa: E731
         pool = [p for p in pool if hit(p)] + [p for p in pool if not hit(p)]
-    return pool[:SIGNING_CANDIDATE_LIMIT]
+    return pool[:limit]
 
 
 def _compact_candidate(player: dict, index: int) -> dict:
@@ -239,7 +270,7 @@ def _compact_candidate(player: dict, index: int) -> dict:
 # --------------------------------------------------------------------------------------
 
 def _prompt(tool: str, context: dict[str, Any], extra: dict[str, Any]) -> str:
-    ctx = json.dumps(context, ensure_ascii=False)
+    ctx = json.dumps({k: v for k, v in context.items() if v is not None}, ensure_ascii=False, separators=(",", ":"))
     angle = extra.get("angle")
 
     if tool == "temporada":
@@ -273,13 +304,13 @@ Contexto del club:
 {ctx}"""
 
     if tool == "director":
-        candidates = json.dumps(extra.get("candidates"), ensure_ascii=False)
+        candidates = json.dumps(extra.get("candidates"), ensure_ascii=False, separators=(",", ":"))
         return f"""Eres el director deportivo del club en el modo carrera de FIFA. {STYLE_RULES}
-Elige exactamente 5 fichajes de la lista de candidatos (usa el campo "i"). Prioriza necesidades de la plantilla,
+Elige exactamente 4 fichajes de la lista de candidatos (usa el campo "i"). Prioriza necesidades de la plantilla,
 viabilidad "Viable" sobre "Difícil", presupuesto y no más de 2 exjugadores o fichajes futuros.
 Devuelve un único objeto JSON con estas claves:
 - plan: 2 frases con la estrategia del mercado
-- fichajes: lista de 5 objetos con claves i (entero) y motivo (máx. 15 palabras)
+- fichajes: lista de 4 objetos con claves i (entero) y motivo (máx. 15 palabras)
 - ventas: lista de 1-2 frases sobre a quién vender o ceder de los rolesClave/promesas, si procede
 
 Candidatos:
@@ -490,7 +521,7 @@ def _context_window(*texts: str, max_tokens: int = 700) -> int:
     return 16384
 
 
-def _ollama_chat(
+def _ollama_chat_raw(
     prompt: str, *, max_tokens: int = 700, temperature: float = 0.8, system: str | None = None, json_mode: bool = True,
     messages_before: list[dict] | None = None,
 ) -> str:
@@ -541,8 +572,86 @@ def _ollama_chat(
     return content
 
 
+# Ollama atiende las peticiones de una en una. La Bandeja redacta sus mensajes en segundo plano
+# (hasta 20 seguidos): una petición que el usuario acaba de pulsar (Director deportivo, Ojeador,
+# Informe…) quedaba detrás de toda esa cola. Las llamadas de segundo plano esperan ahora a que
+# no haya ninguna petición del usuario en curso.
+BACKGROUND_WAIT_SEC = 150
+_FG_LOCK = threading.Lock()
+_FG_ACTIVE = 0
+
+
+def _ollama_chat(*args: Any, background: bool = False, **kwargs: Any) -> str:
+    global _FG_ACTIVE
+    if background:
+        give_up = time.monotonic() + BACKGROUND_WAIT_SEC
+        while _FG_ACTIVE and time.monotonic() < give_up:
+            time.sleep(0.4)
+        return _ollama_chat_raw(*args, **kwargs)
+    with _FG_LOCK:
+        _FG_ACTIVE += 1
+    try:
+        return _ollama_chat_raw(*args, **kwargs)
+    finally:
+        with _FG_LOCK:
+            _FG_ACTIVE -= 1
+
+
 def _as_list(value) -> list:
     return value if isinstance(value, list) else []
+
+
+def _enhance_director(edition: int, club: str, profile_id: str | None, max_value, max_wage, position, filters: dict | None) -> dict[str, Any]:
+    """Director deportivo: con IA local (prompt reducido) o sin ella (director_auto, al instante)."""
+    from . import director_auto
+
+    use_ai = (filters or {}).get("useAi", True) is not False
+    note = "Has elegido no usar la IA local: plan calculado con los datos de la partida."
+    status: dict[str, Any] = {}
+    if use_ai:
+        status = check_status()
+        if not (status.get("available") and status.get("modelReady")):
+            use_ai = False
+            note = f"Sin IA local ({status.get('hint') or 'Ollama no disponible'}). Plan calculado con los datos de la partida."
+
+    pool = _candidate_pool(edition, club, max_value, max_wage, position, filters)
+    if not pool:
+        raise ValueError("No hay candidatos viables con esos filtros. Sube el presupuesto o cambia la posición.")
+    if not use_ai:
+        return sanitize_result(director_auto.generate(edition, club, pool, note))
+
+    shown = pool[:DIRECTOR_AI_CANDIDATES]
+    extra = {"candidates": [_compact_candidate(p, i) for i, p in enumerate(shown)]}
+    try:
+        raw = _extract_json(_ollama_chat(_prompt("director", _director_context(edition, club, profile_id), extra), max_tokens=DIRECTOR_MAX_TOKENS, temperature=0.6))
+    except Exception as error:  # noqa: BLE001 - si el modelo falla, el usuario recibe igualmente un plan
+        failed = clean_text(str(error))[:160]
+        return sanitize_result(director_auto.generate(edition, club, pool, f"La IA falló ({failed}). Plan calculado con los datos de la partida."))
+
+    liked: list[tuple[dict, str]] = []
+    used: set[int] = set()
+    for item in _as_list(raw.get("fichajes")):
+        if not isinstance(item, dict):
+            continue
+        try:
+            index = int(item.get("i"))
+        except (TypeError, ValueError):
+            continue
+        if 0 <= index < len(shown) and index not in used:
+            used.add(index)
+            liked.append((shown[index], clean_text(item.get("motivo"))))
+    # La IA elige jugador a jugador: cada jugador solo tiene que cumplir los filtros del formulario (presupuesto,
+    # fichajes que quedan en la ventana, plantilla, cupo y sueldos) y sustituye los que no.
+    combo = director_auto.generate(edition, club, pool, "Fichajes elegidos por la IA local.", preferred=liked, picks=DIRECTOR_AI_PICKS)
+    swapped = combo.pop("swapped", 0)
+    result = {
+        "tool": "director", "source": "ollama", "model": status.get("model"),
+        "plan": raw.get("plan") if not swapped else combo["plan"],
+        "fichajes": combo["fichajes"],
+        "ventas": _as_list(raw.get("ventas")) or combo["ventas"],
+        "note": combo["note"] if swapped else "Fichajes elegidos por la IA local; cada jugador cumple tus filtros.",
+    }
+    return sanitize_result(result)
 
 
 # --------------------------------------------------------------------------------------
@@ -564,6 +673,9 @@ def enhance(
     tool = LEGACY_SCOPES.get(scope, scope)
     if tool not in TOOLS:
         tool = "temporada"
+
+    if tool == "director":
+        return _enhance_director(edition, club.strip(), profile_id, max_value, max_wage, position, filters)
 
     status = check_status()
     if not status.get("available"):
@@ -604,32 +716,6 @@ def enhance(
         }
         raw = _extract_json(_ollama_chat(_prompt(tool, context, extra), max_tokens=600, temperature=0.6))
         result.update({"player": player, "feasibility": feas, **{k: raw.get(k) for k in ("veredicto", "resumen", "fortalezas", "riesgos", "encaje", "negociacion")}})
-        return sanitize_result(result)
-
-    if tool == "director":
-        pool = _candidate_pool(edition, club, max_value, max_wage, position, filters)
-        if not pool:
-            raise ValueError("No hay candidatos viables con esos filtros. Sube el presupuesto o cambia la posición.")
-        extra["candidates"] = [_compact_candidate(p, i) for i, p in enumerate(pool)]
-        raw = _extract_json(_ollama_chat(_prompt(tool, context, extra), max_tokens=700, temperature=0.6))
-        picks: list[dict] = []
-        used: set[int] = set()
-        for item in _as_list(raw.get("fichajes")):
-            if not isinstance(item, dict):
-                continue
-            try:
-                index = int(item.get("i"))
-            except (TypeError, ValueError):
-                continue
-            if 0 <= index < len(pool) and index not in used:
-                used.add(index)
-                picks.append({**pool[index], "aiReason": clean_text(item.get("motivo"))})
-        for index, player in enumerate(pool):
-            if len(picks) >= 5:
-                break
-            if index not in used:
-                picks.append({**player, "aiReason": "Relleno automático: buen encaje según los datos"})
-        result.update({"plan": raw.get("plan"), "fichajes": picks[:5], "ventas": _as_list(raw.get("ventas"))})
         return sanitize_result(result)
 
     if tool == "prensa":

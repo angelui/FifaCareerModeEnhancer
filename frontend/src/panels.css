@@ -594,3 +594,90 @@ select.form-control option { background: var(--bg-elevated); color: var(--text);
   .app-main, .app-sidebar, .view, .subtab-layout, .subtabs { min-width: 0; max-width: 100%; }
 }
 .subtab-layout > * { min-width: 0; }
+
+/* Posiciones coloreadas por línea: portero amarillo, defensa azul, medio verde, delantero rojo (ui.js: positionTag/positionTags). */
+:root {
+  --pos-gk: #f2c14e;
+  --pos-def: #5aa9ff;
+  --pos-mid: #3ee38f;
+  --pos-att: #ff6b6b;
+}
+.pos-tags { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; vertical-align: middle; }
+.pos-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+}
+.pos-tag.pos-gk, .pos-chip.pos-gk { --pos-c: var(--pos-gk); }
+.pos-tag.pos-def, .pos-chip.pos-def { --pos-c: var(--pos-def); }
+.pos-tag.pos-mid, .pos-chip.pos-mid { --pos-c: var(--pos-mid); }
+.pos-tag.pos-att, .pos-chip.pos-att { --pos-c: var(--pos-att); }
+.pos-tag.pos-gk, .pos-tag.pos-def, .pos-tag.pos-mid, .pos-tag.pos-att {
+  background: color-mix(in srgb, var(--pos-c) 16%, transparent);
+  border-color: color-mix(in srgb, var(--pos-c) 45%, transparent);
+  color: var(--pos-c);
+}
+/* Etiquetas de filtro de posición (.pos-chip) y campo de posiciones del editor */
+.pos-chip.pos-gk, .pos-chip.pos-def, .pos-chip.pos-mid, .pos-chip.pos-att {
+  background: color-mix(in srgb, var(--pos-c) 16%, transparent);
+  border-color: color-mix(in srgb, var(--pos-c) 45%, transparent);
+}
+.ed-pos.pos-gk { border-left: 3px solid var(--pos-gk); }
+.ed-pos.pos-def { border-left: 3px solid var(--pos-def); }
+.ed-pos.pos-mid { border-left: 3px solid var(--pos-mid); }
+.ed-pos.pos-att { border-left: 3px solid var(--pos-att); }
+/* Dentro de una etiqueta de ficha (pd-chip) la etiqueta de posición conserva su color */
+.pd-chip.pos-tag { padding: 0.18rem 0.55rem; font-size: 0.8rem; }
+
+/* ---------- Página Club ---------- */
+.club-stack { display: grid; gap: 1rem; }
+.club-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .club-grid { grid-template-columns: 1fr; } }
+.club-hero { padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(135deg, var(--club-soft), transparent 70%); }
+.club-hero .eyebrow { margin: 0 0 0.5rem; }
+.club-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.club-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+.club-trophies { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.7rem; }
+.club-trophy { display: grid; gap: 0.15rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft); border-top: 3px solid var(--club); }
+.club-trophy-count { font-size: 1.8rem; font-weight: 800; color: var(--club); line-height: 1; }
+.club-tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.club-top h4 { margin: 0 0 0.4rem; }
+.club-top ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.25rem; }
+.club-top li span { margin-right: 0.5rem; }
+.club-bar { height: 10px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--line); overflow: hidden; margin-bottom: 0.4rem; }
+.club-bar-fill { display: block; height: 100%; background: var(--accent); }
+.club-bar-fill.is-warn { background: var(--warn); }
+.club-bar-fill.is-bad { background: var(--danger); }
+
+/* Mapa de rivales cercanos */
+.rival-map { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0d1e2d; }
+.rm-stage { position: relative; }
+.rival-map-svg { display: block; width: 100%; height: auto; }
+.rival-map .rm-land { stroke: rgba(255, 255, 255, 0.28); stroke-width: 0.8; stroke-linejoin: round; }
+.rival-map .rm-dot { stroke: #fff; stroke-width: 1.6; }
+.rival-map .rm-halo { opacity: 0.22; }
+.rival-map .rm-own .rm-halo { animation: rm-pulse 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes rm-pulse { 0% { transform: scale(0.7); opacity: 0.5; } 100% { transform: scale(1.8); opacity: 0; } }
+.rival-map .rm-leader { stroke-width: 1.2; stroke-opacity: 0.7; stroke-dasharray: 3 2; }
+.rival-map .rm-label-bg { fill: rgba(10, 22, 34, 0.88); stroke-width: 1.4; }
+.rival-map .rm-name { cursor: help; }
+.rival-map .rm-name:hover .rm-label-bg { fill: rgba(30, 52, 72, 0.98); }
+.rival-map .rm-label { fill: #eaf0f8; font-size: 11.5px; font-weight: 600; }
+.rival-map .rm-rating { fill: #0b1520; font-size: 10.5px; font-weight: 800; }
+.rm-tip { position: absolute; z-index: 5; pointer-events: none; display: flex; flex-direction: column; gap: 0.15rem; min-width: 170px; max-width: 260px; padding: 0.55rem 0.7rem; border-radius: 10px; background: rgba(8, 16, 26, 0.96); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); color: #eaf0f8; font-size: 0.8rem; }
+.rm-tip[hidden] { display: none; }
+.rm-tip strong { font-size: 0.9rem; }
+.rm-tip-tags { display: flex; gap: 0.3rem; margin-top: 0.2rem; }
+.rm-tip-tags em { font-style: normal; font-size: 0.7rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+.rival-map-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; margin: 0; padding: 0.5rem 0.9rem; background: var(--bg-soft); }
+.rival-map-empty { padding: 0.8rem; margin: 0; }
+.rm-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.3rem; }

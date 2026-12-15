@@ -2,7 +2,7 @@ import { fetchClubArchive, fetchClubRealism, fetchNationalities, fetchPlayerSear
 import { loadStoryState, storyNoticeParts } from "../ui/story-notices.js";
 import { bindAiLab, renderAiLabBody } from "./ai-lab.js";
 import { emptyState, errorState, notice, panel, setViewNotice } from "../ui/components.js";
-import { escapeHtml, foldText, icon, ratingBadge } from "../ui.js";
+import { escapeHtml, foldText, icon, ratingBadge, positionTags } from "../ui.js";
 import { nextSort, orderRows, sortButton } from "../ui/table-sort.js";
 import { bindPositionFilter, renderPositionFilter } from "../ui/position-filter.js";
 import { assertCareerReady } from "../ui/section-loader.js";
@@ -253,10 +253,10 @@ function renderOwnPlayerRow(player, { shortlistIds = null, scope = "" } = {}) {
       <td>${escapeHtml(player.nationality || "—")}</td>
       <td>${escapeHtml(player.club)}</td>
       <td>${escapeHtml(player.leagueShort || "—")}</td>
-      <td>${escapeHtml(player.positions)}</td>
+      <td>${positionTags(player.positions)}</td>
       <td>${escapeHtml(String(player.age ?? "—"))}</td>
       <td>${ratingBadge(player.overall)}</td>
-      <td>${escapeHtml(String(player.potential ?? "—"))}</td>
+      <td>${ratingBadge(player.potential)}</td>
       <td>${formatMoney(player.value)}</td>
       <td>${formatMoney(player.wage)}</td>
       <td>${escapeHtml(player.contract || "—")}</td>
@@ -339,10 +339,10 @@ function renderSuggestionTable(
           <td>${escapeHtml(player.nationality || "—")}</td>
           <td>${escapeHtml(player.isFreeAgent ? "Agente libre" : player.club)}</td>
           <td>${escapeHtml(player.leagueShort || "—")}</td>
-          <td>${escapeHtml(player.positions)}</td>
+          <td>${positionTags(player.positions)}</td>
           <td>${escapeHtml(String(player.age ?? "—"))}</td>
           <td>${ratingBadge(player.overall)}</td>
-          <td>${escapeHtml(String(player.potential ?? "—"))}</td>
+          <td>${ratingBadge(player.potential)}</td>
           <td>${formatMoney(feas.estimatedFee ?? player.value)}</td>
           <td>${formatMoney(player.wage)}</td>
           <td>${escapeHtml(player.contract || "—")}</td>
@@ -858,7 +858,7 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
           <label class="sim-pick ${t ? "is-on" : ""}">
             <input type="checkbox" data-sim-pick="${escapeHtml(id)}" ${t ? "checked" : ""} />
             ${ratingBadge(p.overall)}
-            <span><strong>${escapeHtml(p.name ?? "")}</strong> <span class="muted small">${escapeHtml(p.positions ?? "")} · ${escapeHtml(String(p.age ?? "—"))} años · ${escapeHtml(p.isFreeAgent ? "Agente libre" : p.club ?? "")} · ${escapeHtml(p.feasibility?.verdict ?? "")}</span></span>
+            <span><strong>${escapeHtml(p.name ?? "")}</strong> <span class="muted small">${positionTags(p.positions)} · ${escapeHtml(String(p.age ?? "—"))} años · ${escapeHtml(p.isFreeAgent ? "Agente libre" : p.club ?? "")} · ${escapeHtml(p.feasibility?.verdict ?? "")}</span></span>
           </label>`;
         if (!t) return `<li>${head}</li>`;
         return `<li class="is-on">${head}

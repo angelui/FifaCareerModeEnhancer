@@ -212,6 +212,8 @@ def build_club_catalog(frame: pd.DataFrame, exclude_club: str) -> list[dict]:
                 "city": other_city,
                 "country": other_country,
                 "distanceKm": distance_km,
+                "lat": other_coords[0] if other_coords else None,
+                "lon": other_coords[1] if other_coords else None,
                 "sameCountry": same_country,
             }
         )

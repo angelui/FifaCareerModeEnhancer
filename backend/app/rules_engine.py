@@ -191,6 +191,19 @@ def _rule(rule_id: str, title: str, summary: str, levels: dict, *, kind: str = "
     }
 
 
+def _mark_extra(rule: dict, amount: int, notes: list[str]) -> None:
+    """Marca una regla de dinero con el extra de la junta (la pantalla enseña una insignia pequeña)."""
+    if amount > 0:
+        rule["boardExtra"] = {"amount": int(amount), "notes": list(notes)}
+        for lv in rule["levels"].values():
+            lv["text"] += f" · más {_money(amount)} extra de la junta"
+
+
+def _extra_txt(env: dict) -> str:
+    extra = int(env.get("budget_extra") or 0)
+    return f" · más {_money(extra)} extra de la junta" if extra > 0 else ""
+
+
 def _status(state: str, text: str, details: list[str] | None = None) -> dict:
     return {"state": state, "text": text, "details": details or []}
 
@@ -244,7 +257,11 @@ def evaluate(
     # Subidas de la cantera: no son fichajes, pero su coste salió del presupuesto.
     for m in movements.get("promotions") or []:
         applied += int(m.get("budgetFee") or 0)
-    budget_start = max(0, transfer_now - applied)
+    # Extra de la junta (Bandeja): dinero que ya está dentro de maxTransfer pero que NO es del presupuesto de
+    # partida. Los % del reto se calculan sobre la base sin él y el extra se suma entero, sin recorte por el %.
+    board_extra = max(0, int(budget.get("boardExtra") or 0))
+    board_extra_notes = [str(n) for n in budget.get("boardExtraNotes") or []][:6]
+    budget_start = max(0, transfer_now - applied - board_extra)
 
     rules: list[dict] = []
 
@@ -265,7 +282,8 @@ def evaluate(
     # 2. Presupuesto usable ------------------------------------------------------------
     pct = {"low": 1.0, "medium": 0.8, "high": 0.6}
     levels = {lv: {"value": pct[lv], "text": f"Gastas como máximo el {int(pct[lv] * 100)}% de tu presupuesto ({_money(pct[lv] * budget_start)})"} for lv in LEVELS}
-    rules.append(_rule("presupuesto", "Presupuesto usable", "Qué parte del presupuesto que te da el juego puedes gastar. Lo ingresado por ventas se suma.", levels))
+    rules.append(_rule("presupuesto", "Presupuesto usable", "Qué parte del presupuesto que te da el juego puedes gastar. Lo ingresado por ventas y el extra de la junta se suman enteros.", levels))
+    _mark_extra(rules[-1], board_extra, board_extra_notes)
 
     # 3. Jerarquía salarial -------------------------------------------------------------
     # Se mide contra el abanico de sueldos de tu plantilla (sin fichajes nuevos ni cedidos):
@@ -307,7 +325,8 @@ def evaluate(
         lv: {"value": int(star_pct[lv] * budget_start), "text": f"Ningún traspaso supera {_money(star_pct[lv] * budget_start)} ({int(star_pct[lv] * 100)}% del presupuesto)"}
         for lv in LEVELS
     }
-    rules.append(_rule("estrella", "Un solo fichaje estrella", "Tope de traspaso por jugador para no gastarlo todo en uno.", levels))
+    rules.append(_rule("estrella", "Un solo fichaje estrella", "Tope de traspaso por jugador para no gastarlo todo en uno. El extra de la junta se suma entero.", levels))
+    _mark_extra(rules[-1], board_extra, board_extra_notes)
 
     # 6. Vender a tus estrellas ---------------------------------------------------------
     # En estos FIFA casi nunca llega una oferta de más del doble del valor: ese es el techo.
@@ -430,7 +449,7 @@ def evaluate(
     story_env = {
         "edition": edition, "squad": squad, "arrivals": arrivals, "arrival_players": arrival_players,
         "spent": spent, "earned": earned, "budget_start": budget_start, "start": start,
-        "share0": share0, "top_nat": top_nat,
+        "share0": share0, "top_nat": top_nat, "budget_extra": board_extra,
     }
     story_level = stories.story_level(settings["global"])
     story_objectives: list[dict] = []
@@ -442,7 +461,7 @@ def evaluate(
 
     # Cantidades editables y valores propios del jugador ------------------------------------
     value_env = {
-        "budget_start": budget_start, "top_wage": top_wage, "min_wage": min_wage, "custom_wage": custom_wage,
+        "budget_start": budget_start, "budget_extra": board_extra, "top_wage": top_wage, "min_wage": min_wage, "custom_wage": custom_wage,
         "rivals": rivals, "top_values": top_values, "top_nat": top_nat, "frule": frule, "story_env": story_env,
     }
     for rule in rules:
@@ -674,7 +693,7 @@ def _base_editable(rule: dict, env: dict):
     if rid == "presupuesto":
         fields = [_field("pct", "Parte del presupuesto que puedes gastar", "%", 0, 200, 5)]
         current = {lv: {"pct": int(round(lv_values[lv] * 100))} for lv in LEVELS}
-        return fields, current, lambda v: {"value": v["pct"] / 100, "text": f"Gastas como máximo el {v['pct']}% de tu presupuesto ({_money(v['pct'] / 100 * budget_start)})"}
+        return fields, current, lambda v: {"value": v["pct"] / 100, "text": f"Gastas como máximo el {v['pct']}% de tu presupuesto ({_money(v['pct'] / 100 * budget_start)})" + _extra_txt(env)}
     if rid == "jerarquia":
         fields = [_field("pct", "Tope de un fichaje: % del sueldo máximo de tu plantilla", "%", 50, 300, 5)]
         current = {lv: {"pct": rule["levels"][lv]["pct"]} for lv in LEVELS}
@@ -687,7 +706,7 @@ def _base_editable(rule: dict, env: dict):
     if rid == "estrella":
         fields = [_field("pct", "Tope de un traspaso: % del presupuesto", "%", 5, 200, 5)]
         current = {lv: {"pct": int(round(lv_values[lv] / budget_start * 100)) if budget_start else 60} for lv in LEVELS}
-        return fields, current, lambda v: {"value": int(v["pct"] / 100 * budget_start), "text": f"Ningún traspaso supera {_money(v['pct'] / 100 * budget_start)} ({v['pct']}% del presupuesto)"}
+        return fields, current, lambda v: {"value": int(v["pct"] / 100 * budget_start), "text": f"Ningún traspaso supera {_money(v['pct'] / 100 * budget_start)} ({v['pct']}% del presupuesto)" + _extra_txt(env)}
     if rid == "vender":
         fields = [_field("mult", "Vendes si la oferta llega a (× su valor)", "×", 1, 3, 0.05)]
         current = {lv: {"mult": lv_values[lv]} for lv in LEVELS}
@@ -807,7 +826,7 @@ def _check(rule_id: str, level: str, limit: Any, info: dict, env: dict) -> dict:
         return _status("ok", f"{cur['count']} de {cur['limit']} fichajes en el mercado de {name}" + (f" (incluye {cur['extra']} extra por titulares vendidos o añadidos a mano)" if cur["extra"] else ""), details)
 
     if rule_id == "presupuesto":
-        allowed = int(limit * budget_start) + earned
+        allowed = int(limit * budget_start) + int(env.get("board_extra") or 0) + earned
         if spent > allowed:
             return _status("bad", f"Has gastado {_money(spent)} y puedes {_money(allowed)}")
         left = allowed - spent
@@ -836,10 +855,11 @@ def _check(rule_id: str, level: str, limit: Any, info: dict, env: dict) -> dict:
         return _status("ok", "Todos los fichajes respetan la viabilidad")
 
     if rule_id == "estrella":
-        over = [m for m in arrivals if m["kind"] == "signing" and int(m.get("fee") or 0) > limit]
+        top = int(limit) + int(env.get("board_extra") or 0)
+        over = [m for m in arrivals if m["kind"] == "signing" and int(m.get("fee") or 0) > top]
         if over:
-            return _status("bad", f"{', '.join(m['name'] for m in over)} supera los {_money(limit)}")
-        return _status("ok", f"Ningún fichaje supera {_money(limit)}")
+            return _status("bad", f"{', '.join(m['name'] for m in over)} supera los {_money(top)}")
+        return _status("ok", f"Ningún fichaje supera {_money(top)}")
 
     if rule_id == "vender":
         return _status("manual", "A tu criterio: no puede comprobarse sola", info.get("details"))
@@ -966,9 +986,10 @@ def _market_limits(rules: list[dict], env: dict) -> dict:
         "window": open_window,
         "windows": windows,
         "extraSlots": int(env.get("extra_slots") or 0),
-        "budgetLeft": None if usable is None else int(usable * budget_start) + earned - spent,
+        "budgetLeft": None if usable is None else int(usable * budget_start) + int(env.get("board_extra") or 0) + earned - spent,
+        "boardExtra": int(env.get("board_extra") or 0),
         "wageCap": limit("jerarquia"),
-        "maxSingleFee": limit("estrella"),
+        "maxSingleFee": None if limit("estrella") is None else int(limit("estrella")) + int(env.get("board_extra") or 0),
         "allowedVerdicts": limit("prestigio"),
         "lowLevelPremium": bool(by_id.get("prestigio") and by_id["prestigio"]["level"] == "low"),
         "rivals": limit("rival") or [],

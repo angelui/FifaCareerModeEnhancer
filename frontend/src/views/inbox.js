@@ -41,8 +41,11 @@ function renderMeters(view) {
 
 function effectChip(effect) {
   const tone = effect.tone ?? "info";
-  const title = effect.detail ? ` title="${escapeHtml(effect.detail)}"` : "";
-  return `<span class="ib-fx ib-fx-${escapeHtml(tone)}"${title}>${escapeHtml(effect.label)}</span>`;
+  const hint = effect.detail || effect.note;
+  const title = hint ? ` title="${escapeHtml(hint)}"` : "";
+  // Medidor muy alto: el efecto positivo se reduce (se enseña el nominal tachado).
+  const nominal = effect.nominal ? ` <s class="ib-fx-nominal">${escapeHtml(effect.nominal.replace(/^\D+/, ""))}</s>` : "";
+  return `<span class="ib-fx ib-fx-${escapeHtml(tone)}"${title}>${escapeHtml(effect.label)}${nominal}</span>`;
 }
 
 function renderOption(msg, opt) {
@@ -76,34 +79,9 @@ function renderRivalPick(msg) {
     </div>`;
 }
 
-function textBadge(msg) {
-  const ai = msg.text?.ai;
-  if (ai === "running") return `<span class="ib-text-badge"><span class="spinner"></span> La IA está redactando…</span>`;
-  if (ai === "queued") return `<span class="ib-text-badge">En cola para la IA · texto de plantilla</span>`;
-  if (msg.text?.source === "ai") return `<span class="ib-text-badge is-ai">${icon("spark", "icon-inline")} Redactado por la IA</span>`;
-  if (ai === "failed") return `<span class="ib-text-badge is-warn" title="${escapeHtml(msg.text?.error ?? "")}">La IA falló · texto de plantilla</span>`;
-  return `<span class="ib-text-badge">Texto de plantilla</span>`;
-}
-
-function renderReceiving(msg) {
-  return `<article class="ib-msg is-pending is-receiving ib-sender-${escapeHtml(msg.sender)}" id="ib-${escapeHtml(msg.id)}" aria-busy="true">
-      <header class="ib-msg-head">
-        <span class="ib-avatar" aria-hidden="true">${escapeHtml(SENDER_INITIAL[msg.sender] ?? "?")}</span>
-        <div class="ib-msg-title">
-          <p class="ib-msg-from">${escapeHtml(msg.speaker || msg.senderLabel)} · <span class="muted">${escapeHtml(msg.season)} · mercado de ${escapeHtml(msg.windowLabel ?? msg.window)}</span></p>
-          <h3 class="ib-receiving" role="status">Recibiendo mensaje<span class="ib-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></h3>
-        </div>
-        ${tag("Entrante", "info")}
-      </header>
-      <div class="ib-receiving-lines" aria-hidden="true"><span></span><span></span><span></span></div>
-    </article>`;
-}
-
 function renderMessage(msg) {
-  if (msg.receiving && msg.status === "pending") return renderReceiving(msg);
   const pending = msg.status === "pending";
-  const subject = msg.aiSubject || msg.subject;
-  const busy = ["queued", "running"].includes(msg.text?.ai);
+  const subject = msg.subject;
   return `<article class="ib-msg ${pending ? "is-pending" : "is-answered"} ib-sender-${escapeHtml(msg.sender)}" id="ib-${escapeHtml(msg.id)}">
       <header class="ib-msg-head">
         <span class="ib-avatar" aria-hidden="true">${escapeHtml(SENDER_INITIAL[msg.sender] ?? "?")}</span>
@@ -115,9 +93,6 @@ function renderMessage(msg) {
       </header>
       <p class="ib-msg-body">${escapeHtml(msg.body)}</p>
       ${msg.pick ? "" : `<div class="ib-msg-tools">
-        ${textBadge(msg)}
-        ${!busy ? `<button type="button" class="link-btn" data-rewrite="${escapeHtml(msg.id)}">${msg.text?.source === "ai" ? "Redactar otra vez" : "Redactar con IA"}</button>` : ""}
-        ${msg.text?.source === "ai" && !busy ? `<button type="button" class="link-btn" data-template="${escapeHtml(msg.id)}">Ver texto de plantilla</button>` : ""}
       </div>`}
       ${
         pending && msg.pick
@@ -149,7 +124,12 @@ function renderSide(view) {
       <span class="muted small">${p.status === "open" ? `Se revisa en el ${escapeHtml(p.dueLabel ?? closureText(p.due))}` : escapeHtml(p.note ?? "")}</span>
       ${p.status === "open" && (p.onKept?.length || p.onBroken?.length) ? `<span class="ib-fx-row">${(p.onKept ?? []).map((e) => `<span class="ib-fx ib-fx-up">Si cumples: ${escapeHtml(e.label)}</span>`).join("")}${(p.onBroken ?? []).map((e) => `<span class="ib-fx ib-fx-down">Si no: ${escapeHtml(e.label)}</span>`).join("")}</span>` : ""}
       ${(p.applied ?? []).length ? `<span class="muted small">${escapeHtml(p.applied.join(" · "))}</span>` : ""}</div>
-      ${p.status === "open" ? `<button type="button" class="icon-btn" data-cancel-promise="${escapeHtml(p.id)}" title="Cancelar promesa (sin premio ni castigo)" aria-label="Cancelar promesa">×</button>` : ""}</li>`;
+      ${["open", "asking", "unknown"].includes(p.status) ? `<span class="ib-close-row" role="group" aria-label="Cerrar la promesa">
+        <button type="button" class="icon-btn ib-close-ok" data-close-promise="${escapeHtml(p.id)}" data-status="kept" title="Darla por cumplida (aplica su premio)" aria-label="Cumplida">✓</button>
+        <button type="button" class="icon-btn" data-close-promise="${escapeHtml(p.id)}" data-status="partial" title="Cumplida a medias (la mitad del castigo)" aria-label="Cumplida a medias">½</button>
+        <button type="button" class="icon-btn ib-close-bad" data-close-promise="${escapeHtml(p.id)}" data-status="broken" title="Darla por incumplida (aplica su castigo)" aria-label="Incumplida">✗</button>
+        ${p.status === "open" ? `<button type="button" class="icon-btn" data-cancel-promise="${escapeHtml(p.id)}" title="Cancelar promesa (sin premio ni castigo)" aria-label="Cancelar promesa">×</button>` : ""}
+      </span>` : ""}</li>`;
   const rules = view.rules.slice(0, 10);
   const moods = view.moods ?? [];
   const MOOD_TONE = { unhappy: "warn", wants_out: "bad", committed: "ok" };
@@ -212,7 +192,7 @@ function renderView(view, filter) {
     <p class="ib-line muted small">Temporada ${escapeHtml(view.season)}${view.competitions?.league?.name ? ` · ${escapeHtml(view.competitions.league.name)}` : ""} · mercado de ${escapeHtml(view.windowLabel)} · próximo cierre: ${escapeHtml(view.nextClosure?.label ?? "")}
       ${budget.ref ? ` · presupuesto movido por la bandeja esta temporada: ${budget.delta >= 0 ? "+" : "−"}${Math.abs(Math.round(budget.delta / 1000))} mil € (máx. ±${Math.round(budget.cap / 1000)} mil €)` : ""}
       ${budget.active ? ` · <strong>${budget.active > 0 ? "+" : "−"}${Math.abs(Math.round(budget.active / 1000))} mil € solo para este mercado</strong> (lo no gastado se retira al cerrarlo)` : ""}
-      ${view.aiBusy ? ` · <span class="ib-ai-busy"><span class="spinner"></span> La IA local está redactando mensajes</span>` : ""}</p>
+      </p>
     <div class="ib-layout">
       <section class="ib-main">
         <div class="segmented" role="tablist">
@@ -249,28 +229,10 @@ export function bindInbox({ career, scope, params }) {
   if (!assertCareerReady(career, root)) return;
   let view = null;
   let filter = "pending";
-  let pollTimer = null;
 
   const paint = () => {
     if (!scope.isActive() || !view) return;
     root.innerHTML = renderView(view, filter);
-    schedulePoll();
-  };
-
-  const schedulePoll = () => {
-    window.clearTimeout(pollTimer);
-    if (!view?.aiBusy) return;
-    // Mientras llega un mensaje de un suceso se mira cada 3 s; si no, cada 12 s.
-    const receiving = (view.messages ?? []).some((m) => m.receiving && m.status === "pending");
-    pollTimer = window.setTimeout(async () => {
-      if (!scope.isActive()) return;
-      try {
-        view = await fetchInbox(career, { sync: false });
-        paint();
-      } catch {
-        schedulePoll();
-      }
-    }, receiving ? 3000 : 12000);
   };
 
   const load = async () => {
@@ -335,11 +297,15 @@ export function bindInbox({ career, scope, params }) {
       if (!clubs.length) return window.alert("Marca al menos un rival.");
       return act(target, "rivals_pick", { messageId: target.dataset.pickConfirm, clubs });
     }
-    if (target.dataset.rewrite) return act(target, "rewrite", { messageId: target.dataset.rewrite });
-    if (target.dataset.template) return act(target, "template", { messageId: target.dataset.template });
     if (target.dataset.deleteEvent) {
       if (!window.confirm("¿Borrar este suceso? Se deshace su efecto en los medidores y se quitan sus mensajes sin responder.")) return;
       act(target, "event_delete", { eventId: target.dataset.deleteEvent });
+    }
+    if (target.dataset.closePromise) {
+      const status = target.dataset.status;
+      const word = { kept: "cumplida (se aplica su premio)", partial: "cumplida a medias (la mitad del castigo)", broken: "incumplida (se aplica su castigo)" }[status];
+      if (!window.confirm(`¿Cerrar esta promesa como ${word}? Saldrá así en el final de temporada y en el resumen.`)) return;
+      act(target, "promise_close", { promiseId: target.dataset.closePromise, status });
     }
     if (target.dataset.cancelPromise) {
       if (!window.confirm("¿Cancelar esta promesa? Se quita sin premio ni castigo y queda en el historial como cancelada.")) return;

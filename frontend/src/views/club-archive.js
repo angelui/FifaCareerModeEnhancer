@@ -1,4 +1,4 @@
-import { escapeHtml, nationalitiesToShow } from "../ui.js";
+import { escapeHtml, nationalitiesToShow, positionTags } from "../ui.js";
 import { formatLoadError } from "../ui/combobox.js";
 import { renderLoadComplete, renderLoadingPanel, startLoadTimer } from "../ui/loading.js";
 import { resolveClubIndex } from "../utils/clubs.js";
@@ -52,7 +52,7 @@ function renderEditionCard(edition, summary, activeEdition, league) {
       (player) => `
         <li>
           <span>${escapeHtml(player.name)}</span>
-          <span>${player.overall} OVR · ${escapeHtml(player.positions)}</span>
+          <span>${player.overall} OVR · ${positionTags(player.positions)}</span>
         </li>
       `,
     )

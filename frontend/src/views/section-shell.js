@@ -1,5 +1,5 @@
 import { isCareerReady } from "../state.js";
-import { escapeHtml, icon, ratingBadge } from "../ui.js";
+import { escapeHtml, icon, ratingBadge, positionTags } from "../ui.js";
 import { mountCombobox, renderCombobox } from "../ui/combobox.js";
 import { renderSectionNav } from "../ui/section-nav.js";
 import { playerLink } from "../ui/player-detail.js";
@@ -101,11 +101,11 @@ export function renderPlayerTable(players, { highlightClub } = {}) {
             <span class="table-sub">${escapeHtml(player.fullName)}</span>
           </td>
           <td>${escapeHtml(player.club)}</td>
-          <td>${escapeHtml(player.positions)}</td>
+          <td>${positionTags(player.positions)}</td>
           <td>${escapeHtml(player.nationality || "—")}</td>
           <td>${player.age}</td>
           <td>${ratingBadge(player.overall)}</td>
-          <td>${player.potential}</td>
+          <td>${ratingBadge(player.potential)}</td>
           <td>${formatMoney(player.value)}</td>
           <td>${formatMoney(player.wage)}</td>
         </tr>

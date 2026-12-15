@@ -52,6 +52,36 @@ export function ratingBadge(value, { size = "" } = {}) {
   return `<span class="rating ${ratingClass(value)}${size ? ` rating-${size}` : ""}">${escapeHtml(String(value ?? "—"))}</span>`;
 }
 
+/**
+ * Línea de una posición: "gk" (portero), "def" (defensa), "mid" (mediocentro), "att" (delantero).
+ * Fuente única de la clasificación; los colores están en panels.css (.pos-gk / .pos-def / .pos-mid / .pos-att).
+ */
+const POSITION_LINES = {
+  GK: "gk",
+  CB: "def", LB: "def", RB: "def", LWB: "def", RWB: "def", SW: "def",
+  CDM: "mid", CM: "mid", CAM: "mid", LM: "mid", RM: "mid", LCM: "mid", RCM: "mid", LDM: "mid", RDM: "mid", LAM: "mid", RAM: "mid",
+  LW: "att", RW: "att", LF: "att", CF: "att", RF: "att", ST: "att", LS: "att", RS: "att",
+};
+
+export function positionLine(code) {
+  return POSITION_LINES[String(code ?? "").trim().toUpperCase()] ?? "";
+}
+
+/** Una posición como etiqueta de color según su línea. */
+export function positionTag(code, extraClass = "") {
+  const text = String(code ?? "").trim();
+  if (!text) return "";
+  const line = positionLine(text);
+  return `<span class="pos-tag${line ? ` pos-${line}` : ""}${extraClass ? ` ${extraClass}` : ""}">${escapeHtml(text)}</span>`;
+}
+
+/** Varias posiciones ("ST, CF" o lista) como etiquetas de color. Si no hay ninguna, muestra «—». */
+export function positionTags(value, { empty = "—" } = {}) {
+  const list = (Array.isArray(value) ? value : String(value ?? "").split(/[,/]/)).map((v) => String(v).trim()).filter(Boolean);
+  if (!list.length) return empty ? escapeHtml(empty) : "";
+  return `<span class="pos-tags">${list.map((p) => positionTag(p)).join("")}</span>`;
+}
+
 export function stars(count, max = 5) {
   const filled = Math.max(0, Math.min(max, Number(count) || 0));
   return `<span class="stars" aria-label="${filled} de ${max}">${"★".repeat(filled)}<span class="stars-off">${"★".repeat(max - filled)}</span></span>`;

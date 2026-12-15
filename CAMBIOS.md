@@ -488,3 +488,35 @@ El motor decide siempre los efectos; la IA solo redacta. Cada mensaje sigue teni
 
 Archivos: `frontend/src/ui/youth-pickers.js` (nuevo), `frontend/src/views/academy.js`, `frontend/src/views/squad-editor.js`, `frontend/src/styles.css`, `backend/app/overlay.py` (`check_youth_fields`, `YOUTH_POSITIONS`), `backend/app/main.py`.
 API: sin endpoints nuevos; `POST /api/squad-editor` con `youth` y `academy_add` devuelve 400 si la nacionalidad o la posición no son válidas. La lista sale de `GET /api/editions/{e}/nationalities`.
+
+## Bandeja: Junta, Vestuario y Afición cuestan más de mantener altos
+
+Cada medidor va por su cuenta. Solo cambian los efectos directos de las respuestas de la Bandeja: promesas, objetivos de la junta, presupuesto, reglas y el impacto de un suceso no se tocan.
+
+- **Rendimientos decrecientes:** el efecto se reduce cuando el medidor ya está alto.
+  - Desde 71: los positivos de una respuesta sobre ese medidor quedan al **60 %**.
+  - Desde 85: quedan al **35 %**, redondeando y como mínimo +1.
+  - Los negativos nunca se reducen; desde 85 se multiplican por **×1,2**, con el tope de ±15.
+  - Ejemplos con +10 nominal: a 90 queda en +4; a 75, en +6; a 40, +10.
+  - En las respuestas pendientes se ve el efecto real y, tachado, el nominal. Al responder, el historial lo indica: «Afición +4 (ya estaba muy alto: cuesta más)».
+- **Control de expectativas**, mensaje nuevo (`_trigger_expectations`):
+  - Con un medidor en **75 o más**, esa parte empieza a esperar más:
+    - el presidente: «La junta ya da por hecho lo bueno»;
+    - el capitán: «El grupo se ve demasiado cómodo»;
+    - la peña: «La grada ya no se conforma».
+  - Probabilidad: **30 %** a 75, sube **3 puntos** por cada punto del medidor y llega al **90 %** (60 % a 85).
+  - Se tira una vez por medidor, ventana y tramo (75, 85 y 95: si sigue subiendo, se vuelve a tirar). Llega como mucho un mensaje por medidor y ventana, sin esperar hueco.
+  - Las tres respuestas son neutras o negativas para ese medidor. Mantenerlo arriba exige gestionarlo.
+- **Ninguna carta sale gratis** (`_balance_options`, al entrar cada mensaje):
+  - Se miran solo los efectos propios de cada respuesta, sin el impacto del suceso ni la reacción ya sumados.
+  - Si ninguna tiene un coste real (**−2 o peor** en total), la menos premiada pasa a tenerlo, entre −2 y −6, en el medidor de quien escribe o en otro que no suba.
+  - Si una respuesta da **+4 o más** y supera a todas las demás, pierde 1 punto en su medidor principal.
+  - La postura de cada respuesta no cambia.
+- Prueba en una copia del Ural, repitiendo respuestas «buenas para la afición» de +7 nominal:
+  - de 58 a 71 subió +7 cada vez;
+  - entre 71 y 84 subió +4;
+  - desde 85 subió +2.
+  - Al llegar a 88 apareció «La grada ya no se conforma», con «Pedir realismo» (Afición −5, Junta +2), «Alimentar la ilusión» (Afición +1, Junta −3, Vestuario −2) y «No entrar al trapo» (Afición −2).
+  - Los 36 mensajes nuevos tenían al menos una respuesta con coste real.
+- Partidas existentes: los mensajes ya pendientes no se reequilibran, pero los rendimientos decrecientes se aplican desde ya al responderlos.
+- Archivos: `backend/app/inbox.py` (`scaled_meter`, `_balance_options`, `_trigger_expectations` y `_with_real_effects`), `frontend/src/views/inbox.js` (efecto nominal tachado) y los tests `test_medidores_altos_cuestan_mas` y `test_ninguna_carta_sale_gratis`.

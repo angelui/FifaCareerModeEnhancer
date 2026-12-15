@@ -2,7 +2,7 @@ import { loadClubsFromPlayersCsv } from "../utils/csv.js";
 import { getCachedClubs } from "../data-cache.js";
 import { saveCareer } from "../state.js";
 import { navigate } from "../router.js";
-import { escapeHtml, icon, nationalitiesToShow } from "../ui.js";
+import { escapeHtml, icon, nationalitiesToShow, positionTags, ratingBadge } from "../ui.js";
 import { formatLoadError, mountCombobox, renderCombobox } from "../ui/combobox.js";
 import {
   fetchCareerSaveProfiles,
@@ -88,7 +88,7 @@ function renderRandomClubInfo(data) {
   const topPlayersHtml = topPlayers
     .map(p => `
       <li class="su-1">
-        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${escapeHtml(p.positions)}</small></span>
+        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${positionTags(p.positions)}</small></span>
         <span><span class="rating">${p.overall}</span> OVR</span>
       </li>
     `).join("");
@@ -96,15 +96,15 @@ function renderRandomClubInfo(data) {
   const prospectsHtml = prospects.length ? prospects
     .map(p => `
       <li class="su-1">
-        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${escapeHtml(p.positions)} (Age ${p.age})</small></span>
-        <span><span class="rating">${p.overall}</span> OVR · <span class="su-3">${p.potential}</span> POT</span>
+        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${positionTags(p.positions)} (Age ${p.age})</small></span>
+        <span><span class="rating">${p.overall}</span> OVR · ${ratingBadge(p.potential)} POT</span>
       </li>
     `).join("") : `<p class="status status-muted">No hay promesas sub-23.</p>`;
 
   const seniorsHtml = seniors.length ? seniors
     .map(p => `
       <li class="su-1">
-        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${escapeHtml(p.positions)} (Age ${p.age})</small></span>
+        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${positionTags(p.positions)} (Age ${p.age})</small></span>
         <span><span class="rating">${p.overall}</span> OVR</span>
       </li>
     `).join("") : `<p class="status status-muted">Sin veteranos.</p>`;
@@ -209,14 +209,14 @@ function renderRandomPlayerInfo(player) {
             <h3 class="su-24">${escapeHtml(name)}</h3>
             <p class="su-25">${escapeHtml(fullName)}</p>
             <div class="su-10">
-              <span class="pill">${escapeHtml(positions)}</span>
+              <span class="pill">${positionTags(positions)}</span>
               <span class="pill pill-muted">${escapeHtml(nationality)}</span>
               <span class="pill pill-muted">Age ${age}</span>
             </div>
           </div>
           <div class="su-26">
             <p class="su-27">Potencial</p>
-            <p class="su-28">${potential} POT</p>
+            <p class="su-28">${ratingBadge(potential, { size: "lg" })} POT</p>
           </div>
         </div>
 

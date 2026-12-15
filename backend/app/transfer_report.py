@@ -168,7 +168,7 @@ def update_shortlist(edition: int, team: str, profile: str, action: str, player_
 # Datos de cada fichaje (los usan la evaluación automática y la IA)
 # --------------------------------------------------------------------------------------
 
-def _club_state(edition: int, team: str) -> dict:
+def _club_state(edition: int, team: str, include_partida: bool = True) -> dict:
     real = data.club_realism(edition, team)
     base = data.club_baseline(edition, team)
     market = ((real.get("rules") or {}).get("market")) or {}
@@ -192,7 +192,7 @@ def _club_state(edition: int, team: str) -> dict:
         "dominantNats": [n.get("name") if isinstance(n, dict) else n for n in profile.get("dominantNationalities") or []][:3],
         "story": ((real.get("rules") or {}).get("story") or {}).get("title"),
         "objectives": [f"{o['category']}: {o['text']}" for o in real.get("boardObjectives") or []][:6],
-        "partida": _partida(edition, team, real),
+        "partida": _partida(edition, team, real) if include_partida else None,
     }
 
 

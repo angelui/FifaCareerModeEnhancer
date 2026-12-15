@@ -1,6 +1,6 @@
 import { nextSort, orderRows, paintSortIndicators, SORT_TITLE } from "../ui/table-sort.js";
 import { fetchPlayerSearch, fetchSquadEditor, postSquadEditor } from "../api.js";
-import { escapeHtml, ratingBadge, ratingClass } from "../ui.js";
+import { escapeHtml, ratingBadge, ratingClass, positionLine, positionTags } from "../ui.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { formatMoney, renderSectionShell, renderStatus } from "./section-shell.js";
 import { renderRiskList } from "./game-context.js";
@@ -180,7 +180,7 @@ const REMOVE_KINDS = [
 function renderPending(player) {
   return `
     <div class="ed-pending" data-pending="${escapeHtml(player.id)}">
-      <div class="ed-pending-head">${ratingBadge(player.overall)}<span><strong>${escapeHtml(player.name)}</strong><small>${escapeHtml(player.positions)} · ${escapeHtml(String(player.age))} años · ${escapeHtml(player.club || "")}</small></span></div>
+      <div class="ed-pending-head">${ratingBadge(player.overall)}<span><strong>${escapeHtml(player.name)}</strong><small>${positionTags(player.positions)} · ${escapeHtml(String(player.age))} años · ${escapeHtml(player.club || "")}</small></span></div>
       <div class="ed-pending-grid">
         <label class="field"><span>Tipo</span><select class="form-control" id="ed-add-kind">${ADD_KINDS.map((k) => `<option value="${k.value}">${escapeHtml(k.label)}</option>`).join("")}</select></label>
         <label class="field"><span>Traspaso pagado (€)</span><input class="form-control" type="number" min="0" step="50000" id="ed-add-fee" value="${escapeHtml(String(player.value ?? 0))}" /></label>
@@ -247,9 +247,9 @@ function renderPlayerRows(view) {
           <strong>${escapeHtml(p.name)}</strong>${p.onLoan ? `<span class="ed-tag ed-tag-onloan">Cedido</span>` : ""}${p.fromAcademy ? `<span class="ed-tag ed-tag-youth">Cantera</span>` : ""}${statusTag(status)}
           <span class="table-sub">${escapeHtml(p.nationality || "")}${p.onLoan ? ` · cedido por ${escapeHtml(p.joinedFrom || "?")}${Number(p.loanSeasonsLeft) > 1 ? ` (${escapeHtml(String(p.loanSeasonsLeft))} temporadas)` : ""}` : p.joinedFrom ? ` · llegó de ${escapeHtml(p.joinedFrom)}` : ""}</span>
         </td>
-        <td><input class="ed-input ed-pos" data-field="positions" value="${escapeHtml(p.positions || "")}" aria-label="Posiciones" /></td>
+        <td><input class="ed-input ed-pos pos-${positionLine(String(p.positions || "").split(",")[0]) || "none"}" data-field="positions" value="${escapeHtml(p.positions || "")}" aria-label="Posiciones" /></td>
         ${FIELDS.map(
-          (f) => `<td><input class="ed-input ${f.key === "value" || f.key === "wage" ? "ed-money" : "ed-num"}${f.key === "contract" && ends ? " ed-warn" : ""}${f.key === "overall" ? ` ed-ovr ${ratingClass(p.overall)}` : ""}" type="number" data-field="${f.key}" value="${escapeHtml(String(p[f.key] ?? ""))}" min="${f.min}" ${f.max ? `max="${f.max}"` : ""} step="${f.step}" aria-label="${escapeHtml(f.label)}" />${f.key === "value" || f.key === "wage" ? moneyHint(p[f.key], f.key === "wage") : ""}${f.key === "value" ? sellPrice(view, p) : ""}</td>`,
+          (f) => `<td><input class="ed-input ${f.key === "value" || f.key === "wage" ? "ed-money" : "ed-num"}${f.key === "contract" && ends ? " ed-warn" : ""}${f.key === "overall" ? ` ed-ovr ${ratingClass(p.overall)}` : f.key === "potential" ? ` ed-ovr ed-pot ${ratingClass(p.potential)}` : ""}" type="number" data-field="${f.key}" value="${escapeHtml(String(p[f.key] ?? ""))}" min="${f.min}" ${f.max ? `max="${f.max}"` : ""} step="${f.step}" aria-label="${escapeHtml(f.label)}" />${f.key === "value" || f.key === "wage" ? moneyHint(p[f.key], f.key === "wage") : ""}${f.key === "value" ? sellPrice(view, p) : ""}</td>`,
         ).join("")}
         <td><select class="ed-input ed-status" data-field="squadStatus" aria-label="Estado" title="Marca si está en lista de traspasos, de cesiones o si se retira al acabar la temporada">${STATUSES.map((s) => `<option value="${s.value}" ${s.value === status ? "selected" : ""}>${escapeHtml(s.label)}</option>`).join("")}</select></td>
         <td>${roleSelect(`class="ed-input ed-role" data-field="squadRole" aria-label="Rol en el equipo" title="Rol en el equipo según su contrato. «Automático»: lo calcula la app"`, p.squadRole ?? "")}</td>
@@ -437,7 +437,7 @@ function renderWinterProgression(last) {
         <tbody>${rows
           .map((r) => {
             const diff = r.to - r.from;
-            return `<tr><td><strong>${escapeHtml(r.name)}</strong><span class="table-sub">${escapeHtml(r.positions ?? "")} · ${escapeHtml(String(r.age ?? ""))} años</span></td>
+            return `<tr><td><strong>${escapeHtml(r.name)}</strong><span class="table-sub">${positionTags(r.positions)} · ${escapeHtml(String(r.age ?? ""))} años</span></td>
               <td>${ratingBadge(r.from)}</td>
               <td>${ratingBadge(r.to)} <span class="ed-wp-diff ${diff > 0 ? "is-up" : diff < 0 ? "is-down" : ""}">${diff > 0 ? `+${diff}` : diff < 0 ? diff : "="}</span></td>
               <td>${escapeHtml(formatMoney(r.valueFrom))}</td><td>${escapeHtml(formatMoney(r.valueTo))}</td></tr>`;
@@ -463,7 +463,7 @@ function renderWinterPreview(rows) {
           .map((r) => {
             const diff = r.newOverall - r.overall;
             return `<tr data-wp="${escapeHtml(r.id)}">
-              <td><strong>${escapeHtml(r.name)}</strong><span class="table-sub">${escapeHtml(r.positions ?? "")} · ${escapeHtml(String(r.age ?? ""))} años</span></td>
+              <td><strong>${escapeHtml(r.name)}</strong><span class="table-sub">${positionTags(r.positions)} · ${escapeHtml(String(r.age ?? ""))} años</span></td>
               <td>${ratingBadge(r.overall)}</td>
               <td><input class="ed-input ed-num" type="number" min="1" max="99" data-wp-ovr value="${escapeHtml(String(r.newOverall))}" data-auto="${escapeHtml(String(r.newOverall))}" /> <span class="ed-wp-diff ${diff > 0 ? "is-up" : diff < 0 ? "is-down" : ""}">${diff > 0 ? `+${diff}` : diff < 0 ? diff : "="}</span></td>
               <td>${escapeHtml(formatMoney(r.value))}</td>
@@ -775,6 +775,11 @@ export function bindSquadEditor({ career, scope }) {
   let sortDir = "desc";
   // Al teclear un valor o un sueldo, la cantidad legible de debajo se actualiza.
   root.addEventListener("input", (event) => {
+    const posInput = event.target.closest?.("input.ed-pos");
+    if (posInput) {
+      posInput.classList.remove("pos-gk", "pos-def", "pos-mid", "pos-att", "pos-none");
+      posInput.classList.add(`pos-${positionLine(posInput.value.split(",")[0]) || "none"}`);
+    }
     const input = event.target.closest?.("input.ed-money[data-field]");
     const hint = input?.parentElement?.querySelector("[data-money-hint]");
     if (!hint) return;
@@ -1196,7 +1201,7 @@ export function bindSquadEditor({ career, scope }) {
             .map(
               (p) => `<li><button type="button" data-add="${escapeHtml(p.id)}" ${p.inMySquad ? "disabled" : ""}>
                 ${ratingBadge(p.overall)}
-                <span class="ed-suggest-main"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.positions)} · ${escapeHtml(String(p.age))} años · ${escapeHtml(p.nationality)}</small></span>
+                <span class="ed-suggest-main"><strong>${escapeHtml(p.name)}</strong><small>${positionTags(p.positions)} · ${escapeHtml(String(p.age))} años · ${escapeHtml(p.nationality)}</small></span>
                 <span class="ed-suggest-club">${p.inMySquad ? "Ya en tu plantilla" : escapeHtml(p.club || "")}<small>${formatMoney(p.value)} · ${formatMoney(p.wage)}/sem</small></span>
               </button></li>`,
             )

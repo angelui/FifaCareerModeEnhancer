@@ -293,6 +293,14 @@ function renderSummary() {
     </div>`;
 }
 
+// Insignia pequeña: la regla lleva un extra de la junta (promesas u objetivos cumplidos). El detalle va en el texto emergente.
+function extraBadge(rule) {
+  const extra = rule.boardExtra;
+  if (!extra?.amount) return "";
+  const tip = ["Esta regla incluye un extra de la junta, que se gasta entero:", ...(extra.notes ?? [])].join("\n");
+  return ` <span class="rule-extra" tabindex="0" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">▲ extra</span>`;
+}
+
 function renderRule(rule, custom) {
   const state = rule.status?.state ?? "off";
   const levelText = rule.active ? rule.levels[rule.level]?.text : "";
@@ -302,7 +310,7 @@ function renderRule(rule, custom) {
     <article class="rule-card ${off ? "is-off" : ""} rule-${state}" data-rule="${escapeHtml(rule.id)}">
       <header class="rule-head">
         <div>
-          <h3>${escapeHtml(rule.title)}</h3>
+          <h3>${escapeHtml(rule.title)}${extraBadge(rule)}</h3>
           <p class="muted small">${escapeHtml(rule.summary)}</p>
         </div>
         <div class="rule-head-side">

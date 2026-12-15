@@ -27,9 +27,16 @@ function renderField(field, ctx) {
   const id = `ev-f-${field.key}`;
   const label = escapeHtml(field.label);
   if (field.type === "select") {
-    return `<label class="field-label">${label}<select id="${id}" data-field="${escapeHtml(field.key)}">${field.options
+    const dep = field.dependsOn ? ` data-depends="${escapeHtml(field.dependsOn)}" data-by="${escapeHtml(JSON.stringify(field.byValue ?? {}))}"` : "";
+    return `<label class="field-label">${label}<select id="${id}" data-field="${escapeHtml(field.key)}"${dep}>${field.options
       .map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`)
       .join("")}</select></label>`;
+  }
+  if (field.type === "multi") {
+    // Opciones acumulables: cuantas más marques, más exaltación en los mensajes.
+    return `<fieldset class="field-label ev-wide ev-multi" data-field="${escapeHtml(field.key)}" data-multi><legend>${label}</legend>${field.options
+      .map((o, i) => `<label class="ev-check"><input type="checkbox" value="${escapeHtml(o)}" ${i === 0 ? "checked" : ""} /><span>${escapeHtml(o)}</span></label>`)
+      .join("")}</fieldset>`;
   }
   if (field.type === "player") {
     return `<label class="field-label">${label}<select id="${id}" data-field="${escapeHtml(field.key)}" required><option value="">Elige un jugador…</option>${(ctx.squad ?? [])
@@ -107,6 +114,15 @@ export async function openEventDialog(career, { onSaved, type, fields: preset } 
         paint();
       }),
     );
+    // Campos que dependen de otro (momento de la competición según la competición elegida).
+    body.querySelectorAll("select[data-depends]").forEach((sel) => {
+      const parent = body.querySelector(`[data-field="${sel.dataset.depends}"]`);
+      const by = JSON.parse(sel.dataset.by || "{}");
+      const fill = () => {
+        sel.innerHTML = (by[parent?.value] ?? []).map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("");
+      };
+      parent?.addEventListener("change", fill);
+    });
     // Derbi: se preselecciona tu primer rival elegido en la Bandeja.
     const rivalInput = body.querySelector('[data-field="rival"]');
     if (rivalInput && t.id === "derby" && meta.chosen?.length) rivalInput.value = meta.chosen[0];
@@ -123,7 +139,9 @@ export async function openEventDialog(career, { onSaved, type, fields: preset } 
       event.preventDefault();
       const fields = {};
       form.querySelectorAll("[data-field]").forEach((el) => {
-        fields[el.getAttribute("data-field")] = el.value.trim();
+        fields[el.getAttribute("data-field")] = el.hasAttribute("data-multi")
+          ? [...el.querySelectorAll("input:checked")].map((i) => i.value).join("|")
+          : el.value.trim();
       });
       const status = body.querySelector("#ev-status");
       const save = body.querySelector("#ev-save");

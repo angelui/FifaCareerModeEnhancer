@@ -1,6 +1,6 @@
 import { fetchGameContext } from "../api.js";
 import { errorState, tag } from "../ui/components.js";
-import { escapeHtml, ratingBadge } from "../ui.js";
+import { escapeHtml, ratingBadge, positionTags } from "../ui.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { bindSectionNav, renderSectionNav } from "../ui/section-nav.js";
 import { formatMoney, renderSectionShell, renderStatus } from "./section-shell.js";
@@ -144,7 +144,7 @@ function renderChanges(ctx) {
         ? `<section class="card"><header class="card-head"><h2>Salidas previstas</h2>${tag(String(ch.upcoming.length), "warn")}</header>
             <p class="muted small">Jugadores que se retiran, están en la lista de traspasos o cesiones, vuelven de cesión o acaban contrato esta temporada.</p>
             <div class="table-wrap"><table class="data-table"><thead><tr><th>Jugador</th><th>Pos.</th><th>Edad</th><th>MED</th><th>Sueldo</th><th>Motivo</th></tr></thead><tbody>${ch.upcoming
-              .map((p) => `<tr><td><strong>${escapeHtml(p.name ?? "")}</strong></td><td>${escapeHtml(p.positions ?? "")}</td><td>${escapeHtml(String(p.age ?? "—"))}</td><td>${escapeHtml(String(p.overall ?? "—"))}</td><td>${formatMoney(p.wage)}</td><td>${escapeHtml((p.reasons ?? []).join(" · "))}</td></tr>`)
+              .map((p) => `<tr><td><strong>${escapeHtml(p.name ?? "")}</strong></td><td>${positionTags(p.positions)}</td><td>${escapeHtml(String(p.age ?? "—"))}</td><td>${escapeHtml(String(p.overall ?? "—"))}</td><td>${formatMoney(p.wage)}</td><td>${escapeHtml((p.reasons ?? []).join(" · "))}</td></tr>`)
               .join("")}</tbody></table></div></section>`
         : ""
     }
@@ -187,7 +187,7 @@ function renderStats(ctx) {
     ["appearances", "Los que más juegan", "partidos"],
     ["assists", "Asistentes", "asist."],
   ];
-  const progRow = (r) => `<tr><td><strong>${escapeHtml(r.name)}</strong><span class="table-sub">${escapeHtml(r.positions ?? "")} · ${escapeHtml(String(r.age ?? ""))} años</span></td><td>${ratingBadge(r.startOverall)} → ${ratingBadge(r.overall)}</td><td class="${r.delta > 0 ? "gctx-up" : "gctx-down"}">${r.delta > 0 ? "+" : ""}${r.delta}</td><td>${r.startPotential} → ${r.potential}</td><td>${formatMoney(r.startValue)} → ${formatMoney(r.value)}</td></tr>`;
+  const progRow = (r) => `<tr><td><strong>${escapeHtml(r.name)}</strong><span class="table-sub">${positionTags(r.positions)} · ${escapeHtml(String(r.age ?? ""))} años</span></td><td>${ratingBadge(r.startOverall)} → ${ratingBadge(r.overall)}</td><td class="${r.delta > 0 ? "gctx-up" : "gctx-down"}">${r.delta > 0 ? "+" : ""}${r.delta}</td><td>${ratingBadge(r.startPotential)} → ${ratingBadge(r.potential)}</td><td>${formatMoney(r.startValue)} → ${formatMoney(r.value)}</td></tr>`;
   const progTable = (rows) => rows.length
     ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Jugador</th><th>Media</th><th>±</th><th>Potencial</th><th>Valor</th></tr></thead><tbody>${rows.map(progRow).join("")}</tbody></table></div>`
     : empty("Nadie todavía.");

@@ -1,4 +1,7 @@
 id,playerName,type,details,fee,wage,season,movementId
+tx-a47843bf8b,J. Bougouhi,exit,Vendido,725.000 €,9.700 €,3,5359b5f4a2a8
+tx-cf32c101fc,D. Korobov,exit,Vendido,,8.100 €,3,5d2e81485112
+tx-ac9abccbdb,Ramalho,signing,Llega desde Girona FC,1.200.000 €,10.000 €,3,8237243b824a
 tx-265bd84a5c,Alexei Zharkov,signing,Sube de la cantera al primer equipo · mercado de invierno,25.000 €,500 €,2,c5757d28d96c
 tx-54598a8781,Sergei Yevtushenko,signing,Sube de la cantera al primer equipo · mercado de invierno,25.000 €,500 €,2,8520867f8766
 tx-203ddde5f4,M. Kanunnikov,signing,Llega desde Rubin Kazan · mercado de invierno,2.300.000 €,40.000 €,2,6793998424ee

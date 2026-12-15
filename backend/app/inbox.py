@@ -2,7 +2,7 @@
 
 Sustituye al Narrador, la Sala de prensa, el Presidente y los eventos de Historias por una sola
 bandeja de mensajes. El MOTOR decide qué pasa y qué efecto tiene cada respuesta; la IA local
-(Ollama) solo redacta el texto con esos hechos. Si Ollama no está, se usa texto de plantilla.
+usa el texto de plantilla de cada mensaje.
 
 Estado por partida (data/career_saves/<edición>/<club>/<perfil>/story_state.json), aparte de la
 plantilla editada para que «Restaurar plantilla original» no lo borre:
@@ -28,7 +28,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from . import competitions, data, event_voices, overlay, season_log
+from . import ages, competitions, data, event_voices, overlay, season_log
 from .saves import save_dir
 from .stories import money
 
@@ -256,6 +256,25 @@ def option(oid: str, label: str, effects: list[dict | None], stance: str | None 
     return out
 
 
+# Medidores altos: cuesta más mantenerlos (solo efectos directos de las respuestas; no promesas ni objetivos).
+HIGH_METER_STEPS = ((85, 0.35), (71, 0.60))   # desde 85: los positivos al 35 %; desde 71 (más de 70): al 60 %
+HIGH_METER_NEG = (85, 1.2)                      # desde 85: los negativos ×1,2 (con el tope de ±15)
+EXPECT_FROM = 75                                # desde 75: «control de expectativas» (mensaje crítico posible)
+
+
+def scaled_meter(value: int, delta: int) -> int:
+    """Efecto real de una respuesta sobre un medidor que ya está en `value`."""
+    delta, value = int(delta), int(value)
+    if delta > 0:
+        for threshold, factor in HIGH_METER_STEPS:
+            if value >= threshold:
+                return max(1, int(delta * factor + 0.5))
+        return delta
+    if delta < 0 and value >= HIGH_METER_NEG[0]:
+        return max(-METER_STEP_MAX, -int(-delta * HIGH_METER_NEG[1] + 0.5))
+    return delta
+
+
 def _apply_meter(state: dict, key: str, delta: int) -> int:
     before = int(state["meters"].get(key, 50))
     after = int(_clamp(before + int(delta), 0, 100))
@@ -263,7 +282,24 @@ def _apply_meter(state: dict, key: str, delta: int) -> int:
     return after - before
 
 
-def _apply_budget(edition: int, team: str, profile: str, state: dict, amount: int, grant: bool = True) -> int:
+def _budget_note(state: dict, source: dict) -> str:
+    """De dónde viene un extra de la junta (para la insignia de las reglas): promesa, objetivo o respuesta."""
+    if source.get("promise"):
+        prom = next((p for p in state.get("promises") or [] if p["id"] == source["promise"]), None)
+        if prom:
+            return f"Promesa cumplida: {prom['text']}"
+    if source.get("objective"):
+        obj = next((o for o in state.get("objectives") or [] if o["id"] == source["objective"]), None)
+        if obj:
+            return f"Objetivo cumplido: {obj['text']}"
+    if source.get("message"):
+        msg = next((m for m in state.get("messages") or [] if m["id"] == source["message"]), None)
+        if msg:
+            return f"Acuerdo con la junta: {msg['subject']}"
+    return "Acuerdo con la junta"
+
+
+def _apply_budget(edition: int, team: str, profile: str, state: dict, amount: int, grant: bool = True, note: str = "") -> int:
     """Suma o resta al presupuesto de fichajes de la plantilla editada, con tope acumulado."""
     ref = int(state.get("budgetRef") or 0)
     if ref <= 0 or not amount:
@@ -286,6 +322,13 @@ def _apply_budget(edition: int, team: str, profile: str, state: dict, amount: in
     before = int(budget.get("maxTransfer") or 0)
     budget["maxTransfer"] = max(0, before + allowed)
     applied = budget["maxTransfer"] - before
+    if grant and applied > 0:
+        # El extra se guarda aparte para que las reglas de % lo sumen entero (y la pantalla lo señale).
+        prev_extra = budget.get("boardExtra") if isinstance(budget.get("boardExtra"), dict) else {}
+        same = bool(prev_extra) and int(prev_extra.get("offset", -1)) == offset
+        notes = list(prev_extra.get("notes") or []) if same else []
+        notes.append(f"{note or 'Acuerdo con la junta'}: +{money(applied)}")
+        budget["boardExtra"] = {"amount": (int(prev_extra.get("amount") or 0) if same else 0) + applied, "offset": offset, "notes": notes[-6:]}
     current["budget"] = budget
     word = "da" if applied > 0 else "quita"
     until = next_closure(offset, window)
@@ -307,7 +350,7 @@ def _apply_budget(edition: int, team: str, profile: str, state: dict, amount: in
     return applied
 
 
-def _overlay_budget_add(edition: int, team: str, profile: str, delta: int, text: str) -> int:
+def _overlay_budget_add(edition: int, team: str, profile: str, delta: int, text: str, extra_delta: int = 0) -> int:
     """Cambio directo del presupuesto (cierre de un mercado): sin tope, sin bajar de 0."""
     if not delta:
         return 0
@@ -320,6 +363,14 @@ def _overlay_budget_add(edition: int, team: str, profile: str, delta: int, text:
         budget["maxTransfer"] = _current_budget(edition, team, profile)
     before = int(budget.get("maxTransfer") or 0)
     budget["maxTransfer"] = max(0, before + int(delta))
+    if extra_delta and isinstance(budget.get("boardExtra"), dict):
+        # Lo no gastado del extra se retira también de la insignia; lo gastado se queda como extra de la temporada.
+        extra = dict(budget["boardExtra"])
+        extra["amount"] = max(0, int(extra.get("amount") or 0) + int(extra_delta))
+        if extra["amount"]:
+            budget["boardExtra"] = extra
+        else:
+            budget.pop("boardExtra", None)
     current["budget"] = budget
     overlay._log(current, text)
     overlay.store(edition, team, profile, current)
@@ -350,7 +401,7 @@ def _expire_grants(edition: int, team: str, profile: str, state: dict, closure: 
         else:
             back = -amount
             label = f"Cierra el mercado de {WINDOW_LABEL[grant['window']]}: la junta devuelve el recorte de {money(back)}"
-        moved = _overlay_budget_add(edition, team, profile, back, f"Bandeja del despacho: {label}") if back else 0
+        moved = _overlay_budget_add(edition, team, profile, back, f"Bandeja del despacho: {label}", extra_delta=back if amount > 0 else 0) if back else 0
         grant.update({"status": "expired", "spent": spent, "returned": moved, "closedAt": _now()})
         if moved:
             notes.append(label)
@@ -369,16 +420,20 @@ def _current_budget(edition: int, team: str, profile: str) -> int:
         overlay.reset_active(token)
 
 
-def _apply_effects(edition: int, team: str, profile: str, state: dict, effects: list[dict], *, source: dict) -> list[str]:
-    """Aplica los efectos de una respuesta o suceso. Devuelve lo que ha pasado, en texto."""
+def _apply_effects(edition: int, team: str, profile: str, state: dict, effects: list[dict], *, source: dict,
+                   high_meters: bool = False) -> list[str]:
+    """Aplica los efectos de una respuesta o suceso. Devuelve lo que ha pasado, en texto.
+    high_meters: en respuestas de la Bandeja, un medidor alto recibe menos de lo positivo (y algo más de lo negativo)."""
     out: list[str] = []
     for eff in effects or []:
         kind = eff.get("t")
         if kind == "meter":
-            moved = _apply_meter(state, eff["m"], eff["d"])
-            out.append(f"{METERS[eff['m']]} {_signed(moved)}" if moved else f"{METERS[eff['m']]} sin cambios (ya en el límite)")
+            delta = scaled_meter(state["meters"].get(eff["m"], 50), eff["d"]) if high_meters else int(eff["d"])
+            moved = _apply_meter(state, eff["m"], delta)
+            note = " (ya estaba muy alto: cuesta más)" if delta != int(eff["d"]) else ""
+            out.append(f"{METERS[eff['m']]} {_signed(moved)}{note}" if moved else f"{METERS[eff['m']]} sin cambios (ya en el límite)")
         elif kind == "budget":
-            applied = _apply_budget(edition, team, profile, state, int(eff.get("amount") or 0))
+            applied = _apply_budget(edition, team, profile, state, int(eff.get("amount") or 0), note=_budget_note(state, source))
             out.append(
                 f"Presupuesto {'+' if applied > 0 else '−'}{money(abs(applied))}" if applied
                 else "Presupuesto sin cambios (la junta ya ha dado o quitado todo lo que permite la historia)"
@@ -585,7 +640,7 @@ def _message(ctx: dict, *, key: str, kind: str, sender: str, subject: str, body:
         "season": g["season"], "seasonOffset": g["seasonOffset"], "window": g["window"],
         "windowLabel": WINDOW_LABEL.get(g["window"], g["window"]),
         "createdAt": _now(), "status": "pending", "answer": None,
-        "text": {"source": "template", "ai": "queued"}, **(extra or {}),
+        "text": {"source": "template", "ai": "off"}, **(extra or {}),
     }
 
 
@@ -625,10 +680,48 @@ def _fold_meters(effects: list[dict], base: list[dict]) -> list[dict]:
     return meters + [e for e in effects if e.get("t") != "meter"]
 
 
+def _stance_net(msg: dict, opt: dict) -> dict[str, int]:
+    """Lo que mueve la respuesta por sí misma (sin el impacto del suceso ni la reacción ya sumados)."""
+    base: dict[str, int] = {}
+    for e in (msg.get("eventBase") or []) + (msg.get("reactionBase") or []):
+        base[e["m"]] = base.get(e["m"], 0) + int(e["d"])
+    own: dict[str, int] = {}
+    for e in opt.get("effects") or []:
+        if e.get("t") == "meter":
+            own[e["m"]] = own.get(e["m"], 0) + int(e["d"])
+    return {k: own.get(k, 0) - base.get(k, 0) for k in set(own) | set(base)}
+
+
+def _balance_options(msg: dict) -> dict:
+    """Ninguna carta sale gratis: al menos una respuesta con coste real (−2 o peor en total) y la más
+    premiada no se lo lleva todo. Solo se ajustan cifras de Junta/Vestuario/Afición; la postura no cambia."""
+    if len(msg.get("options") or []) < 2 or msg.get("pick") or msg.get("balanced"):
+        return msg
+    nets = [_stance_net(msg, o) for o in msg["options"]]
+    totals = [sum(n.values()) for n in nets]
+    if min(totals) > -2:
+        j = max(i for i, t in enumerate(totals) if t == min(totals))  # la menos premiada (si empatan, la última)
+        own = nets[j]
+        prefer = [_SENDER_METER.get(msg.get("sender"), "board"), "board", "dressing", "fans"]
+        key = next((k for k in prefer if own.get(k, 0) <= 0), prefer[0])
+        cost = min(6, max(2, totals[j] + 2))
+        msg["options"][j]["effects"] = _fold_meters(msg["options"][j]["effects"], [meter(key, -cost)])
+        nets[j][key] = nets[j].get(key, 0) - cost
+        totals[j] -= cost
+    top = max(range(len(totals)), key=lambda i: totals[i])
+    if totals[top] >= 4 and sorted(totals)[-2] < totals[top]:
+        own = nets[top]
+        k = max(own, key=lambda x: own[x])
+        msg["options"][top]["effects"] = _fold_meters(msg["options"][top]["effects"], [meter(k, -1)])
+    msg["balanced"] = True
+    return msg
+
+
 def _push(state: dict, msg: dict) -> bool:
     if msg["key"] in state["fired"]:
         return False
     _ensure_stakeholder(msg)
+    _balance_options(msg)
     state["fired"].append(msg["key"])
     state["messages"].insert(0, msg)
     return True
@@ -832,14 +925,9 @@ def _move_message(state: dict, ctx: dict, edition: int, m: dict, info: dict) -> 
                    options=options, extra={"mids": [m["mid"]], "player": player})
     _apply_voice(state, msg, vkey, data, m["mid"])
     msg["sequence"] = _followups(state, ctx, vkey, data, m["mid"], True, key_prefix="mv", extra={"mids": [m["mid"]]})
-    _mark_receiving(msg)
     return msg
 
 
-def _mark_receiving(msg: dict) -> None:
-    msg["receiving"] = True
-    msg["templateOptions"] = {o["id"]: o["label"] for o in msg["options"]}
-    msg["text"] = {"source": "template", "ai": "queued"}
 
 
 def _minor_body(state: dict, msg: dict, ctx: dict) -> None:
@@ -869,7 +957,6 @@ def _minor_message(state: dict, ctx: dict, mids: list[str], lines: list[str]) ->
     _apply_voice(state, msg, vkey, {"list_txt": "", "count": len(lines), "window": g.get("windowLabel") or ""}, msg["key"])
     msg["qTemplate"] = event_voices.pick(state, f"{vkey}.qt", event_voices.VOICES[vkey]["q"], msg["key"])[1]
     _minor_body(state, msg, ctx)
-    _mark_receiving(msg)
     return msg
 
 
@@ -953,8 +1040,6 @@ def _trigger_moves(state: dict, ctx: dict, edition: int) -> list[dict]:
                 state["fired"].append(_move_key(m))
             _minor_body(state, open_msg, ctx)
             open_msg["templateOptions"] = {o["id"]: o["label"] for o in open_msg["options"]}
-            if (open_msg.get("text") or {}).get("source") == "ai":
-                open_msg["text"] = {"source": "template", "ai": "queued"}
         else:
             msg = _minor_message(state, ctx, [m["mid"] for m, _ in minor], [_move_line(m, i) for m, i in minor])
             msg["moveKeys"] = {m["mid"]: _move_key(m) for m, _ in minor}
@@ -1155,6 +1240,9 @@ def _trigger_risk(state: dict, ctx: dict, edition: int) -> list[dict]:
         if key in state["fired"]:
             continue
         due = next_closure(g["seasonOffset"], g["window"])
+        # El margen de verdad: un cierre más de plazo (antes la respuesta solo restaba Junta y no daba nada a cambio).
+        later = ({"offset": due["offset"], "moment": "end"} if due["moment"] == "winter"
+                 else {"offset": due["offset"] + 1, "moment": "winter"})
         failing = level == "failing"
         options = [
             option("cumplir", "Comprometerse a cumplirlo", [
@@ -1162,7 +1250,11 @@ def _trigger_risk(state: dict, ctx: dict, edition: int) -> list[dict]:
                 _promise_effect("rule_ok", f"Cumplir el reto «{r['title']}»", due, edition, target=r["id"],
                                 kept=[meter("board", 4)], broken=[meter("board", -7)]),
             ]),
-            option("margen", "Pedir margen a la junta", [meter("board", -4)]),
+            option("margen", "Pedir margen: lo resolveré en el cierre siguiente", [
+                meter("board", -4),
+                _promise_effect("rule_ok", f"Cumplir el reto «{r['title']}» con un cierre más de margen", later, edition, target=r["id"],
+                                kept=[meter("board", 3)], broken=[meter("board", -9)]),
+            ]),
             option("asumir", "Asumir el riesgo: «Lo primero es competir»", [meter("board", -6 if failing else -3), meter("fans", 2)]),
         ]
         out.append(_message(
@@ -1296,6 +1388,78 @@ def _board_closure_message(state: dict, ctx: dict, edition: int, team: str, prof
 
 
 # --------------------------- Medidores en zona roja / alta -----------------------------
+
+_EXPECT = {
+    "board": ("president", "La junta ya da por hecho lo bueno",
+              "Le seré sincero: con la confianza en {v}/100, en la directiva ya nadie aplaude un buen resultado; lo dan por hecho. "
+              "Algunos consejeros empiezan a preguntar qué más se puede pedir. ¿Qué les digo?",
+              [("rebajar", "Rebajar expectativas: «Lo normal no es ganar siempre»", [("board", -4), ("dressing", 2)], "pide calma y rebaja el listón"),
+               ("asumir", "Asumir el listón: «Que pidan más, lo daremos»", [("board", 1), ("dressing", -4)], "acepta más presión sobre el grupo"),
+               ("exigir", "Exigir más medios: «Sin más inversión no hay milagros»", [("board", -7), ("fans", 2)], "planta cara a la junta")]),
+    "dressing": ("captain", "El grupo se ve demasiado cómodo",
+                 "Míster, el vestuario está muy bien ({v}/100), quizá demasiado: hay quien se relaja en los entrenamientos y "
+                 "da por hecho su sitio. ¿Aprieto o lo dejamos estar?",
+                 [("apretar", "Apretar: «Aquí nadie tiene el puesto asegurado»", [("dressing", -5), ("board", 2)], "mano dura con el grupo"),
+                  ("dejar", "Dejarlo estar: «Si funciona, no lo toques»", [("dressing", 1), ("board", -3)], "confía en el grupo"),
+                  ("rotar", "Dar minutos a los que menos juegan para despertar a todos", [("dressing", -2), ("fans", -1)], "agita la rotación")]),
+    "fans": ("fans", "La grada ya no se conforma",
+             "Con la afición en {v}/100, en la grada ya no basta con ganar: se pide espectáculo, fichajes y títulos. "
+             "Un tropiezo ahora dolerá el doble. ¿Qué le decimos a la gente?",
+             [("realismo", "Pedir realismo: «Recuerden de dónde venimos»", [("fans", -4), ("board", 2)], "rebaja la euforia"),
+              ("prometer", "Alimentar la ilusión: «Vamos a por todo»", [("fans", 1), ("board", -3), ("dressing", -2)], "dispara las expectativas"),
+              ("silencio", "No entrar al trapo: «Hablaremos en el campo»", [("fans", -2)], "evita el ruido")]),
+}
+
+
+def _trigger_expectations(state: dict, ctx: dict, edition: int) -> list[dict]:
+    """Control de expectativas: con un medidor en 75 o más, esa parte empieza a esperar más.
+    Una tirada por medidor, ventana y tramo (75, 85, 95: si sigue subiendo, vuelve a tirar); como mucho un
+    mensaje por medidor y ventana. Cuanto más alto, más probable (75 → 30 %, 85 → 60 %, 95+ → 90 %).
+    Las respuestas son neutras o negativas: mantener un medidor arriba exige gestionarlo."""
+    import random
+
+    g = ctx["game"]
+    stamp = f"{g['seasonOffset']}:{g['window']}"
+    out = []
+    for key, (sender, subject, body, opts) in _EXPECT.items():
+        value = int(state["meters"].get(key, 50))
+        band = 95 if value >= 95 else 85 if value >= 85 else 75
+        roll = f"expectroll:{key}:{stamp}:{band}"
+        if value < EXPECT_FROM or roll in state["fired"] or f"expect:{key}:{stamp}" in state["fired"]:
+            continue
+        state["fired"].append(roll)  # una tirada por ventana, aunque no salga
+        chance = min(0.9, 0.3 + (value - EXPECT_FROM) * 0.03)
+        if random.Random(f"{roll}:{state.get('createdAt')}").random() >= chance:
+            continue
+        msg = _message(
+            ctx, key=f"expect:{key}:{stamp}", kind="expectations", sender=sender, subject=subject,
+            body=body.format(v=value), facts=[f"{METERS[key]}: {value}/100."],
+            options=[option(oid, label, [meter(m, d) for m, d in fx], stance) for oid, label, fx, stance in opts],
+        )
+        msg["balanced"] = True  # ya viene con costes: no se reequilibra
+        out.append(msg)
+    return out
+
+
+def _with_real_effects(msg: dict, meters: dict) -> dict:
+    """Para la vista: en los pendientes, cada efecto en un medidor muestra lo que de verdad movería hoy."""
+    if msg.get("status") != "pending":
+        return msg
+    options = []
+    changed = False
+    for opt in msg.get("options") or []:
+        effects = []
+        for e in opt.get("effects") or []:
+            if e.get("t") == "meter":
+                real = scaled_meter(meters.get(e["m"], 50), e["d"])
+                if real != int(e["d"]):
+                    e = {**e, "d": real, "label": f"{METERS[e['m']]} {_signed(real)}", "nominal": e["label"],
+                         "note": f"{METERS[e['m']]} ya está muy alto: de {_signed(int(e['d']))} se queda en {_signed(real)}"}
+                    changed = True
+            effects.append(e)
+        options.append({**opt, "effects": effects})
+    return {**msg, "options": options} if changed else msg
+
 
 def _trigger_meters(state: dict, ctx: dict, edition: int) -> list[dict]:
     g = ctx["game"]
@@ -1463,6 +1627,7 @@ def _followup_for_promise(prom: dict, ok: bool, ctx: dict, state: dict, edition:
             options=[
                 option("gracias", "Agradecer la confianza", [meter("dressing", 1)]),
                 option("publico", "Hacerlo público en rueda de prensa", [meter("fans", 2), meter("dressing", -1)]),
+                option("siguiente", "«Ahora, a por lo siguiente»", [meter("board", 2)]),
             ],
         )
     if prom["kind"] in ("minutes", "renew") and name:
@@ -1498,6 +1663,7 @@ def _followup_for_promise(prom: dict, ok: bool, ctx: dict, state: dict, edition:
         options=[
             option("disculpa", "Pedir disculpas y asumir la responsabilidad", [meter("board", 2), meter("dressing", -1)]),
             option("excusa", "Culpar a las circunstancias", [meter("board", -2), meter("fans", -2)]),
+            option("plan", "Presentar un plan para compensarlo", [meter("board", 1), meter("dressing", 1), meter("fans", -1)]),
         ],
     )
 
@@ -1767,7 +1933,6 @@ def _expire_stale(state: dict, closure: dict) -> int:
         if _closure_rank(ends) <= rank:
             msg["status"] = "expired"
             msg["answer"] = {"optionId": None, "label": "No llegaste a responder: caducó con el cierre", "at": _now(), "applied": []}
-            msg.pop("receiving", None)
             n += 1
     return n
 
@@ -1832,6 +1997,7 @@ def sync(edition: int, team: str, profile: str) -> dict:
             lambda: _trigger_risk(state, ctx, edition),
             lambda: _trigger_board_sale(state, ctx, edition, team),
             lambda: _trigger_profile(state, ctx, edition),
+            lambda: _trigger_expectations(state, ctx, edition),
         ):
             try:
                 auto.extend(fn())
@@ -1840,13 +2006,17 @@ def sync(edition: int, team: str, profile: str) -> dict:
         room = max(0, min(MAX_NEW_PER_SYNC, MAX_PENDING - _pending_count(state) - len(new_msgs)))
         # Las ventas de figuras no esperan: son noticia del momento.
         # Ventas y movimientos de la plantilla no esperan: son noticia del momento (los menores van agrupados).
-        urgent = [m for m in auto if m["kind"] == "sale" or str(m["kind"]).startswith("move_")]
+        # El control de expectativas tampoco espera (como mucho uno por medidor y ventana).
+        urgent = [m for m in auto if m["kind"] in ("sale", "expectations") or str(m["kind"]).startswith("move_")]
         rest = [m for m in auto if m not in urgent]
         new_msgs.extend(urgent + rest[:room])
         for dropped in rest[room:]:  # esperan a que haya hueco: no gastan su turno de ventana
             if dropped["kind"] == "youth":
                 marker = f"youthwin:{dropped['seasonOffset']}:{dropped['window']}"
                 state["fired"] = [k for k in state["fired"] if k != marker]
+            if dropped["kind"] == "expectations":  # vuelve a tirar cuando haya hueco
+                marker = "expectroll:" + dropped["key"].split(":", 1)[1] + ":"
+                state["fired"] = [k for k in state["fired"] if not k.startswith(marker)]
 
         # Rivales de la partida: mensaje de configuración, no ocupa hueco de la ventana.
         try:
@@ -1860,9 +2030,6 @@ def sync(edition: int, team: str, profile: str) -> dict:
                 added.append(m)
         _snapshot(state, ctx)
         _store(edition, team, profile, state)
-    # Textos pendientes de redactar (también los que dejó a medias un reinicio del servidor).
-    if any((m.get("text") or {}).get("ai") in ("queued", "running") for m in state["messages"]):
-        _queue_ai(edition, team, profile)
     return state
 
 
@@ -1881,23 +2048,21 @@ def answer(edition: int, team: str, profile: str, message_id: str, option_id: st
             raise ValueError("Ese mensaje ya no existe")
         if msg["status"] != "pending":
             raise ValueError("Ese mensaje ya está respondido")
-        if msg.get("receiving"):
-            raise ValueError("El mensaje todavía se está recibiendo")
         opt = next((o for o in msg["options"] if o["id"] == option_id), None)
         if not opt:
             raise ValueError("Esa respuesta no existe")
         source = {"message": msg["id"], "season": msg["season"], "seasonOffset": msg["seasonOffset"], "window": msg["window"]}
-        applied = _apply_effects(edition, team, profile, state, opt["effects"], source=source)
+        applied = _apply_effects(edition, team, profile, state, opt["effects"], source=source, high_meters=True)
         msg["status"] = "answered"
         msg["answer"] = {"optionId": opt["id"], "label": opt["label"], "at": _now(), "applied": applied}
         tone = opt.get("profile") or _tone_of(f"{opt.get('stance') or ''} {opt['label']}")
         if tone:
             state.setdefault("profile", {})[tone] = int(state["profile"].get(tone) or 0) + 1
             msg["answer"]["profile"] = tone
-        pushed_next = False
         if msg.get("sequence"):
             nxt = _next_in_sequence(state, msg, opt)
-            pushed_next = bool(nxt) and _push(state, nxt)
+            if nxt:
+                _push(state, nxt)
         if msg.get("kind") == "word_check":
             prom = next((x for x in state["promises"] if x["id"] == msg.get("promise")), None)
             status = next((e.get("status") for e in opt["effects"] if e.get("t") == "resolve"), None)
@@ -1907,8 +2072,6 @@ def answer(edition: int, team: str, profile: str, message_id: str, option_id: st
         _history(state, f"{msg['senderLabel']} · {msg['subject']}: «{opt['label']}»" + (f" ({', '.join(applied)})" if applied else ""),
                  season=msg["season"], window=msg["window"], kind="answer")
         _store(edition, team, profile, state)
-    if pushed_next:
-        _queue_ai(edition, team, profile)  # el siguiente interlocutor llega «recibiéndose» y la IA lo redacta
     return state
 
 
@@ -2070,7 +2233,7 @@ def pick_rivals(edition: int, team: str, profile: str, message_id: str, clubs: l
             raise ValueError("Marca al menos un rival")
         opt = msg["options"][0]
         source = {"message": msg["id"], "season": msg["season"], "seasonOffset": msg["seasonOffset"], "window": msg["window"]}
-        applied = _apply_effects(edition, team, profile, state, opt["effects"], source=source)
+        applied = _apply_effects(edition, team, profile, state, opt["effects"], source=source, high_meters=True)
         label = "Rivales: " + ", ".join(chosen)
         msg["status"] = "answered"
         msg["answer"] = {"optionId": opt["id"], "label": label, "at": _now(), "applied": applied, "clubs": chosen}
@@ -2085,6 +2248,19 @@ def pick_rivals(edition: int, team: str, profile: str, message_id: str, clubs: l
         _store(edition, team, profile, state)
     return state
 
+
+ESTADOS = ["Habitual", "Revulsivo", "Convocado", "Sin convocar", "Debut"]
+ESTADO_FRASE = {"Habitual": "titular habitual", "Revulsivo": "revulsivo desde el banquillo", "Convocado": "convocado sin jugar apenas",
+                "Sin convocar": "fuera de las convocatorias", "Debut": "debutante"}
+# Cuánto pesa lo que hace según su situación (bien, mal): un titular se juega más que quien casi no juega.
+ESTADO_FACTOR = {"Habitual": (1.0, 1.2), "Revulsivo": (1.2, 0.8), "Convocado": (0.8, 0.7), "Sin convocar": (0.9, 0.6), "Debut": (1.3, 0.8)}
+
+
+BRILLO_OPTIONS = ["Debut con el primer equipo", "Primer gol", "Gran actuación", "Asistencia decisiva", "Gol decisivo",
+                  "Hombre del partido", "Hito o récord personal", "Llamada de su selección"]
+
+MALA_OPTIONS = ["Debut para olvidar", "Error que cuesta el partido", "Penalti fallado", "Actuación muy floja", "Autogol",
+                "Ocasiones claras falladas", "Pitada de la grada"]
 
 EVENT_TYPES: dict[str, dict] = {
     "cup_out": {
@@ -2137,6 +2313,66 @@ EVENT_TYPES: dict[str, dict] = {
             {"key": "detail", "label": "Detalle (opcional)", "type": "text", "placeholder": "Final ante…"},
         ],
     },
+    "key_match": {
+        "label": "Previo a cita clave",
+        "hint": "Antes de un partido grande, el capitán, la prensa y, si hay mucho en juego, la junta te escribirán. El impacto lo sabrás al responder.",
+        "fields": [
+            {"key": "kind", "label": "Qué cita es", "type": "select", "options": ["Derbi", "Final", "Eliminatoria de copa", "Partido por el título", "Partido por la plaza europea", "Partido por la permanencia"]},
+            {"key": "rival", "label": "Rival", "type": "club"},
+        ],
+    },
+    "big_result": {
+        "label": "Goleada o remontada",
+        "hint": "La prensa y el capitán reaccionan a un resultado fuera de lo normal. El impacto lo sabrás al responder.",
+        "fields": [
+            {"key": "kind", "label": "Qué ha pasado", "type": "select", "options": ["Goleada a favor", "Goleada en contra", "Remontada épica", "Se nos escapó la ventaja"]},
+            {"key": "rival", "label": "Rival", "type": "club"},
+            {"key": "score", "label": "Marcador (opcional)", "type": "text", "placeholder": "4-0"},
+        ],
+    },
+    "discipline": {
+        "label": "Expulsión o indisciplina",
+        "hint": "El capitán te preguntará cómo manejas al jugador y, si es importante, la junta también. El impacto lo sabrás al responder.",
+        "fields": [
+            {"key": "player", "label": "Jugador", "type": "player"},
+            {"key": "kind", "label": "Qué ha pasado", "type": "select", "options": ["Roja directa", "Sanción larga", "Discusión con el míster", "Salida nocturna o falta de disciplina"]},
+        ],
+    },
+    "youth_debut": {
+        "label": "Debut o brillo de un jugador",
+        "hint": "La afición y el agente del jugador te escribirán. Marca todo lo que ha hecho: cuantas más cosas, más exaltación. El tono depende de su edad.",
+        "fields": [
+            {"key": "player", "label": "Jugador", "type": "player"},
+            {"key": "status", "label": "Situación en los últimos partidos", "type": "select", "options": ESTADOS},
+            {"key": "kinds", "label": "Qué ha pasado (puedes marcar varias)", "type": "multi", "options": BRILLO_OPTIONS},
+        ],
+    },
+    "bad_form": {
+        "label": "Mala actuación de un jugador",
+        "hint": "La afición y el agente del jugador te escribirán. Marca todo lo que ha pasado: cuantas más cosas, más enfado. El tono depende de su edad.",
+        "fields": [
+            {"key": "player", "label": "Jugador", "type": "player"},
+            {"key": "status", "label": "Situación en los últimos partidos", "type": "select", "options": ESTADOS},
+            {"key": "kinds", "label": "Qué ha pasado (puedes marcar varias)", "type": "multi", "options": MALA_OPTIONS},
+        ],
+    },
+    "rumor": {
+        "label": "Rumor sobre un jugador",
+        "hint": "Llega su agente con el rumor. El impacto lo sabrás al responder.",
+        "fields": [
+            {"key": "player", "label": "Jugador", "type": "player"},
+            {"key": "kind", "label": "Qué se dice", "type": "select", "options": ["Un grande pregunta por él", "Quiere salir", "Pide un contrato mejor", "No sabe si quiere renovar"]},
+            {"key": "club", "label": "Club interesado (opcional)", "type": "club"},
+        ],
+    },
+    "referee": {
+        "label": "Polémica arbitral",
+        "hint": "La prensa y la junta te preguntarán qué opinas del arbitraje. El impacto lo sabrás al responder.",
+        "fields": [
+            {"key": "kind", "label": "Qué ha pasado", "type": "select", "options": ["Gol anulado o penalti no pitado", "Expulsión injusta", "Sospecha de favoritismo"]},
+            {"key": "rival", "label": "Rival", "type": "club"},
+        ],
+    },
     "other": {
         "label": "Otro",
         "hint": "La prensa se hará eco. Indica a quién afecta y el impacto lo sabrás al responder.",
@@ -2169,9 +2405,92 @@ def _with_article(name: str) -> str:
 def _event_competitions(cat: dict, etype: str) -> list[dict]:
     if etype == "cup_out":
         return [c for c in cat.get("cups") or [] if c.get("kind") == "cup"] + list(cat.get("continental") or [])
-    if etype == "title":
+    if etype in ("title", "derby", "key_match"):
         return [cat["league"]] + list(cat.get("cups") or []) + list(cat.get("continental") or [])
     return []
+
+
+STAGE_STAKES = {"Inicio de liga": 0, "Mitad de liga": 1, "Final de liga": 3, "Eliminatorias previas": 0, "Primeras rondas": 0, "Dieciseisavos": 0,
+                "Fase de grupos": 1, "Octavos": 1, "Cuartos": 2, "Semifinal": 2, "Final": 3}
+STAKES_FACTOR = (0.8, 1.0, 1.3, 1.6)  # cuánto pesan las respuestas según lo que se juega
+STAKES_WORD = ("baja", "normal", "alta", "máxima")
+
+
+def _comp_stages(comp: dict | None) -> list[str]:
+    """Momentos de una competición: liga (inicio, mitad, final); copas y Europa (previas, grupos y cada ronda)."""
+    if not comp:
+        return []
+    if comp.get("kind") == "league":
+        return ["Inicio de liga", "Mitad de liga", "Final de liga"]
+    out = []
+    for r in comp.get("rounds") or []:
+        if r == "Campeón":
+            continue
+        out.append("Eliminatorias previas" if r in ("Fase previa", "Primera fase") else r)
+    return out or ["Final"]
+
+
+def _stage_stakes(stage: str) -> int:
+    return STAGE_STAKES.get(stage, 1)
+
+
+def _scale_effects(effects: list[dict], factor: float) -> list[dict]:
+    """Escala los medidores de una lista de efectos (también los premios y castigos de sus promesas)."""
+    if factor == 1:
+        return effects
+    out = []
+    for e in effects or []:
+        if not e:
+            continue
+        if e.get("t") == "meter":
+            d = int(e["d"])
+            nd = (1 if d > 0 else -1) * max(1, int(round(abs(d) * factor)))
+            e = meter(e["m"], max(-METER_STEP_MAX, min(METER_STEP_MAX, nd)))
+        elif e.get("onKept") is not None or e.get("onBroken") is not None:
+            e = {**e, "onKept": _scale_effects(e.get("onKept") or [], factor), "onBroken": _scale_effects(e.get("onBroken") or [], factor)}
+        out.append(e)
+    return out
+
+
+def _apply_status(status: str, good: bool, name: str, player: dict, due_next: dict, edition: int,
+                  fans_opts: list[dict], agent_opts: list[dict]) -> tuple[list[dict], list[dict], float]:
+    """Su situación en los últimos partidos cambia las respuestas del agente (una es propia de esa situación)
+    y el peso de los medidores. Devuelve (respuestas de la afición, del agente, factor)."""
+    factor = ESTADO_FACTOR[status][0 if good else 1]
+
+    def minutes(text: str, bad: int) -> dict:
+        return _promise_effect("minutes", text, due_next, edition, player=player,
+                               kept=[meter("dressing", 3), meter("fans", 2)], broken=[meter("dressing", bad)])
+
+    if good:
+        own = {
+            "Habitual": option("estable", "Que mantenga su sitio sin cambios", [meter("dressing", 1), meter("board", 1)], "mantener su sitio con calma"),
+            "Revulsivo": option("titularidad", f"Darle la titularidad a {name}", [meter("dressing", 2), minutes(f"Darle la titularidad a {name}", -6)], "darle la titularidad, ambicioso"),
+            "Convocado": option("convocatoria", "Asegurarle un puesto en las convocatorias", [meter("dressing", 2), minutes(f"Convocar a {name} con regularidad", -4)], "asegurarle la convocatoria"),
+            "Sin convocar": option("volver", "Volver a convocarle desde el próximo partido", [meter("dressing", 3), meter("fans", 1), minutes(f"Volver a convocar a {name}", -6)], "devolverle a la convocatoria"),
+            "Debut": option("continuidad", "Darle continuidad tras el debut", [meter("dressing", 2), meter("fans", 1), minutes(f"Dar continuidad a {name}", -5)], "darle continuidad"),
+        }[status]
+    else:
+        own = {
+            "Habitual": option("sin_credito", "Es titular y debe rendir: se acabó el crédito", [meter("board", 2), meter("dressing", -2)], "exigir más a un titular, mano dura"),
+            "Revulsivo": option("revulsivo", "Seguirá de revulsivo, sin presión", [meter("dressing", 1), meter("board", 1)], "quitar presión con calma"),
+            "Convocado": option("fuera_lista", "Quedará fuera de la lista unos partidos", [meter("board", 1), meter("dressing", -2),
+                                _word_promise("bench", f"Dejar a {name} fuera de la lista unos partidos", due_next, edition, sender="captain", player=player,
+                                              kept=[meter("board", 1)], broken=[meter("dressing", -3)])], "dejarle fuera de la lista"),
+            "Sin convocar": option("sin_lista", "Es lógico que no estuviera en la lista", [meter("board", 2), meter("dressing", -3),
+                                   _mood_effect(player, "unhappy", "Le dejaron sin convocar tras su mala actuación")], "mano dura: seguirá sin convocar"),
+            "Debut": option("proteger", "Protegerle: es solo su debut", [meter("dressing", 3), meter("fans", -1)], "proteger al debutante"),
+        }[status]
+    agent_opts = list(agent_opts[:-1]) + [own]
+    fans_opts = [{**o, "effects": _scale_effects(o["effects"], factor)} for o in fans_opts]
+    agent_opts = [{**o, "effects": _scale_effects(o["effects"], factor)} for o in agent_opts]
+    return fans_opts, agent_opts, factor
+
+
+def _where_text(comp: dict | None, stage: str) -> str:
+    if not comp:
+        return ""
+    return f"{comp['name']}, {stage.lower()}" if stage else comp["name"]
 
 
 def _pick_competition(cat: dict, value: Any, etype: str) -> dict | None:
@@ -2193,6 +2512,10 @@ def event_types_for(cat: dict) -> list[dict]:
         if comps:
             item["fields"].insert(0, {"key": "competition", "label": "Competición", "type": "select",
                                       "options": [c["name"] for c in comps]})
+            if k in ("derby", "key_match"):
+                by = {c["name"]: _comp_stages(c) for c in comps}
+                item["fields"].insert(1, {"key": "stage", "label": "En qué momento va (liga: inicio, mitad o final; copas y Europa: cada ronda)",
+                                          "type": "select", "options": by[comps[0]["name"]], "dependsOn": "competition", "byValue": by})
         out.append(item)
     return out
 
@@ -2295,9 +2618,7 @@ def _next_in_sequence(state: dict, prev: dict, opt: dict) -> dict | None:
         nxt["reactionBase"] = [{"m": e["m"], "d": e["d"]} for e in base]
     nxt["templateBody"] = nxt["body"]
     nxt["createdAt"] = _now()
-    nxt["receiving"] = True
     nxt["templateOptions"] = {o["id"]: o["label"] for o in nxt["options"]}
-    nxt["text"] = {"source": "template", "ai": "queued"}
     return nxt
 
 
@@ -2823,6 +3144,18 @@ def _known_mids(ctx: dict) -> list[str]:
     return [m.get("mid") for m in (ctx.get("_edited") or {}).get("movements") or [] if m.get("mid")]
 
 
+def _event_player(ctx: dict, fields: dict) -> dict:
+    """Jugador de la plantilla que el jugador eligió en un suceso (por id o por nombre)."""
+    pid = _text_field(fields, "player", 30)
+    player = _squad_by_id(ctx).get(pid)
+    if not player:
+        name = _text_field(fields, "playerName") or pid
+        player = next((p for p in ctx.get("squad") or [] if str(p.get("name")).casefold() == name.casefold()), None)
+    if not player:
+        raise ValueError("Elige un jugador de tu plantilla")
+    return player
+
+
 def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | None) -> dict:
     """Suceso manual: queda en la partida y lanza 1-2 mensajes de 3 respuestas; su impacto (medidores y, a veces,
     una promesa) va en las respuestas y lo decide el motor."""
@@ -2969,10 +3302,16 @@ def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | 
             if result not in ("Victoria", "Empate", "Derrota"):
                 result = "Victoria"
             score = _text_field(fields, "score", 10)
-            clean = {"rival": rival, "result": result, "score": score}
-            effects = {"Victoria": [meter("fans", 10), meter("dressing", 3)], "Empate": [meter("fans", 1)],
-                       "Derrota": [meter("fans", -8), meter("board", -2)]}[result]
-            summary = f"Derbi ante {rival}: {result.lower()}" + (f" {score}" if score else "")
+            stage = _text_field(fields, "stage", 40)
+            stages = _comp_stages(comp)
+            stage = stage if stage in stages else (stages[0] if stages else "")
+            stakes = _stage_stakes(stage) if comp else 1
+            stake_f = STAKES_FACTOR[stakes]
+            where = _where_text(comp, stage)
+            clean = {"rival": rival, "result": result, "score": score, "competition": comp["name"] if comp else None, "stage": stage or None}
+            effects = _scale_effects({"Victoria": [meter("fans", 10), meter("dressing", 3)], "Empate": [meter("fans", 1)],
+                                      "Derrota": [meter("fans", -8), meter("board", -2)]}[result], stake_f)
+            summary = f"Derbi ante {rival}: {result.lower()}" + (f" {score}" if score else "") + (f" ({where})" if where else "")
             sender = "fans" if result != "Empate" else "press"
             derby_promise = _word_promise("derby_win", f"Ganar el próximo partido ante {rival}", due_end, edition, sender="fans", target=rival,
                                           kept=[meter("fans", 5), meter("dressing", 1)], broken=[meter("fans", -5)])
@@ -2984,13 +3323,13 @@ def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | 
                 body={"Victoria": f"La ciudad es nuestra. La afición celebra la victoria ante {rival}" + (f" ({score})" if score else "") + " y pide más noches así. ¿Qué le dice a la grada?",
                       "Empate": f"Reparto de puntos ante {rival}" + (f" ({score})" if score else "") + f". ¿Le parece suficiente un empate ante {rival}?",
                       "Derrota": f"Perder ante {rival}" + (f" ({score})" if score else "") + " duele el doble. La grada está dolida. ¿Qué tiene que decirnos?"}[result],
-                facts=[summary + "."],
+                facts=[summary + "."] + ([f"Competición: {where}. Importancia del partido: {STAKES_WORD[stakes]}."] if where else []),
                 options=(
                     [option("celebrar", f"«Esta victoria ante {rival} es vuestra»", [meter("fans", 3)], "dedicar la victoria a la afición"),
                      option("humildad", f"«Ganar a {rival} vale tres puntos, nada más»", [meter("dressing", 2), meter("board", 1)], "humildad, pies en el suelo"),
                      option("vuelta", f"«Y la próxima vez ante {rival}, también ganaremos»", [meter("fans", 2), derby_promise], "prometer ganar también el próximo partido ante el rival")]
                     if result == "Victoria" else
-                    [option("perdon", f"«Os pido perdón por lo de {rival}" + (f", ese {score} no se repetirá»" if score else "; no se repetirá»"), [meter("fans", 3), meter("dressing", -1), home_promise], "pedir perdón a la grada y prometer no perder en casa"),
+                    [option("perdon", f"«Os pido perdón por la derrota ante {rival}" + (f", ese {score} no se repetirá»" if score else "; no se repetirá»"), [meter("fans", 3), meter("dressing", -1), home_promise], "pedir perdón a la grada y prometer no perder en casa"),
                      option("defender", f"«Los jugadores lo dieron todo; la próxima vez ganaremos a {rival}»", [meter("dressing", 3), meter("fans", -1), derby_promise], "defender a los jugadores y prometer ganar el próximo partido ante el rival"),
                      option("castigo", f"«Algunos no estuvieron a la altura ante {rival}»", [meter("dressing", -4), meter("fans", 2)], "señalar a los culpables")]
                     if result == "Derrota" else
@@ -3147,6 +3486,472 @@ def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | 
                 extra={"event": eid},
             ))
 
+        elif etype == "key_match":
+            kind = _text_field(fields, "kind", 40) or "Derbi"
+            if kind not in EVENT_TYPES["key_match"]["fields"][0]["options"]:
+                kind = "Derbi"
+            rival = _text_field(fields, "rival") or "el rival"
+            stage = _text_field(fields, "stage", 40)
+            stages = _comp_stages(comp)
+            stage = stage if stage in stages else (stages[0] if stages else "")
+            stakes = _stage_stakes(stage) if comp else (2 if kind in ("Final", "Partido por el título", "Partido por la permanencia") else 1)
+            stake_f = STAKES_FACTOR[stakes]
+            where = _where_text(comp, stage)
+            clean = {"kind": kind, "rival": rival, "competition": comp["name"] if comp else None, "stage": stage or None}
+            what = {"Derbi": f"el derbi ante {rival}", "Final": f"la final ante {rival}",
+                    "Eliminatoria de copa": f"la eliminatoria ante {rival}", "Partido por el título": f"el partido por el título ante {rival}",
+                    "Partido por la plaza europea": f"el partido por la plaza europea ante {rival}",
+                    "Partido por la permanencia": f"el partido por la permanencia ante {rival}"}[kind]
+            decisive = (kind != "Derbi" and kind != "Eliminatoria de copa") or stakes >= 3
+            what_full = what + (f" ({where})" if where else "")
+            summary = f"Previo a cita clave: {what_full}"
+            facts = [summary + "."] + ([f"Importancia del partido: {STAKES_WORD[stakes]}."] if where else [])
+            win_promise = _word_promise("derby_win", f"Ganar {what}", due_next, edition, sender="captain", target=rival,
+                                        kept=[meter("fans", 5), meter("dressing", 2)], broken=[meter("fans", -5), meter("dressing", -3)])
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:captain", kind="event_captain", sender="captain",
+                subject=f"Previo: {what}",
+                body=f"Míster, mañana es {what_full} y el grupo lo nota en el ambiente. ¿Qué mensaje quiere que lleven los jugadores al campo?",
+                facts=facts,
+                options=[
+                    option("unidos", "«Esta cita es de todos: salid a por ella»", [meter("dressing", 4), meter("fans", 1)], "motivar al grupo, todos juntos"),
+                    option("ganar", f"«Vamos a ganar a {rival}»", [meter("fans", 2), win_promise], "prometer ganar la cita, ambicioso"),
+                    option("calma", "«Es un partido más: cada uno a lo suyo»", [meter("dressing", 2), meter("board", 1), meter("fans", -1)], "quitar presión con calma"),
+                ],
+                extra={"event": eid},
+            ))
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:press", kind="event_press", sender="press",
+                subject=f"Rueda de prensa previa: {rival}",
+                body=f"Los periodistas le esperan en la previa de la cita ante {rival}{f' ({where})' if where else ''}. La primera pregunta es directa: ¿cómo llega el equipo a esta cita?",
+                facts=facts,
+                options=[
+                    option("respeto", f"«Respeto a {rival}, pero vamos a por todas»", [meter("fans", 2), meter("board", 1)], "respeto al rival con calma"),
+                    option("presion", f"«La presión la tiene {rival}, no nosotros»", [meter("fans", 3), meter("dressing", 1), meter("board", -2)], "devolver la presión al rival, polémico"),
+                    option("nada", "«No voy a hablar de planes antes del partido»", [meter("board", 1), meter("fans", -2)], "no hacer declaraciones"),
+                ],
+                extra={"event": eid},
+            ))
+            if decisive:
+                msgs.append(_message(
+                    ctx, key=f"ev:{eid}:board", kind="event_board", sender="president",
+                    subject=f"La junta, pendiente de la cita ante {rival}",
+                    body=f"La directiva sigue de cerca {what_full}: hay mucho en juego para el club. ¿Qué necesita de nosotros y qué podemos esperar?",
+                    facts=facts,
+                    options=[
+                        option("confiar", "«Confíen en el grupo: lo tenemos»", [meter("board", 2), meter("dressing", 1)], "pedir confianza en el grupo"),
+                        option("refuerzo", "«Si quieren que lo ganemos, necesito un refuerzo»", [_budget_effect(state, 0.03), meter("board", -3)], "pedir dinero antes de la cita"),
+                        option("yo", "«Si falla, la responsabilidad es mía»", [meter("board", 4), meter("dressing", -1)], "asumir la responsabilidad"),
+                    ],
+                    extra={"event": eid},
+                ))
+
+        elif etype == "big_result":
+            kind = _text_field(fields, "kind", 40) or "Goleada a favor"
+            if kind not in EVENT_TYPES["big_result"]["fields"][0]["options"]:
+                kind = "Goleada a favor"
+            rival = _text_field(fields, "rival") or "el rival"
+            score = _text_field(fields, "score", 10)
+            clean = {"kind": kind, "rival": rival, "score": score}
+            good = kind in ("Goleada a favor", "Remontada épica")
+            effects = {"Goleada a favor": [meter("fans", 5), meter("dressing", 3)],
+                       "Remontada épica": [meter("fans", 8), meter("dressing", 5)],
+                       "Goleada en contra": [meter("fans", -6), meter("board", -3), meter("dressing", -2)],
+                       "Se nos escapó la ventaja": [meter("fans", -4), meter("dressing", -3), meter("board", -1)]}[kind]
+            score_txt = f" ({score})" if score else ""
+            what = {"Goleada a favor": f"la goleada a {rival}", "Remontada épica": f"la remontada ante {rival}",
+                    "Goleada en contra": f"la goleada sufrida ante {rival}", "Se nos escapó la ventaja": f"el empate o derrota ante {rival} tras ir ganando"}[kind]
+            summary = f"{kind} ante {rival}" + (f" {score}" if score else "")
+            facts = [summary + "."]
+            if good:
+                msgs.append(_message(
+                    ctx, key=f"ev:{eid}:press", kind="event_press", sender="press",
+                    subject=f"{'Remontada' if kind == 'Remontada épica' else 'Goleada'} ante {rival}",
+                    body=f"Un resultado así no se ve todos los días: {what}{score_txt}. La prensa le pregunta qué significa para el equipo.",
+                    facts=facts,
+                    options=[
+                        option("humildad", "«Un gran día, pero la liga es larga»", [meter("dressing", 2), meter("board", 1)], "humildad, pies en el suelo"),
+                        option("afición", "«Esto es para nuestra afición»", [meter("fans", 3)], "dedicárselo a la afición"),
+                        option("sueño", "«Con este equipo podemos soñar con más»", [meter("fans", 2), meter("board", -1)], "subir el listón, ambicioso"),
+                    ],
+                    extra={"event": eid},
+                ))
+                msgs.append(_message(
+                    ctx, key=f"ev:{eid}:captain", kind="event_captain", sender="captain",
+                    subject="El vestuario, por las nubes",
+                    body=f"Míster, el grupo está desatado después de {what}. ¿Cómo quiere que gestionemos este momento?",
+                    facts=facts,
+                    options=[
+                        option("libre", "«Os habéis ganado un día libre»", [meter("dressing", 3), meter("board", -1)], "dar un día libre"),
+                        option("prima", "«Habrá una prima para el grupo»", [meter("dressing", 4), _bonus_effect(state, 0.01)], "prima para el vestuario"),
+                        option("seguir", "«Mañana se vuelve a trabajar como siempre»", [meter("dressing", -1), meter("board", 2)], "exigir seguir trabajando"),
+                    ],
+                    extra={"event": eid},
+                ))
+            else:
+                msgs.append(_message(
+                    ctx, key=f"ev:{eid}:press", kind="event_press", sender="press",
+                    subject=f"Golpe ante {rival}",
+                    body=f"Duele: {what}{score_txt}. La prensa le espera con una pregunta incómoda: ¿qué ha fallado?",
+                    facts=facts,
+                    options=[
+                        option("culpa", "«La responsabilidad es mía»", [meter("board", 2), meter("dressing", 2), meter("fans", -1)], "autocrítica: asumir la culpa"),
+                        option("analizar", f"«Hay que analizar qué falló ante {rival}»", [meter("board", 1), meter("fans", -2)], "analizar con calma"),
+                        option("jugadores", "«Los jugadores no han estado a la altura»", [meter("dressing", -4), meter("fans", 2)], "señalar a los jugadores, polémico"),
+                    ],
+                    extra={"event": eid},
+                ))
+                msgs.append(_message(
+                    ctx, key=f"ev:{eid}:captain", kind="event_captain", sender="captain",
+                    subject="El vestuario, tocado",
+                    body=f"Míster, el grupo ha quedado muy tocado después de {what}. Necesitamos saber cómo seguimos.",
+                    facts=facts,
+                    options=[
+                        option("charla", "«Charla a solas con el grupo»", [meter("dressing", 4), meter("board", -1)], "dialogar con el grupo"),
+                        option("trabajo", "«Doble sesión mañana: toca trabajar»", [meter("dressing", -2), meter("board", 2)], "exigir más trabajo"),
+                        option("descanso", "«Dos días libres para despejar la cabeza»", [meter("dressing", 3), meter("fans", -1), meter("board", -1)], "dar días libres para despejar"),
+                    ],
+                    extra={"event": eid},
+                ))
+
+        elif etype == "discipline":
+            player = _event_player(ctx, fields)
+            name = player["name"]
+            kind = _text_field(fields, "kind", 50) or "Roja directa"
+            if kind not in EVENT_TYPES["discipline"]["fields"][1]["options"]:
+                kind = "Roja directa"
+            clean = {"player": str(player["id"]), "playerName": name, "kind": kind}
+            key_player = player.get("role") in ROLES_STAR
+            effects = [meter("dressing", -2)] if kind in ("Discusión con el míster", "Salida nocturna o falta de disciplina") else [meter("fans", -1)]
+            what = {"Roja directa": f"la roja directa de {name}", "Sanción larga": f"la sanción larga de {name}",
+                    "Discusión con el míster": f"la discusión de {name} con usted",
+                    "Salida nocturna o falta de disciplina": f"la falta de disciplina de {name}"}[kind]
+            summary = f"{kind}: {name}"
+            facts = [summary + ".", f"{name}: {player.get('positions')}, media {player.get('overall')}, {player.get('role') or 'sin rol'}."]
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:captain", kind="event_captain", sender="captain",
+                subject=f"{name}: ¿qué hacemos?",
+                body=f"Míster, en el vestuario no se habla de otra cosa que de {what}. El grupo espera que se tome una decisión. ¿Qué piensa hacer con {name}?",
+                facts=facts,
+                options=[
+                    option("castigo", f"Castigar a {name}: al banquillo unos partidos", [meter("board", 2), meter("fans", 1),
+                           _word_promise("bench", f"Sentar a {name} unos partidos", due_next, edition, sender="captain", player=player,
+                                         kept=[meter("board", 2)], broken=[meter("dressing", -3)])], "castigar y sentar al jugador"),
+                    option("perdonar", f"Hablar con {name} y darle otra oportunidad", [meter("dressing", 2), meter("board", -1)], "dialogar y perdonar con calma"),
+                    option("publico", f"Defender a {name} en público", [meter("fans", 2), meter("dressing", 3), meter("board", -3)], "defender al jugador, polémico"),
+                ],
+                extra={"event": eid, "player": {"id": str(player["id"]), "name": name}},
+            ))
+            if key_player:
+                msgs.append(_message(
+                    ctx, key=f"ev:{eid}:board", kind="event_board", sender="president",
+                    subject=f"La junta, preocupada por {name}",
+                    body=f"{name} es una pieza importante y {what} no ha pasado desapercibido en el palco. ¿Qué medidas piensa tomar para que no se repita?",
+                    facts=facts,
+                    options=[
+                        option("multa", f"Multa ejemplar a {name}", [meter("board", 4), meter("dressing", -3), _mood_effect(player, "unhappy", "Multa tras un episodio de indisciplina")], "multar al jugador, mano dura"),
+                        option("puertas", "Se resuelve de puertas adentro", [meter("board", -1), meter("dressing", 2)], "resolverlo dentro del vestuario"),
+                        option("aviso", f"Es el último aviso para {name}", [meter("board", 3), meter("dressing", 1), _mood_effect(player, "unhappy", "Último aviso por indisciplina")], "dar un último aviso"),
+                    ],
+                    extra={"event": eid, "player": {"id": str(player["id"]), "name": name}},
+                ))
+
+        elif etype == "youth_debut":
+            player = _event_player(ctx, fields)
+            name = player["name"]
+            # Varias cosas a la vez («A|B|C»); también vale un solo «kind» antiguo.
+            raw_kinds = _text_field(fields, "kinds", 400) or _text_field(fields, "kind", 40)
+            kinds = [k for k in dict.fromkeys(x.strip() for x in raw_kinds.split("|")) if k in BRILLO_OPTIONS] or ["Debut con el primer equipo"]
+            n = len(kinds)
+            boost = min(n - 1, 4)  # cuanto más se acumula, más exaltación
+            group = ages.age_group(player.get("age"))  # clasificación interna: no se enseña en el formulario
+            status = _text_field(fields, "status", 20)
+            status = status if status in ESTADOS else "Habitual"
+            clean = {"player": str(player["id"]), "playerName": name, "kinds": "|".join(kinds), "kind": kinds[0], "count": n, "ageGroup": group, "status": status}
+            effects = [meter("fans", 3 + 2 * boost)] + ([meter("dressing", boost)] if boost else [])
+            noun = {"Debut con el primer equipo": "su debut con el primer equipo", "Primer gol": "su primer gol", "Gran actuación": "su gran actuación",
+                    "Asistencia decisiva": "su asistencia decisiva", "Gol decisivo": "su gol decisivo", "Hombre del partido": "su premio de hombre del partido",
+                    "Hito o récord personal": "su hito personal", "Llamada de su selección": "su llamada con la selección"}
+            parts = [noun[k] for k in kinds]
+            what = parts[0] if n == 1 else ", ".join(parts[:-1]) + " y " + parts[-1]
+            verb = ["ilusiona", "deslumbra", "enloquece", "desata"][min(n, 4) - 1]
+            heat = ["", " La grada está entusiasmada.", " La grada está en éxtasis.", " La grada está desatada: es una noche para recordar."][min(n, 4) - 1]
+            summary = f"{' + '.join(kinds)}: {name}"
+            facts = [summary + ".", f"{name}: {player.get('positions')}, {player.get('age')} años, media {player.get('overall')}, potencial {player.get('potential')}.",
+                     f"Exaltación: {['normal', 'alta', 'muy alta', 'enorme'][min(n, 4) - 1]} ({n} {'motivo' if n == 1 else 'motivos'})."]
+            end_due = {"offset": g["seasonOffset"], "moment": "end"}
+            minutes = _promise_effect("minutes", f"Dar minutos a {name}", due_next, edition, player=player,
+                                      kept=[meter("dressing", 3), meter("fans", 2)], broken=[meter("dressing", -4)])
+            renew = _promise_effect("renew", f"Renovar a {name}", end_due, edition, player=player,
+                                    kept=[meter("dressing", 3)], broken=[meter("dressing", -5)])
+            if group in ("muy_joven", "joven"):
+                subject = f"{name} {verb} a la grada"
+                body = f"Hoy se habla de {name}: {what}. La grada pide verle más.{heat} ¿Qué papel va a tener a partir de ahora?"
+                fans_opts = [
+                    option("minutos", f"«{name} tendrá minutos»", [meter("fans", 2), minutes], "prometer minutos al joven, ambicioso"),
+                    option("pies", f"«{name} es muy joven: con calma»", [meter("dressing", 2), meter("board", 1)], "paciencia con el joven, con calma"),
+                    option("cantera", f"«{name} demuestra que la cantera funciona»", [meter("fans", 3), meter("board", 1), meter("dressing", -1)], "reivindicar la cantera"),
+                ]
+                agent_body = f"Represento a {name}. Después de {what}, su familia y yo queremos saber con qué planes cuenta el club para él."
+                agent_opts = [
+                    option("renovar", "Hablar de una renovación con mejora", [meter("dressing", 2), renew], "prometer una renovación"),
+                    option("ceder", "Cederlo para que sume minutos", [meter("board", 1),
+                           _promise_effect("loan", f"Ceder a {name}", due_next, edition, player=player, kept=[meter("board", 2)], broken=[meter("dressing", -2)])], "cederle para que juegue"),
+                    option("trabajar", "Que siga trabajando sin ruido", [meter("dressing", 1), meter("fans", -1)], "pedir calma al entorno"),
+                ]
+            elif group == "adulto":
+                subject = f"{name} {verb} a la grada"
+                body = f"Hoy se habla de {name}: {what}.{heat} ¿Qué papel tiene en este equipo?"
+                fans_opts = [
+                    option("fijo", f"«{name} se ha ganado ser pieza fija»", [meter("fans", 2), minutes], "prometer minutos, ambicioso"),
+                    option("sin_ruido", f"«{name} sigue haciendo su trabajo, sin ruido»", [meter("dressing", 2), meter("board", 1)], "sin estridencias, con calma"),
+                    option("fondo", f"«{name} es la prueba de que esta plantilla tiene fondo»", [meter("fans", 3), meter("board", 1)], "elogiar a la plantilla"),
+                ]
+                agent_body = f"Represento a {name}. Tras {what}, está en un gran momento y quiere saber qué le ofrece el club."
+                agent_opts = [
+                    option("mejorar", "Mejorar su contrato", [meter("dressing", 2), meter("board", -1), renew], "prometer una renovación con mejora"),
+                    option("ofertas", "Escuchar ofertas si llegan", [meter("board", 1), meter("dressing", -1)], "escuchar ofertas con calma"),
+                    option("calma", "Que siga a lo suyo", [meter("dressing", 1), meter("fans", -1)], "pedir calma al entorno"),
+                ]
+            elif group == "veterano":
+                subject = f"{name} {verb} a la grada: el oficio manda"
+                body = f"Hoy se habla de {name}: {what}. La grada se rinde a su veteranía.{heat} ¿Qué le dice a la gente?"
+                fans_opts = [
+                    option("alma", f"«{name} es el alma de este vestuario»", [meter("dressing", 3), meter("fans", 2)], "elogiar al veterano"),
+                    option("minutos", f"«{name} seguirá teniendo minutos mientras rinda»", [meter("fans", 1), minutes], "prometer minutos mientras rinda"),
+                    option("mentor", f"«{name} está enseñando a los jóvenes»", [meter("fans", 2), meter("dressing", 1), meter("board", 1)], "reivindicar su papel de mentor"),
+                ]
+                agent_body = f"Represento a {name}. Tras {what}, a su edad sigue rindiendo y quiere tranquilidad: ¿qué futuro le espera aquí?"
+                agent_opts = [
+                    option("renovar", "Renovar un año más", [meter("dressing", 2), renew], "prometer una renovación de un año"),
+                    option("mentor", "Darle un papel de mentor", [meter("dressing", 2), meter("board", -1)], "darle un papel de mentor"),
+                    option("decidir", "Dejarle decidir cuándo se va", [meter("dressing", 1), meter("fans", -1)], "dejarle decidir su salida"),
+                ]
+            else:  # leyenda
+                subject = f"{name}, una leyenda que {verb} a la grada"
+                body = f"Hoy se habla de {name}: {what}. La grada está rendida a un mito.{heat} ¿Cómo quiere que el club lo reconozca?"
+                fans_opts = [
+                    option("homenaje", f"«{name} merece un homenaje en el campo»", [meter("fans", 4), meter("dressing", 1), meter("board", -1)], "homenaje público"),
+                    option("historia", f"«{name} ya es historia del club»", [meter("fans", 3), meter("board", 1)], "reconocer su legado"),
+                    option("ritmo", f"«{name} jugará mientras rinda»", [meter("dressing", 1), meter("fans", 1), meter("board", 1)], "juega mientras rinda, con calma"),
+                ]
+                agent_body = f"Represento a {name}. Tras {what}, es ya una leyenda; piensa en su despedida y en su futuro en el club."
+                agent_opts = [
+                    option("renovar", "Renovación año a año hasta que él decida", [meter("dressing", 2), renew], "renovar año a año"),
+                    option("futuro", "Preparar su futuro en el club tras la retirada", [meter("fans", 2), meter("board", 1)], "ofrecerle un futuro en el club"),
+                    option("dosificar", "Dosificar sus minutos para cuidarle", [meter("dressing", -1), meter("board", 1)], "dosificar sus minutos"),
+                ]
+            fans_opts, agent_opts, st_f = _apply_status(status, True, name, player, due_next, edition, fans_opts, agent_opts)
+            effects = _scale_effects(effects, st_f)
+            facts.append(f"Situación en los últimos partidos: {ESTADO_FRASE[status]}.")
+            body += f" Últimamente es {ESTADO_FRASE[status]}."
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:fans", kind="event_fans", sender="fans", subject=subject, body=body, facts=facts, options=fans_opts,
+                extra={"event": eid, "player": {"id": str(player["id"]), "name": name}},
+            ))
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:agent", kind="event_agent", sender="agent", subject=f"El entorno de {name}", body=agent_body, facts=facts, options=agent_opts,
+                extra={"event": eid, "player": {"id": str(player["id"]), "name": name}},
+            ))
+
+        elif etype == "bad_form":
+            player = _event_player(ctx, fields)
+            name = player["name"]
+            raw_kinds = _text_field(fields, "kinds", 400)
+            kinds = [k for k in dict.fromkeys(x.strip() for x in raw_kinds.split("|")) if k in MALA_OPTIONS] or ["Actuación muy floja"]
+            n = len(kinds)
+            boost = min(n - 1, 4)  # cuantas más cosas malas, más enfado
+            group = ages.age_group(player.get("age"))
+            status = _text_field(fields, "status", 20)
+            status = status if status in ESTADOS else "Habitual"
+            clean = {"player": str(player["id"]), "playerName": name, "kinds": "|".join(kinds), "kind": kinds[0], "count": n, "ageGroup": group, "status": status}
+            effects = [meter("fans", -(3 + 2 * boost))] + ([meter("dressing", -boost)] if boost else [])
+            noun = {"Debut para olvidar": "su debut para olvidar", "Error que cuesta el partido": "su error que cuesta el partido",
+                    "Penalti fallado": "su penalti fallado", "Actuación muy floja": "su actuación muy floja", "Autogol": "su autogol",
+                    "Ocasiones claras falladas": "las ocasiones claras que ha fallado", "Pitada de la grada": "la pitada de la grada"}
+            parts = [noun[k] for k in kinds]
+            what = parts[0] if n == 1 else ", ".join(parts[:-1]) + " y " + parts[-1]
+            verb = ["decepciona", "indigna", "enfurece", "hunde"][min(n, 4) - 1]
+            heat = ["", " La grada está molesta.", " La grada está muy enfadada.", " La grada está furiosa: se pide una explicación."][min(n, 4) - 1]
+            summary = f"{' + '.join(kinds)}: {name}"
+            facts = [summary + ".", f"{name}: {player.get('positions')}, {player.get('age')} años, media {player.get('overall')}, {player.get('role') or 'sin rol'}.",
+                     f"Enfado: {['normal', 'alto', 'muy alto', 'enorme'][min(n, 4) - 1]} ({n} {'motivo' if n == 1 else 'motivos'})."]
+            bench = _word_promise("bench", f"Sentar a {name} unos partidos", due_next, edition, sender="captain", player=player,
+                                  kept=[meter("board", 1)], broken=[meter("dressing", -3)])
+            minutes = _promise_effect("minutes", f"Dar minutos a {name}", due_next, edition, player=player,
+                                      kept=[meter("dressing", 3)], broken=[meter("dressing", -4)])
+            subject = f"{name} {verb} a la grada"
+            if group in ("muy_joven", "joven"):
+                body = f"Hoy se habla de {name}: {what}.{heat} ¿Qué le dice a la gente?"
+                fans_opts = [
+                    option("apoyo", f"«{name} es joven y aprenderá: tiene todo mi apoyo»", [meter("dressing", 3), meter("fans", -1)], "apoyar al joven, con calma"),
+                    option("banquillo", f"«{name} descansará unos partidos»", [meter("fans", 2), meter("dressing", -2), bench], "sentarlo unos partidos"),
+                    option("dia", "«Un mal día lo tiene cualquiera»", [meter("fans", 1), meter("dressing", 1)], "quitar importancia con calma"),
+                ]
+                agent_body = f"Represento a {name}. Después de {what}, la familia está preocupada y quiere saber cómo piensa tratarle el club."
+                agent_opts = [
+                    option("minutos", f"«Seguirá teniendo minutos»", [meter("dressing", 2), minutes], "prometer minutos para recuperar confianza"),
+                    option("ceder", "Cederlo para que gane confianza", [meter("board", 1),
+                           _promise_effect("loan", f"Ceder a {name}", due_next, edition, player=player, kept=[meter("board", 2)], broken=[meter("dressing", -2)])], "cederle para que juegue"),
+                    option("calma", "Pedir calma: es parte de aprender", [meter("dressing", 1), meter("fans", -1)], "pedir calma al entorno"),
+                ]
+            elif group == "adulto":
+                body = f"Hoy se habla de {name}: {what}.{heat} ¿Qué espera de él a partir de ahora?"
+                fans_opts = [
+                    option("apoyo", f"«{name} se levantará: confío en él»", [meter("dressing", 3), meter("fans", -1)], "apoyar al jugador, con calma"),
+                    option("banquillo", f"«{name} se queda fuera unos partidos»", [meter("fans", 2), meter("dressing", -2), bench], "sentarlo unos partidos"),
+                    option("exigir", "«A este nivel se exige más»", [meter("board", 2), meter("dressing", -2), meter("fans", 1)], "exigirle más, mano dura"),
+                ]
+                agent_body = f"Represento a {name}. Tras {what}, está tocado y quiere saber si el club sigue contando con él."
+                agent_opts = [
+                    option("hablar", "Hablar a solas con él", [meter("dressing", 2)], "dialogar con calma"),
+                    option("titular", "Garantizarle que seguirá siendo titular", [meter("dressing", 2), minutes], "prometer minutos"),
+                    option("ofertas", "«Si no está a gusto, escuchamos ofertas»", [meter("board", 1), meter("dressing", -2)], "abrirle la puerta, mano dura"),
+                ]
+            elif group == "veterano":
+                body = f"Hoy se habla de {name}: {what}. Algunos ya dudan de su veteranía.{heat} ¿Qué responde?"
+                fans_opts = [
+                    option("apoyo", f"«Un veterano como {name} sabe levantarse»", [meter("dressing", 3), meter("fans", -1)], "apoyar al veterano, con calma"),
+                    option("descanso", f"«{name} descansará para recuperar sensaciones»", [meter("dressing", 1), meter("board", 1), meter("fans", -1)], "darle descanso con calma"),
+                    option("relevo", "«Es hora de pensar en el relevo»", [meter("board", 2), meter("dressing", -3), meter("fans", 1)], "plantear el relevo, polémico"),
+                ]
+                agent_body = f"Represento a {name}. Tras {what}, siente que se cuestiona su trayectoria y pide respeto."
+                agent_opts = [
+                    option("respeto", "Pedir respeto para su trayectoria", [meter("dressing", 2), meter("fans", -1)], "defender su trayectoria"),
+                    option("descanso", "Darle descanso para recuperarse", [meter("dressing", 1), meter("board", 1)], "darle descanso con calma"),
+                    option("salida", "Abrirle la puerta si quiere irse", [meter("board", 1), meter("dressing", -2)], "abrirle la puerta, mano dura"),
+                ]
+            else:  # leyenda
+                subject = f"{name}, una leyenda, {verb} a la grada"
+                body = f"Hoy se habla de {name}: {what}. Duele ver así a un mito.{heat} ¿Cómo lo maneja?"
+                fans_opts = [
+                    option("derecho", f"«{name} se ha ganado el derecho a fallar»", [meter("fans", 2), meter("dressing", 2), meter("board", -1)], "defender al mito"),
+                    option("descanso", f"«Le daremos descanso: {name} ya ha dado mucho»", [meter("dressing", 1), meter("board", 1), meter("fans", -1)], "darle descanso con calma"),
+                    option("retirada", f"«Es hora de hablar de la retirada de {name}»", [meter("board", 2), meter("fans", -3), meter("dressing", -2)], "plantear su retirada, polémico"),
+                ]
+                agent_body = f"Represento a {name}. Tras {what}, es una leyenda y no quiere una despedida así."
+                agent_opts = [
+                    option("calma", "Pedir calma: es una leyenda", [meter("dressing", 2), meter("fans", -1)], "pedir calma y respeto"),
+                    option("despedida", "Preparar una despedida con honor", [meter("fans", 2), meter("board", 1)], "preparar una despedida con honor"),
+                    option("seguir", "Seguirá hasta que él decida", [meter("dressing", 2), meter("board", -1)], "dejarle decidir cuándo retirarse"),
+                ]
+            fans_opts, agent_opts, st_f = _apply_status(status, False, name, player, due_next, edition, fans_opts, agent_opts)
+            effects = _scale_effects(effects, st_f)
+            facts.append(f"Situación en los últimos partidos: {ESTADO_FRASE[status]}.")
+            body += f" Últimamente es {ESTADO_FRASE[status]}."
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:fans", kind="event_fans", sender="fans", subject=subject, body=body, facts=facts, options=fans_opts,
+                extra={"event": eid, "player": {"id": str(player["id"]), "name": name}},
+            ))
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:agent", kind="event_agent", sender="agent", subject=f"El entorno de {name}", body=agent_body, facts=facts, options=agent_opts,
+                extra={"event": eid, "player": {"id": str(player["id"]), "name": name}},
+            ))
+
+        elif etype == "rumor":
+            player = _event_player(ctx, fields)
+            name = player["name"]
+            kind = _text_field(fields, "kind", 40) or "Un grande pregunta por él"
+            if kind not in EVENT_TYPES["rumor"]["fields"][1]["options"]:
+                kind = "Un grande pregunta por él"
+            club = _text_field(fields, "club")
+            club_txt = f" ({club})" if club else ""
+            club_wish = f" y que le interesa {club}" if club else ""
+            club_tempt = f" mientras {club} le tienta" if club else ""
+            clean = {"player": str(player["id"]), "playerName": name, "kind": kind, "club": club}
+            summary = f"Rumor sobre {name}: {kind.lower()}" + (f" ({club})" if club else "")
+            facts = [summary + ".", f"{name}: {player.get('positions')}, {player.get('age')} años, media {player.get('overall')}, {player.get('role') or 'sin rol'}, contrato {player.get('contract') or '?'}."]
+            end_due = {"offset": g["seasonOffset"], "moment": "end"}
+            renew = _promise_effect("renew", f"Renovar a {name}", end_due, edition, player=player,
+                                    kept=[meter("dressing", 4)], broken=[meter("dressing", -5)])
+            if kind == "Un grande pregunta por él":
+                subject = f"Un club pregunta por {name}"
+                body = f"Le escribo por {name}. Un club{club_txt} ha preguntado por él y a mi representado le seduce la idea. ¿Qué le digo?"
+                options = [
+                    option("intocable", f"«{name} es intocable»", [meter("dressing", 3), meter("fans", 3), meter("board", -2),
+                           _rule_effect("no_sell", player, due_next, edition)], "declararlo intocable, sin venderlo"),
+                    option("escuchar", "«Escucharemos ofertas, si son buenas»", [meter("board", 3), meter("fans", -2), meter("dressing", -1)], "escuchar ofertas con calma"),
+                    option("renovar", "Blindarle con una renovación", [meter("dressing", 2), renew], "prometer una renovación"),
+                ]
+            elif kind == "Quiere salir":
+                subject = f"{name} quiere salir"
+                body = f"{name} me ha dicho que quiere cambiar de aires{club_wish}. Necesito saber qué piensa hacer el club."
+                options = [
+                    option("retener", f"Retenerle: «Cuento contigo, {name}»", [meter("dressing", 2), meter("board", 1),
+                           _promise_effect("minutes", f"Dar minutos a {name}", due_next, edition, player=player,
+                                           kept=[meter("dressing", 3)], broken=[meter("dressing", -5)])], "retenerle prometiendo minutos"),
+                    option("vender", "Buscarle una salida", [meter("board", 2), meter("dressing", -2),
+                           _promise_effect("sell", f"Vender a {name}", due_next, edition, player=player,
+                                           kept=[meter("board", 3)], broken=[meter("dressing", -3)])], "buscarle una salida"),
+                    option("firme", "«Tiene contrato y se queda»", [meter("board", 2), meter("dressing", -3),
+                           _mood_effect(player, "wants_out", "Le obligan a quedarse")], "mano dura: se queda, polémico"),
+                ]
+            elif kind == "No sabe si quiere renovar":
+                subject = f"{name} no sabe si quiere renovar"
+                body = (f"Le escribo por {name}. Su contrato termina en {player.get('contract') or 'breve'} y todavía no sabe si quiere renovar{club_tempt}. "
+                        "No quiero que se alargue: ¿qué le digo?")
+                options = [
+                    option("ofrecer", "Ofrecerle ya una renovación", [meter("dressing", 2), meter("board", -1), renew], "prometer una renovación sin esperar"),
+                    option("tiempo", "«Decide con calma, sin prisa»", [meter("dressing", 1), meter("board", 1), meter("fans", -1),
+                           _chain_effect(due_next, edition, "agent", f"{name} ya ha decidido",
+                                         f"Hace un tiempo le dijo a {name} que decidiese con calma si renovaba. Se acerca el cierre y necesita una respuesta. ¿Qué le propone?",
+                                         [f"Decisión anterior: dejar que {name} decida con calma si renueva."],
+                                         [option("renovar", "Renovar ahora", [meter("dressing", 2), renew], "prometer una renovación"),
+                                          option("plazo", "Último plazo: o renueva o se vende", [meter("board", 2), meter("dressing", -2)], "dar un ultimátum"),
+                                          option("libre", "Que se vaya libre al final", [meter("board", 1), meter("dressing", -2), meter("fans", -1)], "dejarle marchar libre")])],
+                           "darle tiempo para decidir con calma"),
+                    option("plazo", "«Tienes hasta el cierre para decidir»", [meter("board", 2), meter("dressing", -2)], "ponerle un plazo, mano dura"),
+                ]
+            else:
+                subject = f"{name} pide un contrato mejor"
+                body = f"Le escribo por {name}. Siente que su contrato no refleja lo que aporta y espera una mejora{club_tempt}. ¿Qué respuesta le doy?"
+                options = [
+                    option("mejorar", "Mejorar su contrato", [meter("dressing", 3), meter("board", -2), renew], "prometer una renovación con mejora"),
+                    option("esperar", "«Hablaremos al acabar la temporada»", [meter("board", 1), meter("dressing", -1),
+                           _mood_effect(player, "unhappy", "Le dieron largas con el contrato")], "darle largas con calma"),
+                    option("jerarquia", "«Aquí nadie cobra por encima de la jerarquía»", [meter("board", 3), meter("dressing", -3)], "mano dura con los sueldos"),
+                ]
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:agent", kind="event_agent", sender="agent", subject=subject, body=body, facts=facts, options=options,
+                extra={"event": eid, "player": {"id": str(player["id"]), "name": name}},
+            ))
+
+        elif etype == "referee":
+            kind = _text_field(fields, "kind", 50) or "Gol anulado o penalti no pitado"
+            if kind not in EVENT_TYPES["referee"]["fields"][0]["options"]:
+                kind = "Gol anulado o penalti no pitado"
+            rival = _text_field(fields, "rival") or "el rival"
+            clean = {"kind": kind, "rival": rival}
+            what = {"Gol anulado o penalti no pitado": f"el gol anulado o el penalti no pitado ante {rival}",
+                    "Expulsión injusta": f"la expulsión injusta ante {rival}",
+                    "Sospecha de favoritismo": f"las sospechas de favoritismo arbitral ante {rival}"}[kind]
+            summary = f"Polémica arbitral ante {rival}: {kind.lower()}"
+            facts = [summary + "."]
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:press", kind="event_press", sender="press",
+                subject=f"Polémica arbitral ante {rival}",
+                body=f"Hoy todos comentan {what}. Los periodistas le piden su opinión sobre el arbitraje.",
+                facts=facts,
+                options=[
+                    option("queja", "«El arbitraje nos ha perjudicado»", [meter("fans", 3), meter("board", -2)], "quejarse del arbitraje, polémico"),
+                    option("respeto", "«Respeto al árbitro: miremos nuestros errores»", [meter("board", 2), meter("dressing", 1), meter("fans", -1)], "respetar al árbitro con calma"),
+                    option("callar", "«Prefiero no decir lo que pienso»", [meter("fans", 1), meter("board", -1)], "no hacer declaraciones"),
+                ],
+                extra={"event": eid},
+            ))
+            msgs.append(_message(
+                ctx, key=f"ev:{eid}:board", kind="event_board", sender="president",
+                subject="La federación pide explicaciones",
+                body=f"Tras {what}, la federación ha pedido explicaciones al club. La junta quiere saber cómo piensa manejarlo.",
+                facts=facts,
+                options=[
+                    option("queja", "Mantener la calma y presentar una queja formal", [meter("board", 2), meter("fans", 1)], "queja formal con calma"),
+                    option("plantar", "«No retiro nada de lo dicho»", [meter("fans", 2), meter("board", -4)], "mantener la polémica"),
+                    option("club", "Dejar que lo gestione el club", [meter("board", 1), meter("dressing", -1)], "dejar el asunto al club"),
+                ],
+                extra={"event": eid},
+            ))
+
         else:  # other
             text = _text_field(fields, "text", 300)
             if not text:
@@ -3168,6 +3973,11 @@ def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | 
                 ],
                 extra={"event": eid},
             ))
+
+        # Lo que se juega (competición y momento) pesa en las respuestas del derbi y de la cita clave.
+        if etype in ("derby", "key_match") and locals().get("stake_f", 1) != 1:
+            for m in msgs:
+                m["options"] = [{**o, "effects": _scale_effects(o["effects"], stake_f)} for o in m["options"]]
 
         # Voces: cada mensaje es la pregunta de un interlocutor concreto, con respuestas realistas
         # (banco de plantillas con rotación). Después del primero, el resto llega en secuencia:
@@ -3201,6 +4011,9 @@ def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | 
             _apply_voice(state, m, _voice_key(etype, clean, m), vdata, f"{eid}:{i}", alt)
         sequence = msgs[1:] + _followups(state, ctx, msgs[-1]["voice"], vdata, eid, single=len(msgs) == 1) if msgs else []
         msgs = msgs[:1]
+        if etype == "derby" and msgs and locals().get("where"):
+            msgs[0]["body"] += f" Se jugaba en {where}."
+            msgs[0]["templateBody"] = msgs[0]["body"]
         if msgs and sequence:
             msgs[0]["sequence"] = sequence
 
@@ -3222,7 +4035,6 @@ def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | 
         }
         state["events"].insert(0, event)
         for m in msgs:
-            m["receiving"] = True  # la bandeja enseña «Recibiendo mensaje…» hasta que la IA (o la plantilla) lo deja listo
             m["templateOptions"] = {o["id"]: o["label"] for o in m["options"]}
             _push(state, m)
         _history(state, f"Suceso: {summary}" + (f" ({', '.join(applied)})" if applied else ""), season=g["season"], window=g["window"], kind="event")
@@ -3231,7 +4043,6 @@ def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | 
         for m in _trigger_meters(state, ctx, edition):
             _push(state, m)
         _store(edition, team, profile, state)
-    _queue_ai(edition, team, profile)
     return {"state": state, "event": event}
 
 
@@ -3252,6 +4063,58 @@ def cancel_promise(edition: int, team: str, profile: str, promise_id: str) -> di
         prom["note"] = "Cancelada por el jugador (sin premio ni castigo)"
         _history(state, f"Promesa cancelada: {prom['text']} (sin premio ni castigo)",
                  season=prom.get("createdSeason") or "", window=prom.get("createdWindow") or "", kind="promise")
+        _store(edition, team, profile, state)
+    return state
+
+
+def close_promise(edition: int, team: str, profile: str, promise_id: str, status: str) -> dict:
+    """Cierra a mano una promesa abierta (cumplida, a medias o incumplida) con su premio o castigo.
+
+    Queda anotada en el cierre que toca (el próximo), así que sale en el capítulo, en el balance de final
+    de temporada y en el resumen igual que si se hubiera comprobado sola."""
+    edition, team = int(edition), team.strip()
+    status = {"kept": "kept", "partial": "partial", "broken": "broken"}.get(status or "")
+    if not status:
+        raise ValueError("Elige si la promesa se cumplió, se cumplió a medias o no se cumplió")
+    with _LOCK:
+        state = load(edition, team, profile)
+        if not state:
+            raise ValueError("La bandeja todavía no existe en esta partida")
+        prom = next((p for p in state["promises"] if p["id"] == promise_id), None)
+        if not prom:
+            raise ValueError("Esa promesa ya no existe")
+        if prom["status"] not in ("open", "asking", "unknown"):
+            raise ValueError("Esa promesa ya está resuelta")
+        ctx = _context(edition, team, profile)
+        g = ctx["game"]
+        closure = next_closure(g["seasonOffset"], g["window"])
+        note = f"La cerraste a mano desde la bandeja ({WORD_STATUS[status]})"
+        if prom["kind"] == "word":
+            _resolve_word(edition, team, profile, state, prom, status, note)
+        else:
+            if status == "kept":
+                effects = prom.get("onKept") or []
+            elif status == "broken":
+                effects = prom.get("onBroken") or []
+            else:  # a medias: la mitad del castigo
+                effects = [meter(e["m"], int(e["d"] / 2) or (-1 if e["d"] < 0 else 1)) for e in prom.get("onBroken") or [] if e.get("t") == "meter"]
+            prom["status"] = status
+            prom["resolvedAt"] = _now()
+            prom["note"] = note
+            prom["applied"] = _apply_effects(edition, team, profile, state, effects, source={"promise": prom["id"]})
+            pl = prom.get("player") or {}
+            if pl.get("id") and prom["kind"] in ("minutes", "renew") and status != "partial" and _in_squad(ctx, str(pl["id"])):
+                _set_mood(state, str(pl["id"]), pl.get("name"), "committed" if status == "kept" else "unhappy",
+                          f"Promesa {WORD_STATUS[status]}: {prom['text']}", {"season": g["season"]})
+            if status != "partial":
+                follow = _followup_for_promise(prom, status == "kept", ctx, state, edition, note)
+                if follow:
+                    _push(state, follow)
+        prom["resolvedClosure"] = closure
+        state["messages"] = [m for m in state["messages"] if not (m.get("kind") == "word_check" and m.get("promise") == prom["id"] and m["status"] == "pending")]
+        _history(state, f"Promesa {WORD_STATUS[status]} (cerrada a mano): {prom['text']}"
+                 + (f" ({', '.join(prom['applied'])})" if prom.get("applied") else ""),
+                 season=g["season"], window=g["window"], kind="promise")
         _store(edition, team, profile, state)
     return state
 
@@ -3292,156 +4155,22 @@ def remove_event(edition: int, team: str, profile: str, event_id: str) -> dict:
 
 
 # --------------------------------------------------------------------------------------
-# Redacción con IA (Ollama): solo texto, nunca efectos
-# --------------------------------------------------------------------------------------
-
-_AI_RUNNING: set[tuple[int, str, str]] = set()
-_AI_GUARD = threading.Lock()
-AI_TIMEOUT_NOTE = "La IA no ha respondido: se mantiene el texto de plantilla."
-AI_EVENT_DEADLINE_SEC = 40  # un suceso no espera más: pasado este tiempo llega con el texto de plantilla
 _SIGNED_NUMBER = re.compile(r"(?<![\d\w])[+\-−]\s?\d")  # «Junta +5», pero no un marcador «0-2»
 
 
-def _event_ai_prompt(msg: dict, team: str, memory: str) -> str:
-    """Suceso: la IA escribe el mensaje con su pregunta y una frase por respuesta, siguiendo la postura que fija el motor."""
-    from .genai import STYLE_RULES
+# --------------------------------------------------------------------------------------
 
-    who = (msg.get("speaker") or msg["senderLabel"]).lower()
-    facts = "\n".join(f"- {f}" for f in msg.get("facts") or [])
-    opts = msg.get("options") or []
-    stances = "\n".join(f'"{i}": {o.get("stance") or o["label"]} (por ejemplo: {o["label"]})' for i, o in enumerate(opts, 1))
-    keys = ", ".join(f'"{i}": "..."' for i in range(1, len(opts) + 1))
-    return f"""Eres {who} del {team} en el modo carrera de FIFA. {STYLE_RULES}
-Hechos (no inventes otros):
-{facts}
-{('Memoria de la partida (puedes aludir a ella si encaja):' + chr(10) + memory) if memory else ''}
-{event_voices.AI_EXAMPLES}
-1) "texto": tu mensaje al entrenador, escrito por ti ({who}) en primera persona y tratándole de usted, de 30 a 60 palabras. Si en los hechos aparece lo que el entrenador respondió antes, reacciona a ello citándolo. Usa los datos concretos de los hechos (rival, ronda, resultado, jugador, meses, puesto, jornadas…). No escribas lo que respondería el entrenador. Termina con UNA pregunta directa al entrenador.
-2) "respuestas": lo que el entrenador te contestaría a esa pregunta, una frase por postura (4 a 18 palabras, en primera persona del entrenador, como hablaría en una rueda de prensa o en el despacho de verdad, con matices y los datos concretos; sin muletillas repetidas). Cada frase debe defender SOLO su postura; si la postura incluye un compromiso con nombres o números, consérvalos. Nada de efectos, medidores ni puntos.
-Posturas:
-{stances}
-Devuelve solo este JSON: {{"asunto": "máx. 9 palabras", "texto": "...", "respuestas": {{{keys}}}}}"""
-
-
-_STOP = {"para", "pero", "como", "este", "esta", "esto", "estos", "estas", "solo", "sobre", "ante", "tras", "desde", "hasta",
-         "todo", "toda", "todos", "nada", "más", "mucho", "muy", "que", "con", "los", "las", "del", "una", "uno", "unos",
-         "porque", "cuando", "donde", "nuestro", "nuestra", "nosotros", "vamos", "hemos", "tenemos", "estamos", "será"}
-
-
-def _stems(text: str) -> set[str]:
-    words = re.findall(r"[a-záéíóúñü]{4,}", (text or "").lower())
-    return {w[:5] for w in words if w not in _STOP}
-
-
-def _match_answers(raw: Any, options: list[dict]) -> list[str] | None:
-    """Comprueba las frases de la IA y las empareja con la postura que les toca (el efecto lo puso el motor).
-
-    Cada frase se compara con las palabras propias de cada respuesta (su postura y su frase de plantilla).
-    Si la IA las desordena se recolocan; si alguna no encaja con ninguna postura, se descarta todo.
-    """
-    from itertools import permutations
-
-    from . import genai
-
-    count = len(options)
-    if isinstance(raw, dict):
-        raw = [raw.get(str(i)) or raw.get(i) for i in range(1, count + 1)]
-    if not isinstance(raw, list) or len(raw) != count:
-        return None
-    texts = []
-    for item in raw:
-        if isinstance(item, dict):
-            item = item.get("texto") or item.get("respuesta") or item.get("text") or ""
-        text = genai.clean_text(str(item or "")).strip().strip('"«»').strip()
-        words = len(text.split())
-        if words < 3 or words > 22 or _SIGNED_NUMBER.search(text) or "medidor" in text.lower():
-            return None
-        if "?" in text:  # el entrenador contesta: una respuesta con pregunta suele ser la IA confundida
-            return None
-        texts.append(text[:140])
-    if len({t.casefold() for t in texts}) != count:
-        return None
-    profiles = [_stems(f"{o.get('stance') or ''} {o['label']}") for o in options]
-    shared = set.intersection(*profiles) if profiles else set()
-    profiles = [p - shared for p in profiles]
-    score = [[len(_stems(t) & p) for p in profiles] for t in texts]
-    ranked = sorted(
-        ((sum(score[a][o] for a, o in enumerate(perm)), perm) for perm in permutations(range(count))),
-        key=lambda x: -x[0],
-    )
-    best_total, best = ranked[0]
-    if any(score[a][o] < 1 for a, o in enumerate(best)):
-        return None
-    if len(ranked) > 1 and ranked[1][0] == best_total:
-        return None  # empate: no está claro qué frase va con qué postura
-    out = [""] * count
-    for a, o in enumerate(best):
-        out[o] = texts[a]
-    return out
-
-
-def _body_leaks_answers(body: str, options: list[dict], answers: list[str]) -> bool:
-    """El mensaje no debe contener la respuesta del entrenador (la IA a veces la copia)."""
-    low = (body or "").casefold()
-    for text in [o["label"] for o in options] + list(answers):
-        core = text.strip("«»\". ").casefold()
-        if len(core) > 12 and core[:40] in low:
-            return True
-    return False
-
-
-def _keeps_facts(body: str, msg: dict) -> bool:
-    """El mensaje de la IA debe conservar los datos que cita la plantilla (rival, jugador, copa, cifras)
-    y, si reacciona a algo que dijo el entrenador, citarlo. Si no, se queda la pregunta del banco."""
-    template = msg.get("templateBody") or msg.get("body") or ""
-    data = msg.get("voiceData") or {}
-    anchors = [str(data.get(k) or "") for k in ("rival", "player", "cup", "count", "months", "left", "pos")]
-    anchors = [a for a in anchors if len(a) >= 1 and a in template]
-    low = (body or "").casefold()
-    if anchors and not any(a.casefold() in low for a in anchors):
-        return False
-    if "«" in template and "«" not in body:
-        return False
-    return True
-
-
-_NAME_RE = re.compile(r"(?<![.!?¿¡«\n]\s)(?<!^)\b([A-ZÁÉÍÓÚÑ][\wáéíóúñü'-]{3,})")
-_NUM_RE = re.compile(r"\d+(?:[.,]\d+)?")
-_NAME_OK = {"Entrenador", "Míster", "Mister", "Usted", "Señor", "Presidente", "Junta"}
-
-
-def _keeps_core(body: str, msg: dict, team: str = "") -> bool:
-    """Mensajes que no son de sucesos (contrato, oferta, balance, retos…): la IA puede cambiar el estilo,
-    no el asunto. Debe conservar el jugador y alguna cifra de la plantilla, y no meter nombres (clubes,
-    jugadores, copas) que no estén en la plantilla ni en los datos del mensaje."""
-    template = msg.get("templateBody") or ""
-    if not template:
-        return True
-    known = " ".join([template, msg.get("subject") or "", " ".join(map(str, msg.get("facts") or [])), team,
-                      str((msg.get("player") or {}).get("name") or "")]).casefold()
-    low = (body or "").casefold()
-    name = str((msg.get("player") or {}).get("name") or "")
-    if name and name in template and name.split()[-1].casefold() not in low:
-        return False
-    nums = set(_NUM_RE.findall(template)) - {"0", "1", "2"}
-    if nums and not any(n in body for n in nums):
-        return False
-    for word in _NAME_RE.findall(body or ""):
-        if word not in _NAME_OK and word.casefold() not in known:
-            return False
-    return True
-
-
+# Ayudante de IA que usa la crónica de la historia (career_story). La Bandeja ya no redacta con IA.
 def _chat_with_deadline(prompt: str, max_tokens: int, deadline: float | None) -> str:
     from . import genai
 
     if not deadline:
-        return genai._ollama_chat(prompt, max_tokens=max_tokens, temperature=0.7)
+        return genai._ollama_chat(prompt, max_tokens=max_tokens, temperature=0.7, background=True)
     box: dict[str, Any] = {}
 
     def run() -> None:
         try:
-            box["raw"] = genai._ollama_chat(prompt, max_tokens=max_tokens, temperature=0.7)
+            box["raw"] = genai._ollama_chat(prompt, max_tokens=max_tokens, temperature=0.7, background=True)
         except Exception as error:  # se informa abajo
             box["error"] = error
 
@@ -3455,183 +4184,6 @@ def _chat_with_deadline(prompt: str, max_tokens: int, deadline: float | None) ->
     return box.get("raw") or ""
 
 
-def _ai_prompt(msg: dict, team: str, memory: str) -> str:
-    from .genai import STYLE_RULES
-
-    facts = "\n".join(f"- {f}" for f in msg.get("facts") or [])
-    opts = "\n".join(f"- {o['label']}" for o in msg.get("options") or [])
-    return f"""Eres {msg['senderLabel'].lower()} en el modo carrera de FIFA y escribes un mensaje breve al entrenador del {team}. {STYLE_RULES}
-Escribe en primera persona, como {msg['senderLabel'].lower()}, y dirígete al entrenador de usted. Tono natural, de 40 a 70 palabras. No enumeres las respuestas ni hables de efectos o medidores.
-Hechos (no inventes otros):
-{facts}
-{('Memoria de la partida (puedes aludir a ella si encaja):' + chr(10) + memory) if memory else ''}
-El entrenador podrá responder con una de estas opciones (no las cites):
-{opts}
-Devuelve un único objeto JSON con las claves "asunto" (máx. 9 palabras) y "texto"."""
-
-
-def write_with_ai(edition: int, team: str, profile: str, message_id: str) -> dict:
-    """Redacta un mensaje con Ollama. Si falla, queda el texto de plantilla."""
-    from . import genai
-
-    state = load(edition, team, profile)
-    msg = next((m for m in (state or {}).get("messages") or [] if m["id"] == message_id), None)
-    if not msg:
-        raise ValueError("Ese mensaje ya no existe")
-    memory = memory_text(state)
-    tone_line = _profile_ai_line(state)
-    if tone_line:
-        memory = f"Tono: {tone_line}\n{memory}"
-    is_event = bool(msg.get("event") or msg.get("voice") or msg.get("followSpec") or msg.get("mids")) and any(o.get("stance") for o in msg.get("options") or [])
-    if is_event:
-        # Prompt corto para que el modelo local llegue a tiempo: solo el tono del entrenador.
-        memory = f"Tono: {tone_line}" if tone_line else ""
-    try:
-        if is_event:
-            deadline = None
-            if msg.get("receiving"):
-                # El límite cuenta desde que se guardó el suceso (un 2.º mensaje no espera el doble).
-                try:
-                    waited = (datetime.now(timezone.utc) - datetime.fromisoformat(msg["createdAt"])).total_seconds()
-                except (KeyError, TypeError, ValueError):
-                    waited = 0.0
-                deadline = AI_EVENT_DEADLINE_SEC - max(0.0, waited)
-                if deadline < 8:
-                    raise TimeoutError(f"Han pasado más de {AI_EVENT_DEADLINE_SEC} s desde el suceso: se usa el texto de plantilla.")
-            raw = _chat_with_deadline(_event_ai_prompt(msg, team, memory), 480, deadline)
-        else:
-            raw = genai._ollama_chat(_ai_prompt(msg, team, memory), max_tokens=260, temperature=0.7)
-        parsed = genai._extract_json(raw)
-        body = genai.clean_text(parsed.get("texto") or parsed.get("text"))
-        subject = genai.clean_text(parsed.get("asunto") or parsed.get("titulo"))
-        if len(body) < 20:
-            raise ValueError("Texto demasiado corto")
-        answers = None
-        if is_event:
-            if "?" not in body:
-                # Si la IA olvida la pregunta, se añade la de la plantilla (las respuestas la contestan).
-                asked = re.findall(r"¿[^?]+\?", msg.get("templateBody") or "")
-                if not asked:
-                    raise ValueError("El mensaje no acaba en una pregunta")
-                body = body.rstrip() + " " + asked[-1]
-            answers = _match_answers(parsed.get("respuestas") or parsed.get("answers"), msg["options"])
-            if not answers:
-                raise ValueError("Las respuestas de la IA no encajan con las posturas del motor")
-            if _body_leaks_answers(body, msg["options"], answers):
-                raise ValueError("La IA escribió la respuesta del entrenador dentro del mensaje")
-            if not _keeps_facts(body, msg):
-                body = msg.get("templateBody") or msg["body"]  # las respuestas de la IA sí valen
-        elif not _keeps_core(body, msg, team):
-            raise ValueError("La IA cambió el asunto o los datos del mensaje: se queda el texto de plantilla.")
-        result = {"body": body[:900], "subject": subject[:90] if subject else None, "answers": answers, "ok": True}
-    except Exception as error:
-        result = {"ok": False, "error": str(error)[:200]}
-    with _LOCK:
-        state = load(edition, team, profile) or state
-        msg = next((m for m in state["messages"] if m["id"] == message_id), None)
-        if msg is not None:
-            if result["ok"]:
-                msg["body"] = result["body"]
-                if result.get("subject") and not result.get("answers"):  # en sucesos se queda el asunto con los datos
-                    msg["aiSubject"] = result["subject"]
-                if result.get("answers") and msg.get("status") == "pending":
-                    msg.setdefault("templateOptions", {o["id"]: o["label"] for o in msg["options"]})
-                    for opt, text in zip(msg["options"], result["answers"]):
-                        opt["label"] = text  # solo la frase: el efecto lo puso el motor y no cambia
-                msg["text"] = {"source": "ai", "ai": "done", "at": _now()}
-            else:
-                msg["text"] = {"source": msg["text"].get("source", "template"), "ai": "failed", "error": result["error"], "at": _now()}
-            msg.pop("receiving", None)
-            _store(edition, team, profile, state)
-    return result
-
-
-def restore_template(edition: int, team: str, profile: str, message_id: str) -> dict:
-    with _LOCK:
-        state = load(edition, team, profile)
-        msg = next((m for m in (state or {}).get("messages") or [] if m["id"] == message_id), None)
-        if not msg:
-            raise ValueError("Ese mensaje ya no existe")
-        msg["body"] = msg.get("templateBody") or msg["body"]
-        msg.pop("aiSubject", None)
-        msg.pop("receiving", None)
-        if msg.get("status") == "pending":
-            for opt in msg["options"]:
-                opt["label"] = (msg.get("templateOptions") or {}).get(opt["id"], opt["label"])
-        msg["text"] = {"source": "template", "ai": "off"}
-        _store(edition, team, profile, state)
-    return state
-
-
-def _queue_ai(edition: int, team: str, profile: str) -> None:
-    key = (int(edition), team, profile)
-    with _AI_GUARD:
-        if key in _AI_RUNNING:
-            return
-        _AI_RUNNING.add(key)
-    threading.Thread(target=_ai_worker, args=key, daemon=True).start()
-
-
-def _ai_worker(edition: int, team: str, profile: str) -> None:
-    from . import genai
-
-    try:
-        status = genai.check_status()
-        ready = bool(status.get("available") and status.get("modelReady"))
-        for _ in range(20):
-            state = load(edition, team, profile)
-            queued = [m for m in (state or {}).get("messages") or [] if (m.get("text") or {}).get("ai") in ("queued", "running")]
-            if not queued:
-                break
-            if not ready:
-                with _LOCK:
-                    state = load(edition, team, profile)
-                    for m in state["messages"]:
-                        if (m.get("text") or {}).get("ai") in ("queued", "running"):
-                            m["text"] = {"source": "template", "ai": "off", "note": "IA local no disponible: texto de plantilla."}
-                            m.pop("receiving", None)
-                    _store(edition, team, profile, state)
-                break
-            # Primero los pendientes de respuesta, del más reciente al más antiguo.
-            # Los sucesos que se están «recibiendo» van antes que nada.
-            queued.sort(key=lambda m: (not m.get("receiving"), m.get("status") != "pending", m.get("createdAt") or ""), reverse=False)
-            target = queued[0]
-            with _LOCK:
-                state = load(edition, team, profile)
-                for m in state["messages"]:
-                    if m["id"] == target["id"]:
-                        m["text"] = {**(m.get("text") or {}), "ai": "running"}
-                _store(edition, team, profile, state)
-            write_with_ai(edition, team, profile, target["id"])
-    except Exception:
-        pass
-    finally:
-        with _AI_GUARD:
-            _AI_RUNNING.discard((int(edition), team, profile))
-        # Un mensaje pudo llegar justo mientras este hilo terminaba: si queda alguno en cola, otra vuelta.
-        try:
-            left = load(edition, team, profile)
-            if any((m.get("text") or {}).get("ai") == "queued" for m in (left or {}).get("messages") or []):
-                _queue_ai(edition, team, profile)
-        except Exception:
-            pass
-
-
-def queue_rewrite(edition: int, team: str, profile: str, message_id: str) -> dict:
-    with _LOCK:
-        state = load(edition, team, profile)
-        msg = next((m for m in (state or {}).get("messages") or [] if m["id"] == message_id), None)
-        if not msg:
-            raise ValueError("Ese mensaje ya no existe")
-        msg["text"] = {**(msg.get("text") or {}), "ai": "queued"}
-        _store(edition, team, profile, state)
-    _queue_ai(int(edition), team.strip(), profile)
-    return state
-
-
-# --------------------------------------------------------------------------------------
-# Vista
-# --------------------------------------------------------------------------------------
 
 def view(edition: int, team: str, profile: str, state: dict | None = None) -> dict:
     edition, team = int(edition), team.strip()
@@ -3640,9 +4192,6 @@ def view(edition: int, team: str, profile: str, state: dict | None = None) -> di
     edited = overlay.load(edition, team, profile)
     offset = int((edited or {}).get("seasonOffset") or 0)
     window = overlay.current_window(edited)
-    ai_busy = (edition, team, profile) in _AI_RUNNING or any(
-        (m.get("text") or {}).get("ai") in ("queued", "running") for m in state["messages"]
-    )
     squad = []
     try:
         token = overlay.set_active((edition, team, profile))
@@ -3667,7 +4216,7 @@ def view(edition: int, team: str, profile: str, state: dict | None = None) -> di
         "season": _season_label(edition, offset), "seasonOffset": offset, "window": window, "windowLabel": WINDOW_LABEL[window],
         "nextClosure": {**next_closure(offset, window), "label": _closure_label(edition, next_closure(offset, window))},
         "meters": [{"key": k, "label": v, "value": int(state["meters"].get(k, 50))} for k, v in METERS.items()],
-        "messages": state["messages"],
+        "messages": [_with_real_effects(m, state["meters"]) for m in state["messages"]],
         "pending": _pending_count(state),
         "events": state["events"][:60],
         "promises": state["promises"][:80],
@@ -3690,6 +4239,5 @@ def view(edition: int, team: str, profile: str, state: dict | None = None) -> di
         "squad": squad,
         "rivals": rivals,
         "chosenRivals": state.get("rivals") or None,
-        "aiBusy": ai_busy,
         "createdAt": state.get("createdAt"),
     }

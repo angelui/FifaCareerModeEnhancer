@@ -910,15 +910,41 @@ def signing_suggestions(
     }
 
 
+def _own_squad_summary(edition: int, club_name: str) -> dict:
+    """Media del once y figura del propio club (para el mapa de rivales)."""
+    try:
+        players = players_for_club(edition, club_name)
+    except Exception:
+        return {}
+    overalls = sorted((int(p.get("overall") or 0) for p in players), reverse=True)
+    best11 = overalls[:11]
+    top = players[0] if players else None
+    return {
+        "best11Overall": round(sum(best11) / len(best11)) if best11 else None,
+        "topPlayer": (top or {}).get("name"),
+    }
+
+
 def fixture_hints(edition: int, club_name: str, limit: int = 24) -> dict:
     normalized_club = club_name.strip()
     frame = load_players_frame(edition)
     catalog = build_club_catalog(frame, normalized_club)
     relations = partition_club_relations(catalog, limit=limit)
 
+    from .club_relations import infer_club_city, load_city_coords
+
+    own_city = infer_club_city(normalized_club)
+    own_coords = load_city_coords().get(own_city.casefold()) if own_city else None
     return {
         "edition": edition,
         "club": normalized_club,
+        "own": {
+            "club": normalized_club,
+            "city": own_city,
+            "lat": own_coords[0] if own_coords else None,
+            "lon": own_coords[1] if own_coords else None,
+            **_own_squad_summary(edition, normalized_club),
+        },
         "hints": relations["hints"],
         "rivals": relations["rivals"],
         "nearestClubs": relations["nearestClubs"],
@@ -1200,6 +1226,12 @@ def club_baseline(edition: int, club_name: str) -> dict:
             budget["customWage"] = True
         budget["custom"] = True
         budget["rationale"] = "Presupuesto fijado por ti en el editor de plantilla (el que te da el juego)."
+        # Extra de la junta (Bandeja) de esta temporada: ya está dentro de maxTransfer; las reglas lo tratan aparte.
+        extra = custom.get("boardExtra")
+        if isinstance(extra, dict) and int(extra.get("amount") or 0) > 0 \
+                and int(extra.get("offset") or 0) == int((edited or {}).get("seasonOffset") or 0):
+            budget["boardExtra"] = int(extra["amount"])
+            budget["boardExtraNotes"] = list(extra.get("notes") or [])[:6]
     if custom.get("maxTransfer") is None:
         settings = _active_settings(edition, normalized_club)
         story_id = settings.get("story")

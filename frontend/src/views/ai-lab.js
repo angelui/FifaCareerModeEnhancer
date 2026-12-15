@@ -1,6 +1,6 @@
 import { fetchClubRealism, fetchGenAiEnhance, fetchGenAiStatus, fetchNationalities, fetchPlayerSearch } from "../api.js";
 import { bindPositionFilter, renderPositionFilter } from "../ui/position-filter.js";
-import { escapeHtml, icon, ratingBadge } from "../ui.js";
+import { escapeHtml, icon, ratingBadge, positionTags } from "../ui.js";
 import { notice, tag } from "../ui/components.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { formatMoney, renderSectionShell, renderStatus } from "./section-shell.js";
@@ -25,7 +25,7 @@ const TOOLS = [
     id: "director",
     title: "Director deportivo",
     role: "Plan de mercado",
-    text: "5 fichajes viables de verdad (filtrados por el motor de realismo) y a quién vender o ceder.",
+    text: "Jugadores viables (filtrados por el motor de realismo y tus filtros) y a quién vender o ceder: 4 con IA local, 8 sin ella. Con la IA local tarda; sin ella el plan sale al instante, calculado con los datos de la partida.",
   },
   {
     id: "informe",
@@ -64,6 +64,7 @@ function toolForm(tool, career) {
         </span>
         <label class="check"><input id="ai-hide-improbable" type="checkbox" checked /> Ocultar improbables</label>
         <label class="check"><input id="ai-exclude-free" type="checkbox" /> Sin agentes libres</label>
+        <label class="check"><input id="ai-director-use-ai" type="checkbox" checked /> <span id="ai-director-ai-label">Usar IA local</span></label>
       </div>`;
   }
   if (tool === "prensa") {
@@ -145,7 +146,7 @@ function renderResult(result) {
       return `
         <article class="ai-paper">
           <div class="scout-head">${ratingBadge(p.overall, { size: "lg" })}
-            <div><h2>${escapeHtml(p.name ?? "")}</h2><p class="muted">${escapeHtml(p.club ?? "")} · ${escapeHtml(p.positions ?? "")} · ${p.age} años · POT ${p.potential}</p></div>
+            <div><h2>${escapeHtml(p.name ?? "")}</h2><p class="muted">${escapeHtml(p.club ?? "")} · ${positionTags(p.positions)} · ${p.age} años · POT ${ratingBadge(p.potential)}</p></div>
             <span class="verdict verdict-${escapeHtml(f.tone ?? "")}">${escapeHtml(f.verdict ?? "")}</span>
           </div>
           <p class="paper-lead"><strong>${escapeHtml(result.veredicto ?? "")}.</strong> ${escapeHtml(result.resumen ?? "")}</p>
@@ -165,10 +166,11 @@ function renderResult(result) {
           <p class="paper-lead">${escapeHtml(result.plan)}</p>
           <ul class="role-list">${(result.fichajes ?? [])
             .map(
-              (p) => `<li>${ratingBadge(p.overall)}<div><strong>${escapeHtml(p.name)}</strong><span class="muted small">${escapeHtml(p.club)} · ${escapeHtml(p.positions)} · ${p.age} años · ${formatMoney(p.feasibility?.estimatedFee ?? p.value)}</span><span class="small">${escapeHtml(p.aiReason ?? "")}</span></div><span class="verdict verdict-${escapeHtml(p.feasibility?.tone ?? "")}">${escapeHtml(p.feasibility?.verdict ?? "")}</span></li>`,
+              (p) => `<li>${ratingBadge(p.overall)}<div><strong>${escapeHtml(p.name)}</strong><span class="muted small">${escapeHtml(p.club)} · ${positionTags(p.positions)} · ${p.age} años · ${formatMoney(p.feasibility?.estimatedFee ?? p.value)}</span><span class="small">${escapeHtml(p.aiReason ?? "")}</span></div><span class="verdict verdict-${escapeHtml(p.feasibility?.tone ?? "")}">${escapeHtml(p.feasibility?.verdict ?? "")}</span></li>`,
             )
             .join("")}</ul>
           ${result.ventas?.length ? `<h3>Salidas</h3>${list(result.ventas)}` : ""}
+          ${result.note ? `<p class="muted small">${escapeHtml(result.note)}</p>` : ""}
         </article>`;
     case "prensa":
       return renderPress(result);
@@ -252,9 +254,31 @@ export function bindAiLab({ career, scope, params = {} }) {
 
   // Filtros del Director: se guardan al cambiar para que «Ejecutar todas» los use aunque
   // estés en otra parte, y se restauran al volver.
-  const director = { maxValue: null, maxWage: null, positions: [], positionMode: "or", nationality: "", minAge: null, maxAge: null, natPriority: false, natThreshold: "2", hideImprobable: true, excludeFree: false };
+  const director = { maxValue: null, maxWage: null, positions: [], positionMode: "or", nationality: "", minAge: null, maxAge: null, natPriority: false, natThreshold: "2", hideImprobable: true, excludeFree: false, useAi: true };
   let directorPos = null;
   let nationalityOptions = null;
+  // El Director deportivo también funciona sin IA local (plan automático, al instante).
+  const runEnabled = () => ready || tool === "director";
+  const directorUsesAi = () => ready && director.useAi;
+  // Los planes del Director se guardan y se muestran por separado: con IA y sin IA.
+  const keyOf = (id) => (id === "director" && !directorUsesAi() ? "director_auto" : id);
+  const syncRun = () => {
+    run.disabled = !runEnabled();
+    run.innerHTML = `${icon("spark", "icon-inline")} ${tool === "director" && !directorUsesAi() ? "Generar plan (sin IA)" : "Ejecutar IA"}`;
+  };
+  const syncDirectorAi = () => {
+    const box = document.getElementById("ai-director-use-ai");
+    const label = document.getElementById("ai-director-ai-label");
+    if (box && label) {
+      box.disabled = !ready;
+      box.checked = ready && director.useAi;
+      label.textContent = ready
+        ? "Usar IA local (sin ella el plan sale al instante, con los datos de la partida)"
+        : "IA local no disponible: el plan se calcula con los datos de la partida";
+    }
+    if (tool === "director" && resultRoot && !running.has("director")) resultRoot.innerHTML = results[keyOf("director")] ?? "";
+    syncRun();
+  };
   const readDirector = () => {
     const box = document.getElementById("ai-director-filters");
     if (!box) return director;
@@ -275,6 +299,11 @@ export function bindAiLab({ career, scope, params = {} }) {
       natThreshold: document.getElementById("ai-nat-threshold")?.value ?? "2",
       hideImprobable: Boolean(document.getElementById("ai-hide-improbable")?.checked),
       excludeFree: Boolean(document.getElementById("ai-exclude-free")?.checked),
+      // Con la casilla desactivada (IA no disponible) se conserva la preferencia guardada.
+      useAi: (() => {
+        const box = document.getElementById("ai-director-use-ai");
+        return box && !box.disabled ? box.checked : director.useAi;
+      })(),
     });
     return director;
   };
@@ -291,6 +320,7 @@ export function bindAiLab({ career, scope, params = {} }) {
       natMin: d.natPriority ? Number(d.natThreshold) || 2 : 0,
       includeImprobable: !d.hideImprobable,
       excludeFree: d.excludeFree,
+      useAi: d.useAi && ready,
     };
   };
   const fillNationalities = () => {
@@ -314,11 +344,15 @@ export function bindAiLab({ career, scope, params = {} }) {
     document.getElementById("ai-nat-priority").checked = director.natPriority;
     document.getElementById("ai-hide-improbable").checked = director.hideImprobable;
     document.getElementById("ai-exclude-free").checked = director.excludeFree;
+    syncDirectorAi();
     if (!box.dataset.bound) {
       box.dataset.bound = "1";
       director.positions = [];
       directorPos = bindPositionFilter(box, "ai-director", readDirector);
-      box.addEventListener("change", readDirector);
+      box.addEventListener("change", () => {
+        readDirector();
+        syncDirectorAi();
+      });
     }
     fillNationalities();
     if (nationalityOptions == null) {
@@ -352,7 +386,7 @@ export function bindAiLab({ career, scope, params = {} }) {
         const players = await fetchPlayerSearch(career.edition, q, 8).catch(() => []);
         out.innerHTML = players
           .map(
-            (p) => `<button type="button" class="pick" data-id="${escapeHtml(p.id)}" data-name="${escapeHtml(p.name)}">${ratingBadge(p.overall)} <span><strong>${escapeHtml(p.name)}</strong> <span class="muted small">${escapeHtml(p.club)} · ${escapeHtml(p.positions)}</span></span></button>`,
+            (p) => `<button type="button" class="pick" data-id="${escapeHtml(p.id)}" data-name="${escapeHtml(p.name)}">${ratingBadge(p.overall)} <span><strong>${escapeHtml(p.name)}</strong> <span class="muted small">${escapeHtml(p.club)} · ${positionTags(p.positions)}</span></span></button>`,
           )
           .join("");
       }, 200);
@@ -372,6 +406,7 @@ export function bindAiLab({ career, scope, params = {} }) {
     document.querySelectorAll(".ai-tool").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tool") === id));
     text.textContent = TOOLS.find((t) => t.id === id)?.text ?? "";
     run.hidden = OWN_PANEL.has(id);
+    syncRun();
     // El Informe fichaje necesita ancho: el menú de partes pasa a una fila encima.
     document.querySelector(".ai-layout")?.classList.toggle("is-wide", OWN_PANEL.has(id));
     if (id === "informe") {
@@ -380,7 +415,7 @@ export function bindAiLab({ career, scope, params = {} }) {
       return;
     }
     form.innerHTML = toolForm(id, career);
-    resultRoot.innerHTML = running.has(id) ? `<div class="ai-thinking"><span class="spinner"></span> Pensando en local…</div>` : results[id] ?? "";
+    resultRoot.innerHTML = running.has(id) ? `<div class="ai-thinking"><span class="spinner"></span> Pensando en local…</div>` : results[keyOf(id)] ?? "";
     if (id === "ojeador") bindPlayerPicker();
     if (id === "director") prefillDirector();
   };
@@ -423,7 +458,7 @@ export function bindAiLab({ career, scope, params = {} }) {
         changed = true;
       }
     }
-    if (changed && resultRoot && !running.has(tool) && !OWN_PANEL.has(tool)) resultRoot.innerHTML = results[tool] ?? "";
+    if (changed && resultRoot && !running.has(tool) && !OWN_PANEL.has(tool)) resultRoot.innerHTML = results[keyOf(tool)] ?? "";
   };
   const live = new Set();
   const running = new Set();
@@ -448,7 +483,7 @@ export function bindAiLab({ career, scope, params = {} }) {
       statusRoot.innerHTML = ready
         ? `<span class="dot dot-ok"></span> IA local lista · ${escapeHtml(status.model)}`
         : `<span class="dot dot-off"></span> ${escapeHtml(status.hint ?? "Ollama no está disponible.")} El resto de la app funciona sin IA.`;
-      run.disabled = !ready;
+      syncDirectorAi();
       if (runAllBtn) runAllBtn.disabled = !ready;
     })
     .catch(() => {
@@ -497,22 +532,22 @@ export function bindAiLab({ career, scope, params = {} }) {
       try {
         const result = await fetchGenAiEnhance(payload);
         live.delete(id);
-        results[id] = `<p class="ai-gen-note">Recién generado.</p>${renderResult(result)}`;
+        results[id === "director" && result.source === "auto" ? "director_auto" : id] = `<p class="ai-gen-note">Recién generado.</p>${renderResult(result)}`;
         done += 1;
       } catch (error) {
         live.add(id);
-        results[id] = aiFailed(error?.message ?? "Error desconocido.");
+        results[keyOf(id)] = aiFailed(error?.message ?? "Error desconocido.");
         failed.push(title);
       } finally {
         running.delete(id);
       }
-      if (scope.isActive() && tool === id && !OWN_PANEL.has(id)) resultRoot.innerHTML = results[id];
+      if (scope.isActive() && tool === id && !OWN_PANEL.has(id)) resultRoot.innerHTML = results[keyOf(id)] ?? "";
       refreshAiBackground();
     }
     runningAll = false;
     if (!scope.isActive()) return;
     runAllBtn.disabled = !ready;
-    run.disabled = !ready;
+    syncRun();
     const parts = [`Terminado: ${done} de ${order.length} generadas.`];
     if (failed.length) parts.push(`Fallaron: ${failed.join(", ")}.`);
     if (skipped.length) parts.push(`Sin ejecutar: ${skipped.join(", ")}.`);
@@ -521,7 +556,7 @@ export function bindAiLab({ career, scope, params = {} }) {
   });
 
   run.addEventListener("click", async () => {
-    if (!ready || runningAll || OWN_PANEL.has(tool)) return;
+    if (!runEnabled() || runningAll || OWN_PANEL.has(tool)) return;
     const current = tool;
     const payload = { edition: career.edition, team: career.team, profileId: career.profileId, scope: current };
     if (current === "ojeador") {
@@ -536,19 +571,24 @@ export function bindAiLab({ career, scope, params = {} }) {
 
     run.disabled = true;
     running.add(current);
-    resultRoot.innerHTML = `<div class="ai-thinking"><span class="spinner"></span> Pensando en local… en CPU puede tardar 1-3 minutos. Puedes seguir usando otras secciones.</div>`;
+    let shownKey = keyOf(current);
+    resultRoot.innerHTML =
+      current === "director" && !directorUsesAi()
+        ? `<div class="ai-thinking"><span class="spinner"></span> Calculando el plan con los datos de la partida…</div>`
+        : `<div class="ai-thinking"><span class="spinner"></span> Pensando en local… en CPU puede tardar 1-3 minutos. Puedes seguir usando otras secciones.</div>`;
     try {
       const result = await fetchGenAiEnhance(payload);
       live.delete(current);
-      results[current] = `<p class="ai-gen-note">Recién generado.</p>${renderResult(result)}`;
+      shownKey = current === "director" && result.source === "auto" ? "director_auto" : current;
+      results[shownKey] = `<p class="ai-gen-note">Recién generado.</p>${renderResult(result)}`;
     } catch (error) {
       live.add(current);
-      results[current] = aiFailed(error?.message ?? "Error desconocido.");
+      results[shownKey] = aiFailed(error?.message ?? "Error desconocido.");
     } finally {
       running.delete(current);
-      run.disabled = !ready;
+      syncRun();
     }
-    if (scope.isActive() && tool === current) resultRoot.innerHTML = results[current];
+    if (scope.isActive() && tool === current) resultRoot.innerHTML = results[shownKey] ?? "";
     refreshAiBackground(); // actualiza fecha y avisos de desactualizado
   });
 }

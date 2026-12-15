@@ -7,6 +7,7 @@ import { assertCareerReady } from "../ui/section-loader.js";
 import { bindSectionNav } from "../ui/section-nav.js";
 import { renderSectionShell } from "./section-shell.js";
 import { renderBoardList } from "./home.js";
+import { renderRivalMap, bindRivalMapTooltip } from "./rival-map.js";
 
 function renderObjectiveItem(objective) {
   return `
@@ -281,6 +282,21 @@ export async function bindObjectivesMatches({ career, scope }) {
       const paint = (tab) => {
         const list = subsets[tab].slice(0, 12);
         rivalsRoot.innerHTML = list.length ? list.map(renderRivalCard).join("") : emptyState("Sin datos para esta categoría.");
+        if (!list.length) return;
+        // Mapa: se prefieren los clubes del mismo país para que el zoom sea útil.
+        const sameCountry = tab !== "nearest" ? [] : subsets.nearest.filter((h) => h.sameCountry).slice(0, 12);
+        const mapList = sameCountry.length >= 3 ? sameCountry : list;
+        const holder = document.createElement("div");
+        holder.className = "rival-map";
+        holder.innerHTML = '<div class="skeleton skeleton-block"></div>';
+        rivalsRoot.prepend(holder);
+        renderRivalMap(mapList, payload.own)
+          .then((html) => {
+            if (!scope.isActive() || !holder.isConnected) return;
+            holder.innerHTML = html;
+            bindRivalMapTooltip(holder);
+          })
+          .catch(() => holder.remove());
       };
       document.querySelectorAll("#rival-tabs [data-fixtab]").forEach((btn) =>
         btn.addEventListener("click", () => {

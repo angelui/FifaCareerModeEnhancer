@@ -1,6 +1,6 @@
 import { fetchSeasonReview, markSeasonReviewSeen, postInbox } from "../api.js";
 import { openSeasonBudget } from "./season-budget.js";
-import { escapeHtml } from "../ui.js";
+import { escapeHtml, positionTags } from "../ui.js";
 import { formatMoney } from "../views/section-shell.js";
 
 /*
@@ -127,7 +127,7 @@ function renderPromises(r) {
 
 function renderEvolution(r) {
   const e = r.evolution ?? {};
-  const row = (x) => `<li><span>${esc(x.name)} <span class="muted small">${esc(x.positions ?? "")} · ${x.age} años</span></span><span class="sr-evo ${x.delta > 0 ? "sr-up" : "sr-down"}">${x.from}${x.winter ? ` → ${x.winter}` : ""} → <strong>${x.to}</strong> (${signed(x.delta)})</span></li>`;
+  const row = (x) => `<li><span>${esc(x.name)} <span class="muted small">${positionTags(x.positions)} · ${x.age} años</span></span><span class="sr-evo ${x.delta > 0 ? "sr-up" : "sr-down"}">${x.from}${x.winter ? ` → ${x.winter}` : ""} → <strong>${x.to}</strong> (${signed(x.delta)})</span></li>`;
   const nb = r.numbers ?? {};
   const b = nb.before ?? {};
   const a = nb.after ?? {};
