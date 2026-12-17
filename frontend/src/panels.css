@@ -437,7 +437,7 @@
   box-shadow: -10px 0 12px -10px rgba(0, 0, 0, 0.7);
 }
 .ed-table thead th:last-child { z-index: 3; background: var(--bg-elevated); }
-.ed-table tr.is-on-loan td.ed-actions { background: color-mix(in srgb, var(--bg-card) 88%, #a78bfa); }
+.ed-table tr.is-on-loan td.ed-actions { background: color-mix(in srgb, var(--bg-card) 88%, #2dd4bf); }
 
 /* ---------- Sección de página (título fuera de las tarjetas) ---------- */
 .ui-section { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -631,10 +631,9 @@ select.form-control option { background: var(--bg-elevated); color: var(--text);
   background: color-mix(in srgb, var(--pos-c) 16%, transparent);
   border-color: color-mix(in srgb, var(--pos-c) 45%, transparent);
 }
-.ed-pos.pos-gk { border-left: 3px solid var(--pos-gk); }
-.ed-pos.pos-def { border-left: 3px solid var(--pos-def); }
-.ed-pos.pos-mid { border-left: 3px solid var(--pos-mid); }
-.ed-pos.pos-att { border-left: 3px solid var(--pos-att); }
+.ed-pos-view { display: inline-block; cursor: text; min-width: 3rem; padding: 0.2rem 0.1rem; border-radius: 6px; }
+.ed-pos-view:hover, .ed-pos-view:focus-visible { background: var(--bg-soft); outline: none; }
+.ed-pos-view[hidden], .ed-pos[hidden] { display: none; }
 /* Dentro de una etiqueta de ficha (pd-chip) la etiqueta de posición conserva su color */
 .pd-chip.pos-tag { padding: 0.18rem 0.55rem; font-size: 0.8rem; }
 

@@ -1,5 +1,5 @@
 import { apiFetchAcademy, postSquadEditor } from "../api.js";
-import { escapeHtml, ratingBadge, positionTags } from "../ui.js";
+import { escapeHtml, ratingBadge, ratingClass, positionTags } from "../ui.js";
 import { emptyState, errorState, toast } from "../ui/components.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { formatMoney, renderSectionShell } from "./section-shell.js";
@@ -54,7 +54,7 @@ function promoteForm(view, player) {
   const id = escapeHtml(player.id);
   return `
     <tr class="academy-promote-row" data-promote-form="${id}" hidden>
-      <td colspan="7">
+      <td colspan="8">
         <div class="academy-promote">
           <label class="field"><span>Coste de la subida (€)</span><input class="form-control" type="number" min="0" step="1000" data-promo-fee value="${escapeHtml(String(d.fee ?? 25000))}" /></label>
           <label class="field"><span>Sueldo (€/semana)</span><input class="form-control" type="number" min="0" step="100" data-promo-wage value="${escapeHtml(String(d.wage ?? 500))}" /></label>
@@ -81,11 +81,15 @@ function academyTable(view) {
       const overAge = Number(p.age) > Number(view.maxAge ?? 21);
       return `
         <tr data-academy-row="${id}">
-          <td><strong>${escapeHtml(p.name)}</strong>${p.nationality ? `<span class="table-sub">${escapeHtml(p.nationality)}</span>` : ""}</td>
-          <td>${positionTags(p.positions)}</td>
-          <td>${escapeHtml(String(p.age))}${overAge ? ` <span class="ed-tag">ya no es sub-21</span>` : ""}</td>
-          <td>${ratingBadge(p.overall)}</td>
-          <td>${ratingBadge(p.potential)}</td>
+          <td class="ed-name">
+            <input class="ed-input" data-ac-field="name" value="${escapeHtml(p.name)}" aria-label="Nombre" />
+            <input class="ed-input table-sub" data-ac-field="nationality" value="${escapeHtml(p.nationality ?? "")}" placeholder="Nacionalidad" aria-label="Nacionalidad" />
+          </td>
+          <td><input class="ed-input ed-pos" data-ac-field="positions" value="${escapeHtml(p.positions ?? "")}" aria-label="Posiciones" /></td>
+          <td><input class="ed-input ed-num" type="number" min="14" max="50" data-ac-field="age" value="${escapeHtml(String(p.age ?? ""))}" aria-label="Edad" />${overAge ? ` <span class="ed-tag">ya no es sub-21</span>` : ""}</td>
+          <td><input class="ed-input ed-num ed-ovr ${ratingClass(p.overall)}" type="number" min="1" max="99" data-ac-field="overall" value="${escapeHtml(String(p.overall ?? ""))}" aria-label="Media" /></td>
+          <td><input class="ed-input ed-num ed-ovr ${ratingClass(p.potential)}" type="number" min="1" max="99" data-ac-field="potential" value="${escapeHtml(String(p.potential ?? ""))}" aria-label="Potencial" /></td>
+          <td><button type="button" class="btn btn-ghost btn-sm" data-academy-save="${id}" disabled>Guardar</button></td>
           <td><button type="button" class="btn btn-primary btn-sm" data-promote="${id}">Subir al primer equipo</button></td>
           <td><button type="button" class="btn btn-ghost btn-sm" data-academy-remove="${id}" title="Quitar de la cantera">Quitar</button></td>
         </tr>
@@ -95,7 +99,7 @@ function academyTable(view) {
   return `
     <div class="table-wrap">
       <table class="data-table academy-table">
-        <thead><tr><th>Juvenil</th><th>Pos.</th><th>Edad</th><th>MED</th><th>POT</th><th></th><th></th></tr></thead>
+        <thead><tr><th>Juvenil</th><th>Pos.</th><th>Edad</th><th>MED</th><th>POT</th><th></th><th></th><th></th></tr></thead>
         <tbody>${body}</tbody>
       </table>
     </div>`;
@@ -212,10 +216,41 @@ export function bindAcademy({ career, scope }) {
     }
   };
 
+  // Edición en línea de los juveniles: «Guardar» se activa al tocar un campo de la fila.
+  root.addEventListener("input", (event) => {
+    const input = event.target.closest?.("[data-ac-field]");
+    if (!input) return;
+    const row = input.closest("[data-academy-row]");
+    const save = row?.querySelector("[data-academy-save]");
+    if (save) save.disabled = false;
+  });
+  root.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !event.target.closest?.("[data-ac-field]")) return;
+    event.preventDefault();
+    event.target.closest("[data-academy-row]")?.querySelector("[data-academy-save]")?.click();
+  });
+
   // Un solo listener en la raíz: la vista se repinta entera tras cada acción.
   root.addEventListener("click", (event) => {
     const target = event.target.closest("button");
     if (!target || !view) return;
+
+    if (target.dataset.academySave) {
+      const id = target.dataset.academySave;
+      const row = root.querySelector(`[data-academy-row="${CSS.escape(id)}"]`);
+      const original = (view.academy ?? []).find((p) => String(p.id) === id) ?? {};
+      const changes = {};
+      row?.querySelectorAll("[data-ac-field]").forEach((input) => {
+        const key = input.getAttribute("data-ac-field");
+        if (String(original[key] ?? "") !== String(input.value)) changes[key] = input.value;
+      });
+      if (!Object.keys(changes).length) {
+        target.disabled = true;
+        return;
+      }
+      run("academy_update", { playerId: id, changes }, () => `${escapeHtml(changes.name ?? original.name ?? "El juvenil")} actualizado.`);
+      return;
+    }
 
     if (target.dataset.promote) {
       const form = root.querySelector(`[data-promote-form="${CSS.escape(target.dataset.promote)}"]`);

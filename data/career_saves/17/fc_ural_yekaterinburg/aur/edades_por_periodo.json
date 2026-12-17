@@ -493,6 +493,54 @@
      "age": 15,
      "ageManual": false,
      "where": "cantera"
+    },
+    {
+     "id": "215510",
+     "name": "A. Gasilin",
+     "dob": "1996-03-01",
+     "age": 22,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "youth-05124c3adf",
+     "name": "Artem Kravchuk",
+     "dob": null,
+     "age": 17,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "youth-94c3763204",
+     "name": "Oleg Markov",
+     "dob": null,
+     "age": 16,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "235029",
+     "name": "F. Chalov",
+     "dob": "1998-04-10",
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "fict-5974a59ab6",
+     "name": "Andrey Mogilevets",
+     "dob": null,
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
+    },
+    {
+     "id": "fict-ac898fc8a9",
+     "name": "Georgiy Makhatadze",
+     "dob": null,
+     "age": 20,
+     "ageManual": false,
+     "where": "plantilla"
     }
    ]
   }

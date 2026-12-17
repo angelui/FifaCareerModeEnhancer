@@ -13,6 +13,95 @@
  },
  "messages": [
   {
+   "id": "msg-792cbb5e21",
+   "key": "rivals:season:3",
+   "kind": "rivals_pick",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "Rivales para la nueva temporada",
+   "body": "Míster, empieza una temporada nueva y la grada repasa sus derbis. Si no dice nada, seguimos con los mismos (Getafe CF). Puede confirmarlos o cambiar: le proponemos los más cercanos (Getafe CF, AD Alcorcón, Real Madrid) y los más fuertes de la zona.",
+   "templateBody": "Míster, empieza una temporada nueva y la grada repasa sus derbis. Si no dice nada, seguimos con los mismos (Getafe CF). Puede confirmarlos o cambiar: le proponemos los más cercanos (Getafe CF, AD Alcorcón, Real Madrid) y los más fuertes de la zona.",
+   "facts": [
+    "Propuestos: Getafe CF, AD Alcorcón, Real Madrid, Atlético Madrid, Rayo Vallecano."
+   ],
+   "options": [
+    {
+     "id": "confirm",
+     "label": "Confirmar rivales",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2019/20",
+   "seasonOffset": 3,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T01:34:05.086826+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "pick": {
+    "clubs": [
+     {
+      "club": "Getafe CF",
+      "city": "Getafe",
+      "distanceKm": 4,
+      "best11": 74,
+      "group": "near",
+      "reason": "Cercano: Getafe, a 4 km de Leganés"
+     },
+     {
+      "club": "AD Alcorcón",
+      "city": "Alcorcón",
+      "distanceKm": 5,
+      "best11": 71,
+      "group": "near",
+      "reason": "Cercano: Alcorcón, a 5 km de Leganés"
+     },
+     {
+      "club": "Real Madrid",
+      "city": "Madrid",
+      "distanceKm": 11,
+      "best11": 88,
+      "group": "near",
+      "reason": "Cercano: Madrid, a 11 km de Leganés"
+     },
+     {
+      "club": "Atlético Madrid",
+      "city": "Madrid",
+      "distanceKm": 11,
+      "best11": 85,
+      "group": "top",
+      "reason": "El más potente entre los 8 más cercanos: media del once 85 (Madrid, a 11 km)"
+     },
+     {
+      "club": "Rayo Vallecano",
+      "city": "Madrid",
+      "distanceKm": 11,
+      "best11": 75,
+      "group": "top",
+      "reason": "El más potente entre los 8 más cercanos: media del once 75 (Madrid, a 11 km)"
+     }
+    ],
+    "min": 1,
+    "max": 5,
+    "selected": [
+     "Getafe CF"
+    ]
+   },
+   "speaker": "El portavoz de la federación de peñas"
+  },
+  {
    "id": "msg-ab77e22d01",
    "key": "closure:2:end",
    "kind": "closure",
@@ -4373,6 +4462,13 @@
  ],
  "history": [
   {
+   "at": "2026-12-17T01:33:36.465772+00:00",
+   "text": "Rivales renovados para 2019/20: Getafe CF",
+   "season": "2019/20",
+   "window": "summer",
+   "kind": "rule"
+  },
+  {
    "at": "2026-12-14T16:34:02.366237+00:00",
    "text": "Presidente · Balance de temporada: la junta aplaude: «Pedir más presupuesto para el verano» (Presupuesto +330 mil €, Junta -4)",
    "season": "2019/20",
@@ -4809,7 +4905,8 @@
   "closure:1:winter",
   "closure:1:end",
   "closure:2:winter",
-  "closure:2:end"
+  "closure:2:end",
+  "rivals:season:3"
  ],
  "seenMids": [],
  "snapshot": {
@@ -5097,7 +5194,7 @@
     "cantera"
    ],
    "atRisk": [],
-   "at": "2026-12-14T17:27:15.861285+00:00"
+   "at": "2026-12-17T01:34:05.086979+00:00"
   }
  },
  "budgetRef": 11085540,
@@ -5382,7 +5479,7 @@
    "delivered": "2026-12-14T15:58:33.459137+00:00"
   }
  ],
- "updatedAt": "2026-12-14T17:27:15.861844+00:00",
+ "updatedAt": "2026-12-17T01:34:05.087856+00:00",
  "rivals": {
   "clubs": [
    "Getafe CF"
@@ -5398,7 +5495,55 @@
    }
   ],
   "at": "2026-12-14T15:58:07.873792+00:00",
-  "season": "2016/17",
-  "seasonOffset": 0
+  "season": "2019/20",
+  "seasonOffset": 3,
+  "renewedAt": "2026-12-17T01:33:36.465749+00:00",
+  "history": [
+   {
+    "season": "2016/17",
+    "seasonOffset": 0,
+    "clubs": [
+     "Getafe CF"
+    ]
+   }
+  ]
+ },
+ "limitStates": {
+  "rule:ventanas:Fichajes en verano": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:presupuesto:Gasto en traspasos": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:plantilla:Jugadores en plantilla (mínimo)": {
+   "s": "broken",
+   "n": 0
+  },
+  "rule:plantilla:Jugadores en plantilla (máximo)": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:plantilla:Mayores de 30": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:cantera:Sub-21 en plantilla": {
+   "s": "broken",
+   "n": 0
+  },
+  "rule:identidad:Jugadores de Spain": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:extracomunitarios:Extracomunitarios": {
+   "s": "ok",
+   "n": 0
+  },
+  "board:Finanzas:Masa salarial (€/sem)": {
+   "s": "near",
+   "n": 0
+  }
  }
 }

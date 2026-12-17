@@ -226,7 +226,8 @@ def _candidate_pool(edition: int, club: str, max_value, max_wage, position, filt
         nationality=f.get("nationality") or None, position_mode=f.get("positionMode") or "or",
     )
     pool: list[dict] = []
-    seen: set[str] = set()
+    # «Generar más»: los ya mostrados no vuelven a salir.
+    seen: set[str] = {str(x) for x in (f.get("excludeIds") or [])}
     for bucket in ("exPlayers", "futurePlayers", "otherPlayers"):
         for player in suggestions.get(bucket) or []:
             feas = player.get("feasibility") or {}

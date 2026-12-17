@@ -380,6 +380,7 @@ export async function renderSetup({ config, career }) {
                       <div id="edition-progress-fill" class="edition-progress-fill"></div>
                     </div>
                     <p id="edition-elapsed" class="edition-elapsed edition-elapsed-idle">Esperando a que elijas edición…</p>
+                    <button type="button" id="setup-retry-btn" class="btn btn-primary setup-retry-btn" hidden>Reintentar</button>
                   </div>
                 </div>
 

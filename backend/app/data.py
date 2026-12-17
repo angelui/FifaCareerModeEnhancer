@@ -1378,9 +1378,15 @@ def club_realism(edition: int, club_name: str) -> dict:
             item["id"] = f"board-{index}"
             item["gold"] = item["importance"] in {"Crítico", "Muy alto"}
     edited = overlay.overlay_for(edition, club_name)
+    try:
+        # País del club: nacionalidad más común de su plantilla original de la edición.
+        country = infer_club_country(load_players_frame(edition), club_name)
+    except Exception:
+        country = None
     return {
         "edition": edition,
         "club": club_name.strip(),
+        "country": country,
         "season": f"{realism.season_start_year(edition)}/{str(realism.season_start_year(edition) + 1)[-2:]}",
         "league": base["league"],
         "prestige": base["prestige"],

@@ -1,4 +1,4 @@
-import { fetchClubRealism, fetchGenAiEnhance, fetchGenAiStatus, fetchNationalities, fetchPlayerSearch } from "../api.js";
+import { fetchClubRealism, fetchGenAiEnhance, fetchGenAiStatus, fetchNationalities, fetchPlayerSearch, fetchShortlist, updateShortlist } from "../api.js";
 import { bindPositionFilter, renderPositionFilter } from "../ui/position-filter.js";
 import { escapeHtml, icon, ratingBadge, positionTags } from "../ui.js";
 import { notice, tag } from "../ui/components.js";
@@ -127,6 +127,16 @@ function renderPress(result) {
     </article>`;
 }
 
+// Preselección del Mercado (ids): el Director deportivo ofrece meter a cada jugador en ella.
+let shortlistIds = new Set();
+
+function shortlistButton(p) {
+  const id = String(p.id ?? "");
+  if (!id) return "";
+  const inList = shortlistIds.has(id);
+  return `<button type="button" class="btn ${inList ? "btn-ghost" : "btn-primary"} btn-xs" data-director-short="${escapeHtml(id)}" data-reason="${escapeHtml(p.reason ?? "")}" title="${inList ? "Quitar de la preselección" : "Añadir a la preselección del Mercado"}">${inList ? "✓ En preselección" : "+ Preselección"}</button>`;
+}
+
 function renderResult(result) {
   switch (result.tool) {
     case "temporada":
@@ -164,11 +174,16 @@ function renderResult(result) {
         <article class="ai-paper">
           <h2>Plan de mercado</h2>
           <p class="paper-lead">${escapeHtml(result.plan)}</p>
-          <ul class="role-list">${(result.fichajes ?? [])
+          <ul class="director-grid">${(result.fichajes ?? [])
             .map(
-              (p) => `<li>${ratingBadge(p.overall)}<div><strong>${escapeHtml(p.name)}</strong><span class="muted small">${escapeHtml(p.club)} · ${positionTags(p.positions)} · ${p.age} años · ${formatMoney(p.feasibility?.estimatedFee ?? p.value)}</span><span class="small">${escapeHtml(p.aiReason ?? "")}</span></div><span class="verdict verdict-${escapeHtml(p.feasibility?.tone ?? "")}">${escapeHtml(p.feasibility?.verdict ?? "")}</span></li>`,
+              (p) => `<li class="director-card">
+                <div class="dc-head">${ratingBadge(p.overall)}<div class="dc-who"><strong>${escapeHtml(p.name)}</strong><span class="muted small">${escapeHtml(p.club)} · ${positionTags(p.positions)} · ${p.age} años${p.nationality ? ` · ${escapeHtml(p.nationality)}` : ""} · ${formatMoney(p.feasibility?.estimatedFee ?? p.value)}</span></div></div>
+                ${p.aiReason ? `<p class="small dc-reason">${escapeHtml(p.aiReason)}</p>` : ""}
+                <div class="dc-foot"><span class="verdict verdict-${escapeHtml(p.feasibility?.tone ?? "")}">${escapeHtml(p.feasibility?.verdict ?? "")}</span>${shortlistButton(p)}</div>
+              </li>`,
             )
             .join("")}</ul>
+          ${(result.fichajes ?? []).length ? `<div class="form-actions"><button type="button" class="btn btn-primary" data-director-more>+ Generar más</button><span class="muted small" data-director-more-msg aria-live="polite"></span></div>` : ""}
           ${result.ventas?.length ? `<h3>Salidas</h3>${list(result.ventas)}` : ""}
           ${result.note ? `<p class="muted small">${escapeHtml(result.note)}</p>` : ""}
         </article>`;
@@ -553,6 +568,69 @@ export function bindAiLab({ career, scope, params = {} }) {
     if (skipped.length) parts.push(`Sin ejecutar: ${skipped.join(", ")}.`);
     runAllProgress.textContent = parts.join(" ");
     runAllProgress.classList.toggle("ai-run-all-warn", Boolean(failed.length || skipped.length));
+  });
+
+  // Director deportivo: meter jugadores en la preselección y pedir más.
+  fetchShortlist(career)
+    .then((r) => {
+      shortlistIds = new Set((r.ids ?? (r.players ?? []).map((p) => p.id)).map(String));
+      if (scope.isActive() && tool === "director" && resultRoot && results[keyOf("director")] && !running.has("director")) {
+        resultRoot.innerHTML = results[keyOf("director")];
+      }
+    })
+    .catch(() => {});
+  const onShortlistChanged = (event) => {
+    if (!scope.isActive()) {
+      window.removeEventListener("shortlist-changed", onShortlistChanged);
+      return;
+    }
+    const ids = event.detail?.ids ?? (event.detail?.players ?? []).map((p) => p.id);
+    if (ids) shortlistIds = new Set(ids.map(String));
+    resultRoot?.querySelectorAll("[data-director-short]").forEach((btn) => {
+      const inList = shortlistIds.has(btn.getAttribute("data-director-short"));
+      btn.textContent = inList ? "✓ En preselección" : "+ Preselección";
+      btn.classList.toggle("btn-ghost", inList);
+      btn.classList.toggle("btn-primary", !inList);
+      btn.disabled = false;
+    });
+  };
+  window.addEventListener("shortlist-changed", onShortlistChanged);
+  resultRoot?.addEventListener("click", async (event) => {
+    const add = event.target.closest("[data-director-short]");
+    if (add) {
+      const id = add.getAttribute("data-director-short");
+      const remove = shortlistIds.has(id);
+      add.disabled = true;
+      try {
+        await updateShortlist(career, remove ? "remove" : "add", id, remove ? null : { reason: add.getAttribute("data-reason") || null });
+      } catch (error) {
+        add.disabled = false;
+        add.insertAdjacentHTML("afterend", `<span class="table-sub broken">${escapeHtml(error.message)}</span>`);
+      }
+      return;
+    }
+    const more = event.target.closest("[data-director-more]");
+    if (!more || running.has("director") || runningAll) return;
+    const msg = resultRoot.querySelector("[data-director-more-msg]");
+    const shown = [...resultRoot.querySelectorAll("[data-director-short]")].map((b) => b.getAttribute("data-director-short"));
+    const payload = { ...payloadFor("director"), excludeIds: shown };
+    more.disabled = true;
+    running.add("director");
+    if (msg) msg.textContent = payload.useAi ? "Buscando más jugadores con la IA local…" : "Buscando más jugadores…";
+    try {
+      const result = await fetchGenAiEnhance(payload);
+      const key = result.source === "auto" ? "director_auto" : "director";
+      results[key] = renderResult(result);
+      if (scope.isActive() && tool === "director") resultRoot.innerHTML = results[key];
+      const added = Number(result.newCount) || 0;
+      const note = resultRoot.querySelector("[data-director-more-msg]");
+      if (note) note.textContent = added ? `Se han añadido ${added} jugadores más.` : "No hay más candidatos con estos filtros.";
+    } catch (error) {
+      more.disabled = false;
+      if (msg) msg.textContent = /No hay candidatos/i.test(error?.message ?? "") ? "No quedan más candidatos con estos filtros: amplíalos para ver más." : (error?.message ?? "No se pudo generar más.");
+    } finally {
+      running.delete("director");
+    }
   });
 
   run.addEventListener("click", async () => {

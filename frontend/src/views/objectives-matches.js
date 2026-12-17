@@ -35,16 +35,16 @@ function renderObjectiveList(objectives, season) {
   ].join("");
 }
 
-function renderRivalCard(hint) {
+function renderRivalCard(hint, isRival = Boolean(hint.isRivalry)) {
   const badges = [
-    hint.isRivalry ? tag("Rival", "bad") : "",
+    isRival ? tag("Rival", "bad") : "",
     hint.isTopSide ? tag("Grande", "warn") : "",
     hint.distanceKm != null ? tag(`${hint.distanceKm} km`) : "",
   ]
     .filter(Boolean)
     .join("");
   return `
-    <article class="rival-card">
+    <article class="rival-card${isRival ? " is-rival" : ""}">
       ${ratingBadge(hint.best11Overall ?? hint.avgOverall)}
       <div>
         <strong>${escapeHtml(hint.club)}</strong>
@@ -98,9 +98,9 @@ export async function renderObjectivesMatches({ career }) {
             body: `
               <div id="chosen-rivals-root" class="chosen-rivals"><div class="skeleton skeleton-line"></div></div>
               <div class="segmented" id="rival-tabs">
-                <button type="button" class="active" data-fixtab="rivals">Rivalidades</button>
+                <button type="button" class="active" data-fixtab="nearest">Cercanos</button>
                 <button type="button" data-fixtab="top">Grandes</button>
-                <button type="button" data-fixtab="nearest">Cercanos</button>
+                <button type="button" data-fixtab="rivals">Rivalidades</button>
               </div>
               <div id="rivals-root" class="rival-grid"><div class="skeleton skeleton-block"></div></div>`,
           })}`,
@@ -233,9 +233,14 @@ export async function bindObjectivesMatches({ career, scope }) {
 
   // Rivales elegidos en la Bandeja: son los derbis de los sucesos y de las promesas.
   const chosenRoot = document.getElementById("chosen-rivals-root");
+  // Clubes marcados como rivales (derbis de la partida o elegidos en la Bandeja): salen en rojo en todas las pestañas.
+  let rivalClubs = new Set();
+  let repaintRivals = null;
   const paintChosen = (story) => {
     if (!scope.isActive() || !chosenRoot) return;
     const chosen = story?.chosenRivals;
+    rivalClubs = new Set((chosen?.clubs ?? []).map((c) => String(c).toLowerCase()));
+    repaintRivals?.();
     const pending = (story?.messages ?? []).some((m) => m.kind === "rivals_pick" && m.status === "pending");
     chosenRoot.innerHTML = `
       <div class="chosen-rivals-head">
@@ -279,9 +284,14 @@ export async function bindObjectivesMatches({ career, scope }) {
         top: hints.filter((h) => h.isTopSide),
         nearest: [...hints].filter((h) => h.distanceKm != null).sort((a, b) => a.distanceKm - b.distanceKm),
       };
+      let currentTab = "nearest";
+      const isRivalHint = (h) => Boolean(h.isRivalry) || rivalClubs.has(String(h.club).toLowerCase());
       const paint = (tab) => {
         const list = subsets[tab].slice(0, 12);
-        rivalsRoot.innerHTML = list.length ? list.map(renderRivalCard).join("") : emptyState("Sin datos para esta categoría.");
+        currentTab = tab;
+        rivalsRoot.innerHTML = list.length
+          ? list.map((h) => renderRivalCard(h, isRivalHint(h))).join("")
+          : emptyState("Sin datos para esta categoría.");
         if (!list.length) return;
         // Mapa: se prefieren los clubes del mismo país para que el zoom sea útil.
         const sameCountry = tab !== "nearest" ? [] : subsets.nearest.filter((h) => h.sameCountry).slice(0, 12);
@@ -290,7 +300,7 @@ export async function bindObjectivesMatches({ career, scope }) {
         holder.className = "rival-map";
         holder.innerHTML = '<div class="skeleton skeleton-block"></div>';
         rivalsRoot.prepend(holder);
-        renderRivalMap(mapList, payload.own)
+        renderRivalMap(mapList.map((h) => ({ ...h, isRival: isRivalHint(h) })), payload.own)
           .then((html) => {
             if (!scope.isActive() || !holder.isConnected) return;
             holder.innerHTML = html;
@@ -304,7 +314,8 @@ export async function bindObjectivesMatches({ career, scope }) {
           paint(btn.getAttribute("data-fixtab"));
         }),
       );
-      paint("rivals");
+      repaintRivals = () => paint(currentTab);
+      paint("nearest");
     })
     .catch((error) => {
       if (!scope.isActive()) return;

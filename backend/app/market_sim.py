@@ -43,6 +43,8 @@ def _snapshot(real: dict) -> dict:
         "warnings": rules.get("warnings") or [],
         "budget": real.get("budget") or {},
         "prestige": real.get("prestige") or {},
+        # Objetivos de la junta con sus medidas (p. ej. la masa salarial): el Mercado los dibuja como barras.
+        "boardObjectives": [{"text": o.get("text"), "measures": o.get("measures") or []} for o in real.get("boardObjectives") or []],
     }
 
 
@@ -119,7 +121,12 @@ def simulate(edition: int, team: str, profile: str, signings: list[dict], adjust
                     rec["potential"] = terms["overall"]
             wage = terms["wage"] if terms["wage"] is not None else _int(record.get("wage"))
             meta = {"verdict": feas.get("verdict"), "estimatedFee": _int(feas.get("estimatedFee"))}
-            player = overlay.add_player(sim, rec, team, kind, int(fee), meta, wage=wage)
+            contract = None
+            if terms["years"] is not None:
+                from . import realism
+
+                contract = realism.season_start_year(edition) + terms["years"]
+            player = overlay.add_player(sim, rec, team, kind, int(fee), meta, wage=wage, contract=contract)
             # Igual que el Editor con «Descontar del presupuesto»: el movimiento guarda lo que tocó.
             fee_delta = -int(fee) if adjust_budget and fee else 0
             wage_delta = -_int(player.get("wage")) if adjust_budget else 0

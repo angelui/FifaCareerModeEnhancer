@@ -46,6 +46,15 @@ function statusIcon(m) {
   return "";
 }
 
+/** Fecha del periodo: verano = 1 de agosto del año en que empieza la temporada, invierno = 1 de enero del siguiente. */
+function phaseDate(s) {
+  const start = parseInt(String(s.season ?? ""), 10);
+  if (!Number.isFinite(start)) return "";
+  if (s.phase === "summer") return `1 de agosto de ${start}`;
+  if (s.phase === "winter") return `1 de enero de ${start + 1}`;
+  return "";
+}
+
 function renderBar(s) {
   const { done, total } = s.progress;
   const pct = total ? Math.round((done / total) * 100) : 0;
@@ -74,6 +83,7 @@ function renderBar(s) {
   return `
     <div class="sp-bar-inner">
       <span class="sp-season" title="Temporada">${esc(s.season)}</span>
+      ${phaseDate(s) ? `<span class="sp-date" title="Fecha del periodo actual">📅 ${esc(phaseDate(s))}</span>` : ""}
       <ol class="sp-phases" aria-label="Periodos de la temporada">${phases}</ol>
       <ol class="sp-steps" aria-label="Hitos de ${esc(s.phaseLabel)}" style="--sp-pct:${pct}%">${steps}</ol>
       <span class="sp-count" title="Hitos completados">${done}/${total}</span>

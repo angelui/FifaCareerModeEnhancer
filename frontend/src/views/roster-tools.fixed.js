@@ -192,6 +192,18 @@ function renderLimitBar(real, before = null, simInfo = null) {
     const prevStatus = sim ? prevRules.get(r.id)?.status ?? null : null;
     tiles.push(infoTile(r.title ?? r.id, status.text || ruleText, tip, toneOf(status), prevStatus ? prevStatus.text || ruleText : null, prevStatus ? toneOf(prevStatus) : null));
   }
+  // Objetivos de la junta sobre la masa salarial (además de los topes de las reglas).
+  const boardWage = (src) =>
+    (src?.boardObjectives ?? []).flatMap((o) =>
+      (o.measures ?? []).filter((m) => m.unit === "money" && m.kind === "max" && /masa salarial/i.test(String(m.label))).map((m) => ({ m, text: o.text })),
+    );
+  const prevBoard = sim ? boardWage(before) : [];
+  boardWage(real).forEach(({ m, text }, i) => {
+    tiles.push(gauge({
+      title: "Masa salarial (objetivo de la junta)", current: m.current, limit: m.limit, unit: "money", tip: text ?? "",
+      prev: sim ? prevBoard[i]?.m.current ?? 0 : undefined, prevLimit: sim ? prevBoard[i]?.m.limit : undefined,
+    }));
+  });
   // Sin reglas de dinero o de plantilla, al menos los datos de la partida.
   if (!ids.has("presupuesto") && money?.budget != null) tiles.unshift(infoTile("Presupuesto", formatMoney(Math.max(money.budget, 0))));
   if (!ids.has("jerarquia") && money?.wage != null) tiles.splice(1, 0, infoTile("Salario disponible", `${formatMoney(money.wage)}/sem`));
@@ -691,6 +703,7 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
               <label class="field"><span>Tipo</span><select class="form-control" data-signed-kind>${SIGNED_KINDS.map((k) => `<option value="${k.value}" ${k.value === (free ? "free_in" : "signing") ? "selected" : ""}>${escapeHtml(k.label)}</option>`).join("")}</select></label>
               <label class="field"><span>Traspaso pagado (€)</span><input class="form-control" type="number" min="0" step="50000" data-signed-fee value="${escapeHtml(free ? "0" : btn.dataset.fee || "0")}" /></label>
               <label class="field"><span>Sueldo (€/semana)</span><input class="form-control" type="number" min="0" step="500" data-signed-wage value="${escapeHtml(btn.dataset.wage || "0")}" /></label>
+              <label class="field"><span>Años de contrato</span><input class="form-control" type="number" min="1" max="6" data-signed-years value="3" /></label>
               <label class="field"><span>Rol en el equipo</span><select class="form-control" data-signed-role><option value="">Automático</option>${SIGNED_ROLES.map((r) => `<option value="${r}">${r}</option>`).join("")}</select></label>
             </div>
             <label class="check-inline"><input type="checkbox" data-signed-budget checked /> Descontar el traspaso del presupuesto de fichajes y el sueldo del salario disponible</label>
@@ -732,6 +745,7 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
         fee: amount,
         wage,
         squadRole: form.querySelector("[data-signed-role]").value || null,
+        contractYears: Number(form.querySelector("[data-signed-years]")?.value) || null,
         adjustBudget: adjust,
       })
         .then((result) => {
@@ -812,6 +826,7 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
       overall: String(p.overall ?? ""),
       fee: String(p.isFreeAgent ? 0 : f.estimatedFee ?? p.value ?? 0),
       wage: String(p.wage ?? 0),
+      years: "3",
     };
   };
   const simKinds = [
@@ -867,6 +882,7 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
             <label class="field"><span>Media</span><input class="form-control" type="number" min="1" max="99" data-sim-field="overall" value="${escapeHtml(t.overall)}" /></label>
             <label class="field"><span>Traspaso (€)</span><input class="form-control" type="number" min="0" step="50000" data-sim-field="fee" value="${escapeHtml(t.fee)}" /></label>
             <label class="field"><span>Sueldo (€/semana)</span><input class="form-control" type="number" min="0" step="500" data-sim-field="wage" value="${escapeHtml(t.wage)}" /></label>
+            <label class="field"><span>Años de contrato</span><input class="form-control" type="number" min="1" max="6" data-sim-field="years" value="${escapeHtml(t.years ?? "3")}" /></label>
           </div></li>`;
       })
       .join("");
@@ -889,6 +905,7 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
       overall: t.overall === "" ? null : Number(t.overall),
       fee: t.fee === "" ? null : Number(t.fee),
       wage: t.wage === "" ? null : Number(t.wage),
+      years: t.years === "" || t.years == null ? null : Number(t.years),
     }));
     simBusy = true;
     simMessage = "";
@@ -896,7 +913,7 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
     try {
       const result = await postMarketSim(career, signings, simAdjust);
       if (!scope.isActive()) return;
-      const asReal = (side) => ({ budget: side.budget, rules: { rules: side.rules, market: side.market } });
+      const asReal = (side) => ({ budget: side.budget, boardObjectives: side.boardObjectives, rules: { rules: side.rules, market: side.market } });
       simResult = result;
       simView = {
         after: asReal(result.after),

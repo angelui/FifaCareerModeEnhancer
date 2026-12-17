@@ -6,6 +6,7 @@ import { fetchInboxCount } from "../api.js";
  * Se actualiza al cambiar de pantalla o de partida, al responder o apuntar sucesos
  * (evento "inbox-changed"), cuando la bandeja se revisa al abrirla ("inbox-count")
  * y unos segundos después de los cambios del Editor (la revisión va en segundo plano).
+ * Además se refresca solo cada 20 s y al volver a la pestaña, estés en la pantalla que estés.
  */
 
 let current = null;
@@ -63,3 +64,14 @@ window.addEventListener("career-data-changed", () => {
   refresh();
   followUp();
 });
+
+// Refresco periódico: los mensajes pueden crearse en segundo plano (Editor, mercado, fin de semana…)
+// sin que cambie la pantalla ni salte ningún evento.
+const POLL_MS = 20000;
+window.setInterval(() => {
+  if (document.visibilityState === "visible") refresh();
+}, POLL_MS);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refresh();
+});
+window.addEventListener("focus", () => refresh());

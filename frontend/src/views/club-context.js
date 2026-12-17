@@ -161,17 +161,21 @@ function renderHero(career, real, ctx, seasons) {
     kpi("Títulos", String(titles), seasons.length ? `${seasons.length} temporada(s) en el historial` : "Aún sin temporadas cerradas"),
     kpi("Mejor puesto", best ? ordinal(best) : "—", "en liga, de tu historial"),
     kpi("Presupuesto", formatMoney(budget.maxTransfer), `sueldos hasta ${formatMoney(budget.maxWage)}/sem.`),
-    kpi("Masa salarial", wb.total ? formatMoney(wb.total) : "—", wb.limit ? `tope ${formatMoney(wb.limit)}` : "por semana"),
+    kpi("Masa salarial", wb.total ? formatMoney(wb.total) : "—", (wb.limits ?? []).length
+      ? (wb.limits).map((l) => `${l.kind === "rule" ? "Regla" : l.kind === "board" ? "Junta" : "Tope"} ${formatMoney(l.limit)}`).join(" · ")
+      : wb.limit ? `tope ${formatMoney(wb.limit)}` : "por semana"),
     kpi("Plantilla", String(ctx?.game?.squadSize ?? "—"), prestige.best11 ? `once ideal ${prestige.best11}` : "jugadores"),
   ].join("");
-  return `
+  return {
+    hero: `
     <section class="club-hero">
       <div class="club-hero-main">
         <p class="eyebrow">${escapeHtml(career.team)}</p>
         <div class="tag-row">${club}</div>
       </div>
-    </section>
-    <section class="kpi-row">${kpis}</section>`;
+    </section>`,
+    kpis: `<section class="kpi-row">${kpis}</section>`,
+  };
 }
 
 function renderLastSeason(seasons) {
@@ -305,6 +309,17 @@ function renderFinance(real, ctx, budgetNarr) {
     ? `<div class="club-bar" role="img" aria-label="Masa salarial al ${pct}% del tope"><span class="club-bar-fill${pct >= 95 ? " is-bad" : pct >= 80 ? " is-warn" : ""}" style="width:${pct}%"></span></div>
        <p class="table-sub">${pct}% del tope (${escapeHtml(wb.limitSource ?? "regla")}). Margen: ${formatMoney(wb.margin)}.</p>`
     : `<p class="table-sub">Sin tope de masa salarial activo. Se fija con retos y objetivos de la junta.</p>`;
+  // Cada límite por separado (regla y junta) con cuánto le queda o en cuánto se pasa.
+  const limitList = (wb.limits ?? []).length
+    ? `<ul class="wage-limits-list" style="list-style:none;margin:0.6rem 0 0;padding:0;display:grid;gap:0.35rem">${wb.limits
+        .map((l) => {
+          const margin = Number(l.limit) - Number(wb.total ?? 0);
+          const color = margin < 0 ? "#ff6b6b" : margin <= Number(l.limit) * 0.1 ? "#ffb547" : "#3ee38f";
+          const label = l.kind === "rule" ? "Regla" : l.kind === "board" ? "Junta" : "Límite";
+          return `<li><strong>${escapeHtml(label)}: <span style="color:${color}">${formatMoney(l.limit)}/sem</span></strong> · ${margin >= 0 ? "Te quedan" : "Te pasas en"} <span style="color:${color}">${formatMoney(Math.abs(margin))}/sem</span><br><small class="table-sub">${escapeHtml(l.source ?? "")}</small></li>`;
+        })
+        .join("")}</ul>`
+    : "";
   const table = balance.length
     ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Temporada</th><th>Compras</th><th>Ventas</th><th>Neto</th><th>Altas / bajas</th><th>Δ sueldos</th></tr></thead><tbody>${[...balance]
         .reverse()
@@ -315,10 +330,10 @@ function renderFinance(real, ctx, budgetNarr) {
     `<section class="kpi-row">${[
       kpi("Presupuesto de fichajes", formatMoney(budget.maxTransfer), budget.custom ? "fijado por ti en el Editor" : "calculado por el club"),
       kpi("Sueldo semanal disponible", formatMoney(budget.maxWage), "para nuevos fichajes"),
-      kpi("Masa salarial", wb.total ? formatMoney(wb.total) : "—", wb.onLoan ? `${formatMoney(wb.onLoan)} de cedidos` : "por semana"),
+      kpi("Masa salarial", wb.total ? formatMoney(wb.total) : "—", wb.onLoan ? `incluye ${formatMoney(wb.onLoan)} de cedidos` : "por semana"),
       kpi("Tope de masa", wb.limit ? formatMoney(wb.limit) : "—", wb.limit ? "regla más estricta" : "sin tope"),
     ].join("")}</section>`,
-    panel({ title: "Masa salarial", sub: "Cuánto queda hasta el tope de tus reglas", body: bar }),
+    panel({ title: "Masa salarial", sub: "Cuánto queda hasta cada tope: el de tus reglas y el de la junta", body: bar + limitList }),
     panel({ title: "Balance por temporada", sub: "Compras, ventas y sueldos que entran o salen", body: table }),
     budgetNarr ? renderBudget(budgetNarr) : "",
   ].join("");
@@ -405,9 +420,12 @@ export function bindClubContext({ career, scope }) {
       const warn = !ctx && !real
         ? notice({ tone: "warn", title: "No se pudo leer la partida", body: "<p>Se muestran solo los datos de la base. Comprueba que el backend está en marcha.</p>" })
         : "";
-      overview.innerHTML = `${warn}${renderHero(career, real, ctx, seasons)}
-        <div class="club-grid">${renderLastSeason(seasons)}${renderRivals(hints)}</div>
-        ${payload ? renderPhilosophy(payload.philosophy ?? {}) : ""}`;
+      // La filosofía va justo debajo del nombre del equipo, antes de las cifras.
+      const hero = renderHero(career, real, ctx, seasons);
+      overview.innerHTML = `${warn}${hero.hero}
+        ${payload ? renderPhilosophy(payload.philosophy ?? {}) : ""}
+        ${hero.kpis}
+        <div class="club-grid">${renderLastSeason(seasons)}${renderRivals(hints)}</div>`;
     }
     paint("club-history-root", renderHistory(seasons, ctx));
     paint("club-squad-root", renderSquadPane(ctx));

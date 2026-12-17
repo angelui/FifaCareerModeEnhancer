@@ -453,7 +453,7 @@ def season_movements(payload: dict | None) -> dict:
 
 def add_player(
     payload: dict, record: dict, team: str, kind: str = "signing", fee: int = 0, meta: dict | None = None,
-    wage: Any = None, loan_seasons: Any = None, role: Any = None,
+    wage: Any = None, loan_seasons: Any = None, role: Any = None, contract: Any = None,
 ) -> dict:
     pid = str(record.get("id") or "")
     if pid and any(str(p.get("id")) == pid for p in payload["players"]):
@@ -468,6 +468,9 @@ def add_player(
         player["loanSeasonsLeft"] = seasons
     if wage not in (None, ""):
         player["wage"] = _clamp("wage", wage)
+    # Año en que acaba el contrato (en una cesión manda el contrato con su club, no se toca).
+    if contract not in (None, "") and kind != "loan_in":
+        player["contract"] = str(_clamp("contract", contract))
     if _role(role):
         player["squadRole"] = _role(role)
     for key in ("reason", "feasibility", "sourceClub", "isFreeAgent", "inMySquad", "contractStatus"):
@@ -628,6 +631,52 @@ def add_youth(payload: dict, data: dict, team: str, estimate_value) -> dict:
     return player
 
 
+def add_fictional(payload: dict, data: dict, team: str, estimate_value, kind: str = "signing", fee: int = 0) -> dict:
+    """Traspaso de un jugador ficticio (no existe en la base): llega con traspaso, cedido o libre."""
+    name = str(data.get("name") or "").strip()
+    if not name:
+        raise ValueError("Pon el nombre del jugador")
+    positions = ", ".join(p.strip().upper() for p in str(data.get("positions") or "").split(",") if p.strip())
+    if not positions:
+        raise ValueError("Pon al menos una posición (por ejemplo ST o CB)")
+    if kind not in ("signing", "loan_in", "free_in"):
+        kind = "signing"
+    age = _clamp("age", data.get("age") or 22)
+    overall = _clamp("overall", data.get("overall") or 60)
+    potential = max(overall, _clamp("potential", data.get("potential") or overall))
+    origin = str(data.get("club") or "").strip()
+    value = int(data.get("value") or 0) or int(estimate_value(overall, age, potential))
+    player = {
+        "id": f"fict-{uuid.uuid4().hex[:10]}",
+        "name": name,
+        "fullName": name,
+        "positions": positions,
+        "age": age,
+        "overall": overall,
+        "potential": potential,
+        "nationality": str(data.get("nationality") or "").strip(),
+        "wage": _clamp("wage", data.get("wage") or 0),
+        "value": _clamp("value", value),
+        "reputation": 1,
+        "club": team,
+        "joinedFrom": origin,
+        "joinedAs": kind,
+        "fictional": True,
+    }
+    if data.get("contract") not in (None, "") and kind != "loan_in":
+        player["contract"] = str(_clamp("contract", data.get("contract")))
+    if kind == "loan_in":
+        player["onLoan"] = True
+        player["loanSeasonsLeft"] = max(1, min(2, int(data.get("loanSeasons") or 1)))
+    if _role(data.get("squadRole")):
+        player["squadRole"] = _role(data.get("squadRole"))
+    payload["players"].append(player)
+    _movement(payload, kind, player, fee, {"wage": int(player["wage"]), "fictional": True})
+    label = {"signing": "Traspaso ficticio", "loan_in": "Cesión ficticia", "free_in": "Fichaje libre ficticio"}[kind]
+    _log(payload, f"{label}: llega {name} ({positions}, {age} años, {overall}/{potential})" + (f" desde {origin}" if origin else "") + (f" por {int(fee):,} €".replace(",", ".") if fee else ""))
+    return player
+
+
 # --------------------------------------------------------------------------------------
 # Cantera: juveniles que aún no están en el primer equipo
 # --------------------------------------------------------------------------------------
@@ -666,6 +715,49 @@ def academy_add(payload: dict, data: dict) -> dict:
     }
     payload.setdefault("academy", []).append(entry)
     _log(payload, f"Cantera: apuntas a {name} ({positions}, {age} años, {overall}/{potential})")
+    return entry
+
+
+def academy_update(payload: dict, academy_id: str, changes: dict, nationalities: list[str], fold) -> dict:
+    """Corrige a mano los datos de un juvenil de la cantera (nombre, posiciones, nacionalidad, edad, media y potencial)."""
+    entry = next((p for p in payload.get("academy") or [] if str(p.get("id")) == str(academy_id)), None)
+    if not entry:
+        raise ValueError("Ese juvenil ya no está en la cantera")
+    changes = dict(changes or {})
+    applied = []
+    if "name" in changes:
+        name = str(changes["name"] or "").strip()
+        if not name:
+            raise ValueError("El nombre no puede estar vacío")
+        entry["name"] = name
+        applied.append("nombre")
+    if "positions" in changes or "nationality" in changes:
+        checked = check_youth_fields(
+            {"positions": changes.get("positions", ""), "nationality": changes.get("nationality", "")},
+            nationalities, fold,
+        )
+        if "positions" in changes:
+            positions = ", ".join(p.strip().upper() for p in str(changes["positions"]).split(",") if p.strip())
+            if not positions:
+                raise ValueError("Pon al menos una posición (por ejemplo ST o CB)")
+            entry["positions"] = positions
+            applied.append("posiciones")
+        if "nationality" in changes:
+            entry["nationality"] = checked.get("nationality", "")
+            applied.append("nacionalidad")
+    if "age" in changes:
+        entry["age"] = _clamp("age", changes["age"])
+        applied.append("edad")
+    if "overall" in changes:
+        entry["overall"] = _clamp("overall", changes["overall"])
+        applied.append("media")
+    if "potential" in changes:
+        entry["potential"] = _clamp("potential", changes["potential"])
+        applied.append("potencial")
+    # El potencial nunca baja de la media.
+    entry["potential"] = max(int(entry.get("overall") or 0), int(entry.get("potential") or 0))
+    if applied:
+        _log(payload, f"Cantera: corriges {', '.join(applied)} de {entry.get('name')}")
     return entry
 
 
@@ -710,7 +802,10 @@ def age_academy(payload: dict, rng: random.Random | None = None) -> int:
         age = int(p.get("age") or 17)
         ovr = int(p.get("overall") or 50)
         pot = int(p.get("potential") or ovr)
-        p["overall"] = max(1, min(99, ovr + _progression(age, ovr, pot, rng)))
+        # Si en invierno ya progresó media temporada, aquí solo se aplica el resto.
+        winter_delta = int(p.pop("winterDelta", 0) or 0)
+        delta = _progression(age, ovr - winter_delta, pot, rng) - winter_delta
+        p["overall"] = max(1, min(99, ovr + delta))
         p["age"] = min(50, age + 1)
     return len(academy)
 
@@ -919,6 +1014,14 @@ def winter_preview(payload: dict, start_year: int, estimate_value) -> list[dict]
             "overall": int(player.get("overall") or 0), "newOverall": int(new.get("overall") or 0),
             "value": int(player.get("value") or 0), "newValue": int(new.get("value") or 0),
         })
+    for young in payload.get("academy") or []:
+        new = next((a for a in trial.get("academy") or [] if str(a.get("id")) == str(young.get("id"))), young)
+        rows.append({
+            "id": young.get("id"), "name": young.get("name"), "positions": young.get("positions"),
+            "age": young.get("age"), "academy": True,
+            "overall": int(young.get("overall") or 0), "newOverall": int(new.get("overall") or 0),
+            "value": None, "newValue": None,
+        })
     return rows
 
 
@@ -1020,11 +1123,26 @@ def open_winter(
         if top is not None:
             top["value"] = max(0, int(top["value"]) + target - sum(int(p.get("value") or 0) for p in players))
 
+    # Cantera: la progresión automática también actúa sobre los juveniles (sin valor de mercado).
+    academy = payload.get("academy") or []
+    academy_before = {str(p.get("id")): int(p.get("overall") or 0) for p in academy}
+    if mode == "auto":
+        for young in academy:
+            half = _winter_progression(payload, young, offset)
+            ovr = int(young.get("overall") or 50)
+            new_ovr = max(1, min(99, ovr + half))
+            if new_ovr != ovr:
+                young["overall"] = new_ovr
+                young["potential"] = max(int(young.get("potential") or 0), new_ovr)
+                young["winterDelta"] = int(young.get("winterDelta") or 0) + (new_ovr - ovr)
+
     edited = 0
     if mode == "auto" and player_values:
+        edited += _apply_player_values(academy, {k: {"overall": v.get("overall")} for k, v in player_values.items()
+                                                 if isinstance(v, dict) and str(k) in academy_before})
         before = {str(c["id"]): c["from"] for c in changes}
         originals = {str(p.get("id")): before.get(str(p.get("id")), int(p.get("overall") or 0)) for p in players}
-        edited = _apply_player_values(players, player_values)
+        edited += _apply_player_values(players, {k: v for k, v in player_values.items() if str(k) not in academy_before})
         changes = []
         for player in players:
             old, new = originals[str(player.get("id"))], int(player.get("overall") or 0)
@@ -1071,6 +1189,12 @@ def open_winter(
         "expiring": expiring,
         "edited": edited,
         "progression": progression,
+        "academyProgression": [
+            {"id": y.get("id"), "name": y.get("name"), "positions": y.get("positions"), "age": y.get("age"),
+             "from": academy_before[str(y.get("id"))], "to": int(y.get("overall") or 0)}
+            for y in academy
+            if str(y.get("id")) in academy_before and academy_before[str(y.get("id"))] != int(y.get("overall") or 0)
+        ],
     }
     payload["lastWinter"] = summary
     how = {"auto": "progresión de media temporada", "manual": "valor de la plantilla puesto a mano", "none": "sin cambios de valor"}[mode]

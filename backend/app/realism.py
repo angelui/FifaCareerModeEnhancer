@@ -376,6 +376,7 @@ def squad_roles(players: list[dict], edition: int, best11: int | None) -> list[d
                 "wage": _int(player.get("wage")),
                 "contract": player.get("contract"),
                 "role": role,
+                "squadRole": manual if manual in {"Crucial", "Importante", "Rotación", "Promesa", "Suplente"} else "",
                 "flags": flags,
             })
 
@@ -403,6 +404,7 @@ def board_objectives(
     league: dict[str, Any],
     budget: dict,
     wage_bill_ref: int | None = None,
+
 ) -> list[dict]:
     """wage_bill_ref: masa salarial semanal al empezar la temporada (si se conoce). El tope de
     masa salarial de la junta se calcula sobre ella; si no, sobre la plantilla actual."""

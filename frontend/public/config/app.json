@@ -85,11 +85,12 @@
       "label": "Plantilla",
       "description": "Jugadores, roles en el vestuario y resumen de la plantilla.",
       "icon": "table",
-      "group": "club"
+      "group": "club",
+      "hidden": true
     },
     {
       "id": "squad-editor",
-      "label": "Editor",
+      "label": "Editor de plantilla y ventana",
       "description": "Edita tu plantilla, presupuesto y pasa de temporada (solo en esta partida).",
       "icon": "edit",
       "group": "club"

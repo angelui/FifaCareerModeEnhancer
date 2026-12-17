@@ -48,6 +48,8 @@ const sectionBinders = {
 // El Despacho IA pasó a Mercado (Ojeador, Director deportivo e Informe de fichaje).
 // La Historia de la carrera es una sección de Contexto de la partida (se conservan arc y tab).
 const MOVED = {
+  // La página Plantilla es ahora la primera pestaña del Editor de plantilla y ventana.
+  "squad-info": () => ({ id: "squad-editor", tab: "plantilla" }),
   "ai-lab": (params) => ({ id: "roster-tools", pane: `ai-${["director", "informe"].includes(params.tool) ? params.tool : "ojeador"}` }),
   journal: (params) => ({ id: "game-context", pane: "gctx-story", ...(params.arc ? { arc: params.arc } : {}), ...(params.tab ? { tab: params.tab } : {}) }),
 };

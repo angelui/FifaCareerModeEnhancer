@@ -19,6 +19,7 @@ mensajes de seguimiento (premio, enfado, petición de salida, ultimátum).
 
 from __future__ import annotations
 
+import copy
 import json
 import random
 import re
@@ -439,6 +440,9 @@ def _apply_effects(edition: int, team: str, profile: str, state: dict, effects: 
                 else "Presupuesto sin cambios (la junta ya ha dado o quitado todo lo que permite la historia)"
             )
         elif kind == "promise":
+            if _promise_key(eff) in _open_promise_keys(state):
+                out.append(f"Ya tenías abierta esta promesa: {eff['text']}")
+                continue
             state["promises"].insert(0, {
                 "id": _uid("pr"), "kind": eff["kind"], "text": eff["text"], "due": eff["due"], "target": eff.get("target"),
                 "player": eff.get("player"), "onKept": eff.get("onKept") or [], "onBroken": eff.get("onBroken") or [],
@@ -717,9 +721,45 @@ def _balance_options(msg: dict) -> dict:
     return msg
 
 
+def _promise_key(item: dict) -> tuple:
+    """Qué hace «igual» a dos promesas: mismo tipo, mismo jugador, misma meta y misma clase de palabra."""
+    player = item.get("player") or {}
+    return (item.get("kind"), str(player.get("id") or ""), str(item.get("target") or ""), (item.get("extra") or {}).get("wkind") or "")
+
+
+def _open_promise_keys(state: dict) -> set:
+    return {_promise_key(p) for p in state.get("promises") or [] if p.get("status") == "open"}
+
+
+def _drop_active_promises(msg: dict, state: dict) -> dict:
+    """Si ya hay una promesa activa igual, la respuesta no la ofrece otra vez. Una promesa ya cumplida,
+    incumplida o caducada sí puede volver a ofrecerse. Si quedaría solo una respuesta, se conserva
+    la respuesta pero sin la promesa."""
+    active = _open_promise_keys(state)
+    opts = msg.get("options") or []
+    if not active or not opts:
+        return msg
+
+    def dup(o: dict) -> bool:
+        return any(e.get("t") == "promise" and _promise_key(e) in active for e in o.get("effects") or [])
+
+    if not any(dup(o) for o in opts):
+        return msg
+    kept = [o for o in opts if not dup(o)]
+    if len(kept) >= 2:
+        msg["options"] = kept
+    else:
+        msg["options"] = [
+            {**o, "effects": [e for e in o["effects"] if not (e.get("t") == "promise" and _promise_key(e) in active)]} if dup(o) else o
+            for o in opts
+        ]
+    return msg
+
+
 def _push(state: dict, msg: dict) -> bool:
     if msg["key"] in state["fired"]:
         return False
+    _drop_active_promises(msg, state)
     _ensure_stakeholder(msg)
     _balance_options(msg)
     state["fired"].append(msg["key"])
@@ -1225,6 +1265,77 @@ def _trigger_youth(state: dict, ctx: dict, edition: int) -> list[dict]:
 
 
 # --------------------------- 6) Reto en peligro ---------------------------------------
+
+def _limit_value(item: dict, value: int) -> str:
+    return money(value) if item.get("unit") == "money" else str(value)
+
+
+def _trigger_limits(state: dict, ctx: dict, edition: int) -> list[dict]:
+    """Un mensaje por límite (de reglas y de la junta) cada vez que cambia su estado: lo superas, vuelves a
+    cumplirlo o te acercas a incumplirlo. La primera lectura de cada límite no avisa (es el punto de partida)."""
+    seen = state.setdefault("limitStates", {})
+    out = []
+    for item in ctx.get("limits") or []:
+        prev = seen.get(item["id"])
+        now = item["state"]
+        if prev is None:
+            seen[item["id"]] = {"s": now, "n": 0}
+            continue
+        if prev["s"] == now:
+            continue
+        old = prev["s"]
+        prev["s"] = now
+        if now == "broken":
+            change = "broken"
+        elif old == "broken":
+            change = "recovered"
+        elif now == "near":
+            change = "near"
+        else:
+            continue  # near -> ok: sin aviso
+        prev["n"] = int(prev.get("n") or 0) + 1
+        label = item["label"]
+        who = "las reglas de la partida" if item["source"] == "rule" else "la junta"
+        cur, lim = _limit_value(item, item["current"]), _limit_value(item, item["limit"])
+        gap = _limit_value(item, abs(item["margin"]))
+        sense = "como máximo" if item["kind"] == "max" else "como mínimo"
+        facts = [f"Límite: {label} ({sense} {lim}), fijado por {who}.", f"Ahora: {cur}."]
+        if change == "broken":
+            subject = f"Superas el límite: {label}"
+            body = (f"Según {who}, «{label}» debe quedar {sense} en {lim} y ahora está en {cur} "
+                    f"({gap} {'por encima' if item['kind'] == 'max' else 'por debajo'}). Quiero saber cómo piensa corregirlo.")
+            options = [
+                option("corregir", "Lo corregiré cuanto antes", [meter("board", 2)], "comprometerse a corregirlo pronto"),
+                option("temporal", "Es algo temporal, se arreglará solo", [meter("board", -2), meter("dressing", 1)], "explicar que es temporal"),
+                option("ignorar", "No es mi prioridad ahora", [meter("board", -4), meter("fans", 1)], "restarle importancia"),
+            ]
+            facts.append("Estado: superado.")
+        elif change == "recovered":
+            subject = f"Vuelves a cumplir: {label}"
+            body = f"«{label}» vuelve a estar dentro de lo que piden {who}: {cur} frente a {sense} {lim}. Buen trabajo, pero conviene no relajarse."
+            options = [
+                option("agradecer", "Gracias, seguiremos vigilándolo", [meter("board", 2)], "agradecer y mantener la vigilancia"),
+                option("puntual", "Era un ajuste puntual", [meter("board", 1), meter("dressing", 1)], "decir que era algo puntual"),
+                option("confianza", "Ya os dije que lo tenía controlado", [meter("board", -1), meter("fans", 2)], "presumir de control"),
+            ]
+            facts.append("Estado: vuelve a cumplirse.")
+        else:
+            subject = f"Cerca de incumplir: {label}"
+            body = (f"«{label}» está en {cur} y {who} piden {sense} {lim}: te quedan solo {gap} de margen. "
+                    "Cualquier movimiento más puede hacerte incumplirlo.")
+            options = [
+                option("vigilar", "Lo vigilaré en cada movimiento", [meter("board", 2)], "prometer vigilarlo"),
+                option("margen", "Aún hay margen, puedo apurarlo", [meter("board", -1), meter("fans", 1)], "apurar el margen"),
+                option("esfuerzo", "Pediré un esfuerzo al vestuario", [meter("dressing", -1), meter("board", 1)], "pedir esfuerzo al vestuario"),
+            ]
+            facts.append("Estado: al límite.")
+        out.append(_message(
+            ctx, key=f"limit:{item['id']}:{prev['n']}", kind="limit", sender="president",
+            subject=subject, body=body, facts=facts, options=options,
+            extra={"limit": {"id": item["id"], "label": label, "state": change}},
+        ))
+    return out
+
 
 def _trigger_risk(state: dict, ctx: dict, edition: int) -> list[dict]:
     g = ctx["game"]
@@ -1995,6 +2106,7 @@ def sync(edition: int, team: str, profile: str) -> dict:
             lambda: _trigger_contracts(state, ctx, edition),
             lambda: _trigger_youth(state, ctx, edition),
             lambda: _trigger_risk(state, ctx, edition),
+            lambda: _trigger_limits(state, ctx, edition),
             lambda: _trigger_board_sale(state, ctx, edition, team),
             lambda: _trigger_profile(state, ctx, edition),
             lambda: _trigger_expectations(state, ctx, edition),
@@ -2007,7 +2119,7 @@ def sync(edition: int, team: str, profile: str) -> dict:
         # Las ventas de figuras no esperan: son noticia del momento.
         # Ventas y movimientos de la plantilla no esperan: son noticia del momento (los menores van agrupados).
         # El control de expectativas tampoco espera (como mucho uno por medidor y ventana).
-        urgent = [m for m in auto if m["kind"] in ("sale", "expectations") or str(m["kind"]).startswith("move_")]
+        urgent = [m for m in auto if m["kind"] in ("sale", "expectations", "limit") or str(m["kind"]).startswith("move_")]
         rest = [m for m in auto if m not in urgent]
         new_msgs.extend(urgent + rest[:room])
         for dropped in rest[room:]:  # esperan a que haya hueco: no gastan su turno de ventana
@@ -3153,7 +3265,71 @@ def _event_player(ctx: dict, fields: dict) -> dict:
         player = next((p for p in ctx.get("squad") or [] if str(p.get("name")).casefold() == name.casefold()), None)
     if not player:
         raise ValueError("Elige un jugador de tu plantilla")
+    ctx["_event_player"] = player  # para adaptar las respuestas a su situación (cedido, se retira…)
     return player
+
+
+# Promesas que el club no puede cumplir según la situación del jugador.
+_TENURE_BANNED = {
+    "loaned": {"renew", "loan", "sell", "keep"},     # cedido AL club: su contrato es de otro
+    "retiring": {"renew", "loan", "sell", "keep"},   # se retira al acabar la temporada
+    "leaving": {"renew", "keep"},                    # en la lista de traspasos o de cesiones
+}
+
+
+def _tenure(player: dict) -> str:
+    """Situación del jugador en el club: own (normal), loaned (cedido al club), retiring o leaving."""
+    if player.get("onLoan"):
+        return "loaned"
+    status = player.get("squadStatus")
+    if status == "retire":
+        return "retiring"
+    if status in ("transfer", "loan"):
+        return "leaving"
+    return "own"
+
+
+def _adapt_to_tenure(msgs: list[dict], player: dict) -> None:
+    """Un cedido, un jugador que se retira o que ya sale no recibe preguntas ni respuestas de renovar, ceder o vender:
+    esas respuestas se sustituyen por otra propia de su situación y el mensaje deja claro cuál es."""
+    tenure = _tenure(player)
+    if tenure == "own":
+        return
+    name = player.get("name") or "El jugador"
+    owner = player.get("joinedFrom") or "su club"
+    note = {
+        "loaned": f" Recuerda que {name} está cedido por {owner}: su contrato no es del club, así que renovarle, cederle o venderle no depende de ti.",
+        "retiring": f" Recuerda que {name} ya se retira al acabar la temporada.",
+        "leaving": f" Recuerda que {name} está en la lista de {'cesiones' if player.get('squadStatus') == 'loan' else 'traspasos'}: su salida ya está encaminada.",
+    }[tenure]
+    banned = _TENURE_BANNED[tenure]
+    alt = {
+        "loaned": option("cedido_ajeno", f"Su futuro lo decide {owner}: se lo haré saber a su club", [meter("dressing", 1)],
+                         "remitir la decisión a su club propietario"),
+        "retiring": option("despedida", f"Reconocerle su carrera: se despide esta temporada", [meter("fans", 2), meter("dressing", 1)],
+                           "reconocer su despedida"),
+        "leaving": option("salida_pactada", "Su salida ya está encaminada: no es momento de renovar", [meter("board", 1), meter("dressing", -1)],
+                          "mantener su salida acordada"),
+    }[tenure]
+    for m in msgs:
+        opts = m.get("options") or []
+        if not any(e.get("t") == "promise" and e.get("kind") in banned for o in opts for e in o.get("effects") or []):
+            continue
+        new_opts, used = [], False
+        for o in opts:
+            if any(e.get("t") == "promise" and e.get("kind") in banned for e in o.get("effects") or []):
+                if not used:
+                    new_opts.append(dict(alt))
+                    used = True
+                continue
+            new_opts.append(o)
+        m["options"] = new_opts
+        # El mensaje avisa de la situación (los seguimientos aún sin cuerpo se rellenan después).
+        if m.get("body"):
+            m["body"] = m["body"].rstrip() + note
+            if m.get("templateBody") is not None:
+                m["templateBody"] = m["body"]
+        m["facts"] = list(m.get("facts") or []) + [note.strip()]
 
 
 def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | None) -> dict:
@@ -4011,6 +4187,9 @@ def add_event(edition: int, team: str, profile: str, etype: str, fields: dict | 
             _apply_voice(state, m, _voice_key(etype, clean, m), vdata, f"{eid}:{i}", alt)
         sequence = msgs[1:] + _followups(state, ctx, msgs[-1]["voice"], vdata, eid, single=len(msgs) == 1) if msgs else []
         msgs = msgs[:1]
+        ev_player = ctx.pop("_event_player", None)
+        if ev_player:
+            _adapt_to_tenure(msgs + sequence, ev_player)
         if etype == "derby" and msgs and locals().get("where"):
             msgs[0]["body"] += f" Se jugaba en {where}."
             msgs[0]["templateBody"] = msgs[0]["body"]
@@ -4216,7 +4395,10 @@ def view(edition: int, team: str, profile: str, state: dict | None = None) -> di
         "season": _season_label(edition, offset), "seasonOffset": offset, "window": window, "windowLabel": WINDOW_LABEL[window],
         "nextClosure": {**next_closure(offset, window), "label": _closure_label(edition, next_closure(offset, window))},
         "meters": [{"key": k, "label": v, "value": int(state["meters"].get(k, 50))} for k, v in METERS.items()],
-        "messages": [_with_real_effects(m, state["meters"]) for m in state["messages"]],
+        "messages": [
+            _with_real_effects(_drop_active_promises(copy.deepcopy(m), state) if m.get("status") == "pending" else m, state["meters"])
+            for m in state["messages"]
+        ],
         "pending": _pending_count(state),
         "events": state["events"][:60],
         "promises": state["promises"][:80],

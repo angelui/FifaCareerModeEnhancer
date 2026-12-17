@@ -252,7 +252,7 @@ def clean_terms(raw: Any) -> dict:
     """{"overall", "fee", "wage"} con enteros o None (lo que el usuario dejó vacío)."""
     raw = raw if isinstance(raw, dict) else {}
     out: dict[str, int | None] = {}
-    for key, low, high in (("overall", 1, 99), ("fee", 0, 2_000_000_000), ("wage", 0, 50_000_000)):
+    for key, low, high in (("overall", 1, 99), ("fee", 0, 2_000_000_000), ("wage", 0, 50_000_000), ("years", 1, 6)):
         value = raw.get(key)
         if value in (None, ""):
             out[key] = None

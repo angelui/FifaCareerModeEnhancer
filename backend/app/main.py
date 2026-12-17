@@ -466,6 +466,7 @@ class GenAiEnhancePayload(BaseModel):
     includeImprobable: bool = False
     excludeFree: bool = False
     useAi: bool = True  # Director deportivo: False = plan automático sin Ollama
+    excludeIds: list[str] | None = None  # Director: jugadores ya mostrados («+ Generar más»)
 
 
 @app.post("/api/genai/enhance")
@@ -489,6 +490,7 @@ def genai_enhance(payload: GenAiEnhancePayload = Body(...)) -> dict:
                 "positionMode": payload.positionMode, "nationality": payload.nationality,
                 "minAge": payload.minAge, "maxAge": payload.maxAge, "natMin": payload.natMin,
                 "includeImprobable": payload.includeImprobable, "excludeFree": payload.excludeFree, "useAi": payload.useAi,
+                "excludeIds": payload.excludeIds or [],
             },
         )
     except ConnectionError as error:
@@ -500,10 +502,14 @@ def genai_enhance(payload: GenAiEnhancePayload = Body(...)) -> dict:
             overlay.reset_active(token)
     # Se guarda como última ejecución de esa parte (se ve al volver al Despacho IA).
     try:
-        ai_jobs.record_result(
-            int(payload.edition), payload.team.strip(), payload.profileId,
-            "director_auto" if result.get("tool") == "director" and result.get("source") == "auto" else (payload.scope or "temporada").strip().lower(), result,
-        )
+        tool_key = "director_auto" if result.get("tool") == "director" and result.get("source") == "auto" else (payload.scope or "temporada").strip().lower()
+        if payload.excludeIds and result.get("tool") == "director":
+            # «Generar más»: se suman a los que ya había en el informe guardado.
+            old = ai_jobs.load_cache(int(payload.edition), payload.team.strip(), (payload.profileId or "default").strip() or "default")["results"].get(tool_key) or {}
+            have = {str(p.get("id")) for p in result.get("fichajes") or []}
+            result["newCount"] = len(result.get("fichajes") or [])
+            result["fichajes"] = [p for p in old.get("fichajes") or [] if str(p.get("id")) not in have] + list(result.get("fichajes") or [])
+        ai_jobs.record_result(int(payload.edition), payload.team.strip(), payload.profileId, tool_key, result)
     except Exception:
         pass
     return result
@@ -537,6 +543,8 @@ class SquadEditorPayload(BaseModel):
     extraSlot: bool = False
     extraSlots: int | None = None
     squadRole: str | None = None
+    # Años de contrato al fichar (el Editor lo convierte en el año en que acaba).
+    contractYears: int | None = None
     # Mercado de invierno: "auto" (media temporada de progresión), "manual" (valor total a mano) o "none".
     valueMode: str | None = None
     squadValue: int | None = None
@@ -770,16 +778,30 @@ def _adjust_budget(edition: int, team: str, profile: str, current: dict, delta: 
     current["budget"] = budget
 
 
+def _contract_year(edition: int, team: str, profile: str, years) -> int | None:
+    """Años de contrato desde ahora -> año en que acaba (None si no se indican)."""
+    if years in (None, ""):
+        return None
+    token = overlay.set_active((edition, team, profile))
+    try:
+        from . import realism
+
+        start = realism.season_start_year(edition)
+    finally:
+        overlay.reset_active(token)
+    return start + max(1, min(6, int(years)))
+
+
 def _record_transaction(edition: int, team: str, profile: str, action: str, payload, player: dict, movement_id: str | None = None) -> None:
     """Apunta el movimiento en el diario de fichajes de la partida (sección Plantilla)."""
     try:
         import uuid
 
-        kind = "youth" if action == "academy_promote" else payload.kind or ("signing" if action == "add" else "exit")
+        kind = "youth" if action == "academy_promote" else payload.kind or ("signing" if action in ("add", "fictional") else "exit")
         tx_type = {
             "signing": "signing", "free_in": "signing", "loan_in": "loan_in", "youth": "signing",
             "loan_out": "loan_out", "sale": "exit", "exit": "exit", "release": "exit",
-        }.get(kind, "signing" if action == "add" else "exit")
+        }.get(kind, "signing" if action in ("add", "fictional") else "exit")
         detail = {
             "signing": f"Llega desde {player.get('joinedFrom') or '?'}",
             "free_in": "Llega libre",
@@ -867,6 +889,15 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
             result["player"] = overlay.add_player(
                 current, record, team, payload.kind or "signing", int(payload.fee or 0), meta,
                 wage=payload.wage, loan_seasons=payload.loanSeasons, role=payload.squadRole,
+                contract=_contract_year(edition, team, profile, payload.contractYears),
+            )
+        elif action == "fictional":
+            fict = overlay.check_youth_fields(payload.youth or {}, _nationality_names(edition), data.fold_text)
+            fict["loanSeasons"] = payload.loanSeasons
+            fict["squadRole"] = payload.squadRole or fict.get("squadRole")
+            fict["contract"] = _contract_year(edition, team, profile, payload.contractYears)
+            result["player"] = overlay.add_fictional(
+                current, fict, team, data._estimate_value, payload.kind or "signing", int(payload.fee or 0),
             )
         elif action == "budget":
             overlay.set_budget(current, payload.maxTransfer, payload.maxWage, payload.wageBudget)
@@ -876,6 +907,10 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
         elif action == "academy_add":
             youth = overlay.check_youth_fields(payload.youth or {}, _nationality_names(edition), data.fold_text)
             result["academyPlayer"] = overlay.academy_add(current, youth)
+        elif action == "academy_update":
+            result["academyPlayer"] = overlay.academy_update(
+                current, payload.playerId or "", payload.changes or {}, _nationality_names(edition), data.fold_text,
+            )
         elif action == "academy_remove":
             result["academyPlayer"] = overlay.academy_remove(current, payload.playerId or "")
         elif action == "academy_promote":
@@ -1000,8 +1035,8 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
     fee_delta = wage_delta = 0
-    if action in ("add", "remove") and payload.fee and payload.adjustBudget:
-        fee_delta = -int(payload.fee) if action == "add" else int(payload.fee)
+    if action in ("add", "remove", "fictional") and payload.fee and payload.adjustBudget:
+        fee_delta = -int(payload.fee) if action in ("add", "fictional") else int(payload.fee)
         _adjust_budget(edition, team, profile, current, fee_delta)
     # Subir un canterano cuesta lo que pongas (25.000 € por defecto) y se paga del presupuesto.
     if action == "academy_promote" and payload.adjustBudget:
@@ -1010,18 +1045,18 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
             fee_delta = -promo_fee
             _adjust_budget(edition, team, profile, current, fee_delta)
     # Salario disponible: el sueldo de quien llega se resta y el de quien se va se suma.
-    if action in ("add", "remove", "youth", "academy_promote") and payload.adjustBudget:
+    if action in ("add", "remove", "youth", "fictional", "academy_promote") and payload.adjustBudget:
         wage = int((result.get("player") or {}).get("wage") or 0)
         if wage:
-            wage_delta = -wage if action in ("add", "youth", "academy_promote") else wage
+            wage_delta = -wage if action in ("add", "youth", "fictional", "academy_promote") else wage
             _adjust_wage(edition, team, profile, current, wage_delta)
-    if action in ("add", "remove", "academy_promote") and current.get("movements"):
+    if action in ("add", "remove", "fictional", "academy_promote") and current.get("movements"):
         # Se apunta en el movimiento lo que tocó al presupuesto (0 si no lo tocó): así las reglas
         # reconstruyen el presupuesto inicial bien y se deshace si borras su apunte del diario.
         current["movements"][0]["budgetFee"] = fee_delta
         current["movements"][0]["budgetWage"] = wage_delta
     overlay.store(edition, team, profile, current)
-    if action in ("add", "remove", "academy_promote"):
+    if action in ("add", "remove", "fictional", "academy_promote"):
         latest = (current.get("movements") or [{}])[0]
         _record_transaction(edition, team, profile, action, payload, result.get("player") or {}, latest.get("mid"))
     if action == "advance":
@@ -1031,7 +1066,7 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
             result["boardGoals"] = season_goals.renew_for_save(edition, team, profile)
         except Exception:  # nunca impide pasar de temporada
             result["boardGoals"] = None
-    if action in ("winter", "advance", "checkpoint", "remove"):
+    if action in ("winter", "advance", "checkpoint", "remove", "add", "fictional", "update", "budget"):
         # Bandeja del despacho: revisa cierres, promesas y ventas en segundo plano.
         _inbox_sync_later(edition, team, profile)
     if action.startswith("academy_"):

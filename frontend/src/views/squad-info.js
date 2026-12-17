@@ -1,15 +1,17 @@
-import { clearApiMemo, fetchClubRealism, fetchPlayersByClub, fetchPlayerSearch } from "../api.js";
+import { clearApiMemo, fetchClubRealism, fetchPlayersByClub, fetchPlayerSearch, postSquadEditor } from "../api.js";
 import { roleTag } from "./home.js";
 import { mountCombobox, renderCombobox } from "../ui/combobox.js";
 import { escapeHtml, nationalitiesToShow, ratingBadge, positionTags } from "../ui.js";
 import { assertCareerReady, runSectionLoader } from "../ui/section-loader.js";
-import { bindSectionNav } from "../ui/section-nav.js";
+import { bindSectionNav, renderSectionNav } from "../ui/section-nav.js";
 import { formatMoney, renderSectionShell } from "./section-shell.js";
 import { createId, loadCareerData, updateCareerData } from "../career-data.js";
 import { playerLink } from "../ui/player-detail.js";
 import { loadStoryState, watchMoodTags } from "../ui/story-notices.js";
 import { errorState, tag } from "../ui/components.js";
 import { positionRank } from "../ui/table-sort.js";
+import { getPitch, setPitch } from "../career-prefs.js";
+import { DEFAULT_FORMATION, FORMATION_NAMES, autoAssign, layoutFormation, movePlayer, reconcile, renderPitch } from "./squad-pitch.js";
 
 const SORT_COLUMNS = [
   { key: "name", label: "Jugador", type: "text" },
@@ -81,7 +83,7 @@ function sortPlayers(players, sortKey, sortDir) {
   });
 }
 
-function computeSquadSummary(players) {
+function computeSquadSummary(players, ownCountry = "") {
   if (!players.length) {
     return {
       count: 0,
@@ -95,6 +97,9 @@ function computeSquadSummary(players) {
       seniorOver32Count: 0,
       nationalityCount: 0,
       topNationalities: [],
+      ownCountry: "",
+      ownCountryCount: 0,
+      otherNationalities: [],
       topPlayers: [],
     };
   }
@@ -126,7 +131,21 @@ function computeSquadSummary(players) {
   const topNationalities = nationalitiesToShow([...nationalityCounts.entries()])
     .map(([nationality, count]) => `${nationality} (${count})`);
 
+  const sameNation = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const own = String(ownCountry ?? "").trim();
+  const ownCountryCount = own
+    ? [...nationalityCounts.entries()].filter(([name]) => sameNation(name, own)).reduce((t, [, c]) => t + c, 0)
+    : 0;
+  // Las 2 nacionalidades más abundantes distintas del propio país (empate: orden alfabético).
+  const otherNationalities = [...nationalityCounts.entries()]
+    .filter(([name]) => !own || !sameNation(name, own))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], undefined, { sensitivity: "base" }))
+    .slice(0, 2);
+
   return {
+    ownCountry: own,
+    ownCountryCount,
+    otherNationalities,
     count: players.length,
     avgOverall: avg(overalls),
     avgPotential: avg(potentials),
@@ -165,11 +184,13 @@ function renderSummaryPanel(summary, career) {
         <div><span class="stat-label">Edad media</span><span class="stat-value">${summary.avgAge ?? "—"}</span></div>
         <div><span class="stat-label">Sub-23</span><span class="stat-value">${summary.youngUnder23Count}</span></div>
         <div><span class="stat-label">Mayores de 32</span><span class="stat-value">${summary.seniorOver32Count}</span></div>
+        <div><span class="stat-label">${summary.ownCountry ? `Del país (${escapeHtml(summary.ownCountry)})` : "Del país"}</span><span class="stat-value">${summary.ownCountry ? `${summary.ownCountryCount} de ${summary.count}` : "—"}</span></div>
         <div><span class="stat-label">Países</span><span class="stat-value">${summary.nationalityCount}</span></div>
         <div><span class="stat-label">Valor plantilla</span><span class="stat-value">${summary.totalValue != null ? formatMoney(summary.totalValue) : "—"}</span></div>
       </div>
       <div class="squad-summary-meta">
         <p class="form-hint"><strong>Mejores:</strong> ${topPlayers}</p>
+        <p class="form-hint"><strong>Del propio país${summary.ownCountry ? ` (${escapeHtml(summary.ownCountry)})` : ""}:</strong> ${summary.ownCountry ? `${summary.ownCountryCount} de ${summary.count} jugadores` : "—"}</p>
         <p class="form-hint"><strong>Países principales:</strong> ${nations}</p>
         <p class="form-hint"><strong>Masa salarial semanal:</strong> ${summary.totalWage != null ? formatMoney(summary.totalWage) : "—"}</p>
       </div>
@@ -201,9 +222,9 @@ function renderSquadTable(players, sortKey, sortDir) {
   const rows = sorted
     .map(
       (player) => `
-        <tr>
+        <tr class="${player.onLoan ? "is-on-loan" : ""}">
           <td>
-            ${playerLink(player)}
+            ${playerLink(player)}${player.onLoan ? ` <span class="ed-tag ed-tag-onloan">Cedido</span>` : ""}
             <span class="table-sub">${escapeHtml(player.fullName ?? "")}</span>
           </td>
           <td>${positionTags(player.positions)}</td>
@@ -425,41 +446,39 @@ function renderRosterChangesContent(transactions, currentSeason, balance) {
   `;
 }
 
+const SQUAD_INFO_PANES = [
+  { id: "roles", label: "Roles", content: `<div id="squad-roles-root"><div class="skeleton skeleton-block"></div></div>` },
+  { id: "roster", label: "Plantilla completa", content: `<div id="squad-roster-root"></div>` },
+  {
+    id: "summary",
+    label: "Resumen",
+    content: `
+          <div id="squad-info-loading"></div>
+          <div id="squad-summary-root" hidden></div>
+        `,
+  },
+  { id: "changes", label: "Diario de fichajes", content: `<div id="squad-changes-root"></div>` },
+];
+
+/** Cuerpo de la página Plantilla (pestañas Roles, Plantilla completa, Resumen y Diario) para incrustarlo en el Editor. */
+export function renderSquadInfoBody(navId = "squad-info-nav", { editorSlot = false } = {}) {
+  const panes = editorSlot
+    ? [{ id: "editor", label: "Editor de plantilla", content: `<div id="squad-editor-slot"></div>` }, ...SQUAD_INFO_PANES]
+    : SQUAD_INFO_PANES;
+  return renderSectionNav(panes, panes[0].id, navId);
+}
+
 export async function renderSquadInfo({ career }) {
   return renderSectionShell({
     career,
     title: "Plantilla",
     description: "Roles en el vestuario (como las promesas de FIFA), plantilla completa y resumen.",
     defaultPane: "roles",
-    panes: [
-      {
-        id: "roles",
-        label: "Roles",
-        content: `<div id="squad-roles-root"><div class="skeleton skeleton-block"></div></div>`,
-      },
-      {
-        id: "roster",
-        label: "Plantilla completa",
-        content: `<div id="squad-roster-root"></div>`,
-      },
-      {
-        id: "summary",
-        label: "Resumen",
-        content: `
-          <div id="squad-info-loading"></div>
-          <div id="squad-summary-root" hidden></div>
-        `,
-      },
-      {
-        id: "changes",
-        label: "Diario de fichajes",
-        content: `<div id="squad-changes-root"></div>`,
-      },
-    ],
+    panes: SQUAD_INFO_PANES,
   });
 }
 
-export function bindSquadInfo({ career, scope }) {
+export function bindSquadInfo({ career, scope }, navId = "section-nav") {
   if (!scope?.isActive()) return;
 
   const loading = document.getElementById("squad-info-loading");
@@ -477,6 +496,7 @@ export function bindSquadInfo({ career, scope }) {
   let sortDir = "desc";
   let careerData = { transactions: [], season: 1 };
   let seasonBalance = null; // null = cargando
+  let ownCountry = "";
   let txPlayerCombobox = null;
   let txPlayerLookup = new Map();
   let txSearchTimer = null;
@@ -484,7 +504,7 @@ export function bindSquadInfo({ career, scope }) {
   let txComboboxReady = false;
   let txInputBound = false;
 
-  bindSectionNav("section-nav", {
+  bindSectionNav(navId, {
     onActivate: (paneId) => {
       if (paneId === "changes" && !txComboboxReady) {
         txComboboxReady = true;
@@ -565,21 +585,119 @@ export function bindSquadInfo({ career, scope }) {
 
   const paintSummary = () => {
     if (!summaryRoot) return;
-    summaryRoot.innerHTML = renderSummaryPanel(computeSquadSummary(players), career);
+    summaryRoot.innerHTML = renderSummaryPanel(computeSquadSummary(players, ownCountry), career);
   };
+
+  // Vista de campo (por defecto) o tabla.
+  let rosterView = "pitch";
+  let pitchFormation = FORMATION_NAMES.includes(getPitch(career)?.formation) ? getPitch(career).formation : DEFAULT_FORMATION;
+  let pitchLists = null;
+  const pitchExpanded = new Set();
+
+  const ensurePitch = () => {
+    const slots = layoutFormation(pitchFormation);
+    const saved = getPitch(career);
+    pitchLists = reconcile(players, slots, saved?.formation === pitchFormation ? saved.slots : null);
+  };
+  const savePitch = () => setPitch(career, { formation: pitchFormation, slots: pitchLists });
 
   const paintRoster = () => {
     if (!rosterRoot) return;
+    const switcher = `<div class="segmented pt-view-switch" role="tablist">
+        <button type="button" class="${rosterView === "pitch" ? "active" : ""}" data-roster-view="pitch">Campo</button>
+        <button type="button" class="${rosterView === "table" ? "active" : ""}" data-roster-view="table">Tabla</button>
+      </div>`;
+    if (rosterView === "pitch" && players.length) {
+      if (!pitchLists || pitchLists.length !== layoutFormation(pitchFormation).length) ensurePitch();
+      rosterRoot.innerHTML = `
+        <section class="panel section-panel">
+          <div class="panel-header-inline"><h3>Plantilla</h3></div>
+          ${switcher}
+          ${renderPitch({ players, formation: pitchFormation, lists: pitchLists, expanded: pitchExpanded, playerLabel: (p) => playerLink(p) })}
+        </section>`;
+      return;
+    }
     rosterRoot.innerHTML = `
       <section class="panel section-panel">
         <div class="panel-header-inline">
           <h3>Plantilla</h3>
           <p class="form-hint">${players.length} jugadores · pulsa una columna para ordenar</p>
         </div>
+        ${switcher}
         ${renderSquadTable(players, sortKey, sortDir)}
       </section>
     `;
   };
+
+  // Interacciones de la vista de campo (se montan una vez sobre el contenedor).
+  rosterRoot?.addEventListener("click", (event) => {
+    const view = event.target.closest("[data-roster-view]");
+    if (view) {
+      rosterView = view.getAttribute("data-roster-view");
+      paintRoster();
+      return;
+    }
+    if (event.target.closest("[data-pt-auto]")) {
+      pitchLists = autoAssign(players, layoutFormation(pitchFormation));
+      savePitch();
+      paintRoster();
+      return;
+    }
+    const more = event.target.closest("[data-pt-more]");
+    if (more) {
+      const idx = Number(more.getAttribute("data-pt-more"));
+      if (pitchExpanded.has(idx)) pitchExpanded.delete(idx);
+      else pitchExpanded.add(idx);
+      paintRoster();
+    }
+  });
+  rosterRoot?.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-pt-formation]");
+    if (!select) return;
+    pitchFormation = select.value;
+    pitchExpanded.clear();
+    pitchLists = autoAssign(players, layoutFormation(pitchFormation));
+    savePitch();
+    paintRoster();
+  });
+  let dragId = null;
+  const clearDropMarks = () => {
+    rosterRoot?.querySelectorAll(".is-over, .is-drop-before").forEach((el) => el.classList.remove("is-over", "is-drop-before"));
+  };
+  rosterRoot?.addEventListener("dragstart", (event) => {
+    const li = event.target.closest?.(".pt-player");
+    if (!li) return;
+    dragId = li.getAttribute("data-pid");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", dragId);
+    window.setTimeout(() => li.classList.add("is-dragging"), 0);
+  });
+  rosterRoot?.addEventListener("dragover", (event) => {
+    const slot = event.target.closest?.(".pt-slot");
+    if (!slot || dragId == null) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    clearDropMarks();
+    slot.classList.add("is-over");
+    const over = event.target.closest(".pt-player");
+    if (over && over.getAttribute("data-pid") !== dragId) over.classList.add("is-drop-before");
+  });
+  rosterRoot?.addEventListener("drop", (event) => {
+    const slot = event.target.closest?.(".pt-slot");
+    if (!slot || dragId == null) return;
+    event.preventDefault();
+    const over = event.target.closest(".pt-player");
+    const before = over && over.getAttribute("data-pid") !== dragId ? over.getAttribute("data-pid") : null;
+    pitchLists = movePlayer(pitchLists, dragId, Number(slot.getAttribute("data-slot")), before);
+    dragId = null;
+    savePitch();
+    paintRoster();
+  });
+  rosterRoot?.addEventListener("dragend", () => {
+    dragId = null;
+    clearDropMarks();
+    rosterRoot.querySelectorAll(".is-dragging").forEach((el) => el.classList.remove("is-dragging"));
+  });
 
   const paintChanges = () => {
     if (!changesRoot) return;
@@ -611,7 +729,7 @@ export function bindSquadInfo({ career, scope }) {
     paintChanges();
   };
 
-  const navRoot = document.getElementById("section-nav");
+  const navRoot = document.getElementById(navId);
   navRoot?.addEventListener("click", async (event) => {
     const sortButton = event.target.closest("[data-sort]");
     if (sortButton) {
@@ -689,27 +807,37 @@ export function bindSquadInfo({ career, scope }) {
   });
 
   const rolesRoot = document.getElementById("squad-roles-root");
-  fetchClubRealism(career.edition, career.team)
-    .then((real) => {
-      if (!scope.isActive()) return;
-      seasonBalance = real.seasonBalance ?? [];
-      paintBalance();
-      if (!rolesRoot) return;
-      const groups = ["Crucial", "Importante", "Rotación", "Promesa", "Suplente", "Transferible"];
-      const roles = real.roles ?? [];
-      rolesRoot.innerHTML = `
-        <p class="muted small">Rol que tendría cada jugador según su media dentro de su línea (portero, defensa, medio, delantero). Úsalo para las promesas de minutos y para decidir ventas.</p>
+  const MANUAL_ROLES = ["Crucial", "Importante", "Rotación", "Promesa", "Suplente"];
+  const roleSelect = (r) =>
+    `<select class="role-edit" data-role-player="${escapeHtml(String(r.id))}" aria-label="Cambiar el rol de ${escapeHtml(r.name ?? "")}" title="Cambiar su rol en el equipo. «Automático»: lo calcula la app"><option value="">Automático</option>${MANUAL_ROLES.map((x) => `<option value="${x}" ${x === r.squadRole ? "selected" : ""}>${x}</option>`).join("")}</select>`;
+
+  const paintRoles = (real) => {
+    if (!rolesRoot) return;
+    const groups = ["Crucial", "Importante", "Rotación", "Promesa", "Suplente", "Transferible"];
+    const roles = real.roles ?? [];
+    rolesRoot.innerHTML = `
+        <p class="muted small">Rol que tendría cada jugador según su media dentro de su línea (portero, defensa, medio, delantero). Úsalo para las promesas de minutos. Puedes cambiar el rol de cualquiera con el desplegable de la derecha.</p>
         <div class="role-columns">${groups
           .map((g) => {
             const list = roles.filter((r) => r.role === g);
             if (!list.length) return "";
             return `<section class="role-col"><h3>${roleTag(g)} <span class="muted small">${list.length}</span></h3><ul class="role-list">${list
               .map(
-                (r) => `<li>${ratingBadge(r.overall)}<div class="role-main">${playerLink(r)}${positionTags(r.positions)}</div><span class="role-age muted small">${escapeHtml(String(r.age))} años</span><span class="role-pot" title="Potencial"><span class="muted small">POT</span> ${ratingBadge(r.potential)}</span><div class="role-flags">${(r.flags ?? []).map((f) => `<span class="flag">${escapeHtml(f)}</span>`).join("")}</div></li>`,
+                (r) => `<li>${ratingBadge(r.overall)}<div class="role-main">${playerLink(r)}${positionTags(r.positions)}</div><span class="role-age muted small">${escapeHtml(String(r.age))} años</span><span class="role-pot" title="Potencial"><span class="muted small">POT</span> ${ratingBadge(r.potential)}</span>${roleSelect(r)}<div class="role-flags">${(r.flags ?? []).map((f) => `<span class="flag">${escapeHtml(f)}</span>`).join("")}</div></li>`,
               )
               .join("")}</ul></section>`;
           })
           .join("")}</div>`;
+  };
+
+  fetchClubRealism(career.edition, career.team)
+    .then((real) => {
+      if (!scope.isActive()) return;
+      seasonBalance = real.seasonBalance ?? [];
+      ownCountry = real.country ?? "";
+      paintBalance();
+      paintRoles(real);
+      if (players.length) paintSummary();
     })
     .catch((error) => {
       if (scope.isActive() && seasonBalance === null) {
@@ -718,6 +846,25 @@ export function bindSquadInfo({ career, scope }) {
       }
       if (rolesRoot && scope.isActive()) rolesRoot.innerHTML = errorState(error.message);
     });
+
+  // Cambiar el rol de un jugador desde Roles (se guarda en la partida, igual que en la tabla del Editor).
+  rolesRoot?.addEventListener("change", async (event) => {
+    const select = event.target.closest?.("select[data-role-player]");
+    if (!select) return;
+    select.disabled = true;
+    try {
+      await postSquadEditor(career, "update", {
+        playerId: select.getAttribute("data-role-player"),
+        changes: { squadRole: select.value },
+      });
+      const real = await fetchClubRealism(career.edition, career.team);
+      if (scope.isActive()) paintRoles(real);
+    } catch (error) {
+      select.disabled = false;
+      select.value = select.querySelector("option[selected]")?.value ?? "";
+      window.alert?.(`No se pudo cambiar el rol: ${error.message || error}`);
+    }
+  });
 
   runSectionLoader(
     scope,

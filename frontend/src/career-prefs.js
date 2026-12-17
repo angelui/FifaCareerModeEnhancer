@@ -42,6 +42,15 @@ export function setCheckpointDraft(career, draft) {
   write(career, { checkpointDraft: draft ?? null });
 }
 
+// Vista de campo de «Plantilla completa»: formación y reparto de jugadores por posición.
+export function getPitch(career) {
+  return read(career).pitch ?? null;
+}
+
+export function setPitch(career, pitch) {
+  write(career, { pitch: pitch ?? null });
+}
+
 export function getActiveChallenges(career) {
   return new Set(read(career).challenges ?? []);
 }

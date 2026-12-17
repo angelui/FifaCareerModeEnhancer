@@ -26,7 +26,7 @@ const CARDS = [
   { id: "inicio", title: "Inicio", icon: "home", goto: "home" },
   { id: "club", title: "Club", icon: "shield", goto: "club-context" },
   { id: "plantilla", title: "Plantilla", icon: "table", goto: "squad-info" },
-  { id: "editor", title: "Editor", icon: "edit", goto: "squad-editor" },
+  { id: "editor", title: "Editor de plantilla y ventana", icon: "edit", goto: "squad-editor" },
   { id: "diario", title: "Diario de fichajes", icon: "swap", goto: "squad-info" },
   { id: "mercado", title: "Mercado", icon: "users", goto: "roster-tools" },
   { id: "junta", title: "Junta y rivales", icon: "target", goto: "objectives-matches" },

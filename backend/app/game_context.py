@@ -293,9 +293,47 @@ def _progression(edition: int, edited: dict | None, players: list[dict]) -> dict
     }
 
 
+def limit_items(real: dict, wage_total: int | None = None) -> list[dict]:
+    """Todos los límites medibles de la partida (retos/reglas y objetivos de la junta) con su estado:
+    «broken» (superado o sin cumplir), «near» (a menos del 10 % del límite) u «ok»."""
+    out: list[dict] = []
+
+    def add(source: str, ident: str, title: str, m: dict) -> None:
+        if m.get("kind") not in ("max", "min") or m.get("limit") is None or m.get("current") is None:
+            return
+        try:
+            limit, current = float(m["limit"]), float(m["current"])
+        except (TypeError, ValueError):
+            return
+        is_wage = m.get("unit") == "money" and "Masa salarial" in str(m.get("label"))
+        if is_wage and wage_total is not None:
+            current = float(wage_total)
+        if m["kind"] == "max":
+            margin = limit - current
+            state = "broken" if margin < 0 else ("near" if margin <= limit * 0.1 else "ok")
+        else:
+            margin = current - limit
+            state = "broken" if margin < 0 else ("near" if current <= limit * 1.1 else "ok")
+        out.append({
+            "id": f"{source}:{ident}:{m.get('label')}", "source": source, "title": title, "label": m.get("label"),
+            "current": int(current), "limit": int(limit), "kind": m["kind"], "unit": m.get("unit") or "count",
+            "margin": int(margin), "state": state,
+        })
+
+    for r in (real.get("rules") or {}).get("rules") or []:
+        if r.get("active"):
+            for m in r.get("measures") or []:
+                add("rule", str(r.get("id")), str(r.get("title")), m)
+    for o in real.get("boardObjectives") or []:
+        for m in o.get("measures") or []:
+            add("board", str(o.get("category") or o.get("text")), str(o.get("text")), m)
+    return out
+
+
 def wage_bill(real: dict, players: list[dict] | None = None) -> dict:
     """Masa salarial actual y la máxima que permiten las reglas (la más estricta de todas)."""
     players = players if players is not None else []
+    # Los cedidos que llegan a tu club sí cuentan; los que cedes tú ya no están en la plantilla (no suman).
     total = sum(int(p.get("wage") or 0) for p in players)
     on_loan = sum(int(p.get("wage") or 0) for p in players if p.get("onLoan"))
     rules_block = real.get("rules") or {}
@@ -312,8 +350,18 @@ def wage_bill(real: dict, players: list[dict] | None = None) -> dict:
             if m.get("unit") == "money" and m.get("kind") == "max" and "Masa salarial" in str(m.get("label")):
                 sources.append({"source": f"Objetivo de la junta: {o.get('text')}", "limit": int(m["limit"]), "kind": "board"})
     strict = min(sources, key=lambda s: s["limit"]) if sources else None
+    # Cada límite por separado (regla y junta), con cuánto le queda a la plantilla.
+    limits = []
+    for src in sorted(sources, key=lambda s: s["limit"]):
+        margin = src["limit"] - total
+        limits.append({
+            **src,
+            "margin": margin,
+            "state": "over" if margin < 0 else ("near" if margin <= src["limit"] * 0.1 else "ok"),
+        })
     return {
         "total": total,
+        "limits": limits,
         "onLoan": on_loan,
         "seasonStart": start_bill,
         "limit": strict["limit"] if strict else None,
@@ -338,6 +386,7 @@ def _squad(players: list[dict], real: dict) -> list[dict]:
             "value": int(p.get("value") or 0), "contract": p.get("contract"), "nationality": p.get("nationality"),
             "role": p.get("squadRole") or roles.get(str(p.get("id"))),
             "status": STATUS_LEAVING.get(p.get("squadStatus")) if p.get("squadStatus") else None,
+            "squadStatus": p.get("squadStatus"),
             "onLoan": bool(p.get("onLoan")), "fromAcademy": bool(p.get("fromAcademy")),
             "joinedFrom": p.get("joinedFrom"),
         })
@@ -451,6 +500,7 @@ def build(edition: int, team: str, profile: str, *, real: dict | None = None) ->
             "stats": _stats(checkpoints),
             "progression": _progression(edition, edited, players),
             "wageBill": wage_bill(real, players),
+            "limits": limit_items(real, wage_bill(real, players)["total"]),
             "rules": _rules(real),
             "squad": _squad(players, real),
             # Bandeja del despacho: medidores, promesas, sucesos manuales y capítulos (memoria).

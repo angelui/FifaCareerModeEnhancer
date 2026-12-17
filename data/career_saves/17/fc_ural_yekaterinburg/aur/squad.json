@@ -4,8 +4,8 @@
  "profile": "aur",
  "seasonOffset": 2,
  "budget": {
-  "maxTransfer": 4500000,
-  "maxWage": 49500
+  "maxTransfer": 6150000,
+  "maxWage": 21000
  },
  "players": [
   {
@@ -25,23 +25,6 @@
    "releaseClause": 0,
    "dob": "1984-09-26",
    "squadStatus": "retire"
-  },
-  {
-   "id": "209911",
-   "name": "C. Lungu",
-   "fullName": "Chisamba Lungu",
-   "club": "FC Ural Yekaterinburg",
-   "overall": 75,
-   "potential": 75,
-   "value": 4500000,
-   "wage": 32500,
-   "positions": "RM, LM",
-   "nationality": "Zambia",
-   "age": 27,
-   "contract": "2020",
-   "reputation": 1,
-   "releaseClause": 0,
-   "dob": "1991-01-31"
   },
   {
    "id": "202475",
@@ -93,7 +76,8 @@
    "contract": "2019",
    "reputation": 1,
    "releaseClause": 0,
-   "dob": "1994-11-19"
+   "dob": "1994-11-19",
+   "squadStatus": "transfer"
   },
   {
    "id": "147557",
@@ -179,7 +163,8 @@
    "contract": "2022",
    "reputation": 1,
    "releaseClause": 0,
-   "dob": "1997-01-01"
+   "dob": "1997-01-01",
+   "squadStatus": "loan"
   },
   {
    "id": "228923",
@@ -375,14 +360,14 @@
    "id": "youth-b0b8bd9822",
    "name": "Alexei Zharkov",
    "fullName": "Alexei Zharkov",
-   "positions": "LW",
+   "positions": "LW, RM",
    "age": 17,
    "overall": 67,
    "potential": 87,
    "nationality": "Russia",
    "wage": 500,
    "contract": "2020",
-   "value": 1500000,
+   "value": 2200000,
    "reputation": 1,
    "club": "FC Ural Yekaterinburg",
    "joinedAs": "youth",
@@ -410,6 +395,121 @@
    "joinedAs": "signing",
    "squadRole": "Crucial",
    "dob": "1993-06-10"
+  },
+  {
+   "id": "215510",
+   "name": "A. Gasilin",
+   "fullName": "Alexey Gasilin",
+   "club": "FC Ural Yekaterinburg",
+   "overall": 69,
+   "potential": 76,
+   "value": 1400000,
+   "wage": 30000,
+   "positions": "ST, LM",
+   "nationality": "Russia",
+   "age": 22,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "joinedFrom": "Zenit St. Petersburg",
+   "joinedAs": "signing",
+   "squadRole": "Importante",
+   "dob": "1996-03-01"
+  },
+  {
+   "id": "youth-05124c3adf",
+   "name": "Artem Kravchuk",
+   "fullName": "Artem Kravchuk",
+   "positions": "LW",
+   "age": 17,
+   "overall": 64,
+   "potential": 88,
+   "nationality": "Russia",
+   "wage": 500,
+   "contract": "2021",
+   "value": 1100000,
+   "reputation": 1,
+   "club": "FC Ural Yekaterinburg",
+   "joinedAs": "youth",
+   "fromAcademy": true,
+   "squadRole": "Promesa",
+   "promotionFee": 25000
+  },
+  {
+   "id": "youth-94c3763204",
+   "name": "Oleg Markov",
+   "fullName": "Oleg Markov",
+   "positions": "GK",
+   "age": 16,
+   "overall": 69,
+   "potential": 80,
+   "nationality": "Russia",
+   "wage": 500,
+   "contract": "2021",
+   "value": 1300000,
+   "reputation": 1,
+   "club": "FC Ural Yekaterinburg",
+   "joinedAs": "youth",
+   "fromAcademy": true,
+   "squadRole": "Promesa",
+   "promotionFee": 25000
+  },
+  {
+   "id": "235029",
+   "name": "F. Chalov",
+   "fullName": "Fedor Chalov",
+   "club": "FC Ural Yekaterinburg",
+   "overall": 66,
+   "potential": 74,
+   "value": 925000,
+   "wage": 15000,
+   "positions": "ST",
+   "nationality": "Russia",
+   "age": 20,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "joinedFrom": "PFC CSKA Moscow",
+   "joinedAs": "signing",
+   "squadRole": "Rotación",
+   "dob": "1998-04-10"
+  },
+  {
+   "id": "fict-5974a59ab6",
+   "name": "Andrey Mogilevets",
+   "fullName": "Andrey Mogilevets",
+   "positions": "CB",
+   "age": 20,
+   "overall": 66,
+   "potential": 82,
+   "nationality": "Russia",
+   "wage": 8000,
+   "value": 2015520,
+   "reputation": 1,
+   "club": "FC Ural Yekaterinburg",
+   "joinedFrom": "Rubin Kazan",
+   "joinedAs": "signing",
+   "fictional": true,
+   "contract": "2021"
+  },
+  {
+   "id": "fict-ac898fc8a9",
+   "name": "Georgiy Makhatadze",
+   "fullName": "Georgiy Makhatadze",
+   "positions": "CDM",
+   "age": 20,
+   "overall": 64,
+   "potential": 75,
+   "nationality": "Russia",
+   "wage": 8000,
+   "value": 1270880,
+   "reputation": 1,
+   "club": "FC Ural Yekaterinburg",
+   "joinedFrom": "Rubin Kazan",
+   "joinedAs": "signing",
+   "fictional": true,
+   "contract": "2021",
+   "squadRole": "Rotación"
   }
  ],
  "seasonStart": {
@@ -466,9 +566,105 @@
   "147614",
   "174425",
   "232717",
-  "234776"
+  "234776",
+  "209911"
  ],
  "log": [
+  {
+   "at": "2026-12-17T00:48:28.216352+00:00",
+   "season": 2,
+   "text": "Presupuesto actualizado"
+  },
+  {
+   "at": "2026-12-17T00:45:43.964640+00:00",
+   "season": 2,
+   "text": "Venta: C. Lungu por 5.500.000 €"
+  },
+  {
+   "at": "2026-12-17T00:32:45.333745+00:00",
+   "season": 2,
+   "text": "Traspaso ficticio: llega Georgiy Makhatadze (CDM, 20 años, 64/75) desde Rubin Kazan por 690.000 €"
+  },
+  {
+   "at": "2026-12-17T00:29:09.529385+00:00",
+   "season": 2,
+   "text": "Traspaso ficticio: llega Andrey Mogilevets (CB, 20 años, 66/82) desde Rubin Kazan por 1.050.000 €"
+  },
+  {
+   "at": "2026-12-17T00:12:06.199335+00:00",
+   "season": 2,
+   "text": "Editado S. Serchenkov: en lista de cesiones"
+  },
+  {
+   "at": "2026-12-16T23:11:00.119389+00:00",
+   "season": 2,
+   "text": "Editado F. Chalov: overall, value, contract"
+  },
+  {
+   "at": "2026-12-16T23:10:26.633321+00:00",
+   "season": 2,
+   "text": "Fichaje: llega F. Chalov desde PFC CSKA Moscow por 825.000 €"
+  },
+  {
+   "at": "2026-12-16T23:06:02.364564+00:00",
+   "season": 2,
+   "text": "Editado Artem Kravchuk: value"
+  },
+  {
+   "at": "2026-12-16T23:05:49.485797+00:00",
+   "season": 2,
+   "text": "Editado Alexei Zharkov: value"
+  },
+  {
+   "at": "2026-12-16T23:05:35.430365+00:00",
+   "season": 2,
+   "text": "Editado Oleg Markov: value"
+  },
+  {
+   "at": "2026-12-16T23:04:40.712580+00:00",
+   "season": 2,
+   "text": "Editado Alexei Zharkov: posiciones"
+  },
+  {
+   "at": "2026-12-16T23:02:14.711817+00:00",
+   "season": 2,
+   "text": "Cantera: sube Oleg Markov (GK, 16 años, 69/80)"
+  },
+  {
+   "at": "2026-12-16T23:02:09.532001+00:00",
+   "season": 2,
+   "text": "Cantera: sube Artem Kravchuk (LW, 17 años, 64/88)"
+  },
+  {
+   "at": "2026-12-16T23:01:56.744650+00:00",
+   "season": 2,
+   "text": "Cantera: corriges media de Artem Kravchuk"
+  },
+  {
+   "at": "2026-12-16T23:01:08.400563+00:00",
+   "season": 2,
+   "text": "Cantera: corriges media de Oleg Markov"
+  },
+  {
+   "at": "2026-12-16T22:48:07.975077+00:00",
+   "season": 2,
+   "text": "Cantera: Denis Yartsev deja la cantera"
+  },
+  {
+   "at": "2026-12-16T22:40:22.493151+00:00",
+   "season": 2,
+   "text": "Editado A. Gasilin: overall, value, contract"
+  },
+  {
+   "at": "2026-12-16T22:39:11.927743+00:00",
+   "season": 2,
+   "text": "Fichaje: llega A. Gasilin desde Zenit St. Petersburg por 1.300.000 €"
+  },
+  {
+   "at": "2026-12-16T22:24:53.936644+00:00",
+   "season": 2,
+   "text": "Editado G. Zhukov: en lista de traspasos"
+  },
   {
    "at": "2026-12-15T15:44:10.908095+00:00",
    "season": 2,
@@ -1373,59 +1569,9 @@
    "at": "2026-12-11T12:48:15.943672+00:00",
    "season": 1,
    "text": "Editado R. Emelyanov: value, wage"
-  },
-  {
-   "at": "2026-12-11T12:47:45.407134+00:00",
-   "season": 1,
-   "text": "Editado G. Zhukov: value, wage"
-  },
-  {
-   "at": "2026-12-11T12:47:29.344390+00:00",
-   "season": 1,
-   "text": "Editado G. Chanturia: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:47:12.427455+00:00",
-   "season": 1,
-   "text": "Editado C. Lungu: overall"
-  },
-  {
-   "at": "2026-12-11T12:47:08.929776+00:00",
-   "season": 1,
-   "text": "Editado C. Lungu: value, wage"
-  },
-  {
-   "at": "2026-12-11T12:46:53.779924+00:00",
-   "season": 1,
-   "text": "Editado P. Fontanello: value, wage"
-  },
-  {
-   "at": "2026-12-11T12:45:40.145064+00:00",
-   "season": 1,
-   "text": "Venta: G. Nurov"
-  },
-  {
-   "at": "2026-12-11T12:44:48.425907+00:00",
-   "season": 1,
-   "text": "Venta: A. Yusupov"
-  },
-  {
-   "at": "2026-12-11T12:43:55.930945+00:00",
-   "season": 1,
-   "text": "Venta: M. Konaté por 154.000 €"
-  },
-  {
-   "at": "2026-12-11T12:42:52.004811+00:00",
-   "season": 1,
-   "text": "Venta: V. Khozin por 811.000 €"
-  },
-  {
-   "at": "2026-12-08T18:46:22.420924+00:00",
-   "season": 1,
-   "text": "Nueva temporada 2017/18: 7 renovaciones, 0 salidas libres, 0 retiradas"
   }
  ],
- "updatedAt": "2026-12-15T15:44:10.909201+00:00",
+ "updatedAt": "2026-12-17T00:48:28.217005+00:00",
  "loanedOut": [],
  "lastAdvance": {
   "season": "2018/19",
@@ -1550,6 +1696,97 @@
   ]
  },
  "movements": [
+  {
+   "mid": "68547bcb0568",
+   "season": 2,
+   "window": "summer",
+   "kind": "sale",
+   "id": "209911",
+   "name": "C. Lungu",
+   "fee": 5500000,
+   "wage": 32500,
+   "extraSlot": true,
+   "budgetFee": 5500000,
+   "budgetWage": 32500
+  },
+  {
+   "mid": "54db2c6d6a50",
+   "season": 2,
+   "window": "summer",
+   "kind": "signing",
+   "id": "fict-ac898fc8a9",
+   "name": "Georgiy Makhatadze",
+   "fee": 690000,
+   "wage": 8000,
+   "fictional": true,
+   "budgetFee": -690000,
+   "budgetWage": -8000
+  },
+  {
+   "mid": "c63da41830f2",
+   "season": 2,
+   "window": "summer",
+   "kind": "signing",
+   "id": "fict-5974a59ab6",
+   "name": "Andrey Mogilevets",
+   "fee": 1050000,
+   "wage": 8000,
+   "fictional": true,
+   "budgetFee": -1050000,
+   "budgetWage": -8000
+  },
+  {
+   "mid": "147019a7d759",
+   "season": 2,
+   "window": "summer",
+   "kind": "signing",
+   "id": "235029",
+   "name": "F. Chalov",
+   "fee": 825000,
+   "verdict": "Viable",
+   "estimatedFee": 1285000,
+   "wage": 15000,
+   "budgetFee": -825000,
+   "budgetWage": -15000
+  },
+  {
+   "mid": "9bd212e35af6",
+   "season": 2,
+   "window": "summer",
+   "kind": "youth",
+   "id": "youth-94c3763204",
+   "name": "Oleg Markov",
+   "fee": 25000,
+   "wage": 500,
+   "budgetFee": -25000,
+   "budgetWage": -500
+  },
+  {
+   "mid": "0d1e2a9661e0",
+   "season": 2,
+   "window": "summer",
+   "kind": "youth",
+   "id": "youth-05124c3adf",
+   "name": "Artem Kravchuk",
+   "fee": 25000,
+   "wage": 500,
+   "budgetFee": -25000,
+   "budgetWage": -500
+  },
+  {
+   "mid": "6c93a057a663",
+   "season": 2,
+   "window": "summer",
+   "kind": "signing",
+   "id": "215510",
+   "name": "A. Gasilin",
+   "fee": 1300000,
+   "verdict": "Viable",
+   "estimatedFee": 574800,
+   "wage": 30000,
+   "budgetFee": -1300000,
+   "budgetWage": -30000
+  },
   {
    "mid": "5359b5f4a2a8",
    "season": 2,
@@ -2011,42 +2248,12 @@
  },
  "academy": [
   {
-   "id": "academy-60d723ccbf",
-   "name": "Oleg Markov",
-   "positions": "GK",
-   "age": 16,
-   "overall": 64,
-   "potential": 80,
-   "nationality": "Russia",
-   "addedSeason": 1
-  },
-  {
-   "id": "academy-8c2549e8cf",
-   "name": "Artem Kravchuk",
-   "positions": "LW",
-   "age": 17,
-   "overall": 62,
-   "potential": 88,
-   "nationality": "Russia",
-   "addedSeason": 1
-  },
-  {
    "id": "academy-a6ab2605d7",
    "name": "Vadim Artamonov",
    "positions": "CDM",
    "age": 17,
    "overall": 51,
    "potential": 82,
-   "nationality": "Russia",
-   "addedSeason": 2
-  },
-  {
-   "id": "academy-7949d1b934",
-   "name": "Denis Yartsev",
-   "positions": "GK",
-   "age": 16,
-   "overall": 50,
-   "potential": 77,
    "nationality": "Russia",
    "addedSeason": 2
   },

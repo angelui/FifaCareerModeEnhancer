@@ -283,7 +283,13 @@ export async function runBootstrap() {
 
   const waitForRetry = () =>
     new Promise((resolve) => {
-      retryHandler = resolve;
+      retryHandler = () => {
+        // Feedback inmediato: sin esto, si el fallo se repite al instante la pantalla parece no reaccionar.
+        retryHandler = null;
+        status = { ...(status ?? {}), status: "loading", errorMessage: null, elapsedMs: 0 };
+        paint();
+        resolve();
+      };
     });
 
   while (true) {

@@ -189,7 +189,7 @@ export async function renderRivalMap(hints, own) {
       km: h.distanceKm,
       rating: rate(h),
       topPlayer: h.topPlayer,
-      rival: Boolean(h.isRivalry),
+      rival: Boolean(h.isRival ?? h.isRivalry),
       top: Boolean(h.isTopSide),
     })),
   ];

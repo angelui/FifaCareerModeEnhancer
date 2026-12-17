@@ -7,11 +7,2411 @@
   "season": "2017/18"
  },
  "meters": {
-  "board": 46,
-  "dressing": 72,
-  "fans": 88
+  "board": 50,
+  "dressing": 70,
+  "fans": 93
  },
  "messages": [
+  {
+   "id": "msg-a953e42add",
+   "key": "mv:68547bcb0568:f0",
+   "kind": "event_captain",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "El vestuario tras la salida de C. Lungu",
+   "body": "Le hablo como capitán. C. Lungu era importante dentro y usted dijo «Era una oferta que no se podía rechazar. El club tenía que aceptarla». El grupo quiere saber qué viene ahora.",
+   "templateBody": "Le hablo como capitán. C. Lungu era importante dentro y usted dijo «Era una oferta que no se podía rechazar. El club tenía que aceptarla». El grupo quiere saber qué viene ahora.",
+   "facts": [
+    "Quién pregunta: El capitán.",
+    "Antes, a Un representante de la grada de animación, el entrenador respondió: «Era una oferta que no se podía rechazar. El club tenía que aceptarla»."
+   ],
+   "options": [
+    {
+     "id": "lider",
+     "label": "Que nadie se agobie: entre todos cubrimos su hueco.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      }
+     ],
+     "stance": "pedir un nuevo líder con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "pagina",
+     "label": "Página pasada. El que se lo gane, jugará.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "pasar página y exigir",
+     "profile": "ambitious"
+    },
+    {
+     "id": "explicar",
+     "label": "Mañana les explicaré la operación antes del entrenamiento.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "explicar la venta al grupo"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T00:54:59.126206+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "pagina",
+    "label": "Página pasada. El que se lo gane, jugará.",
+    "at": "2026-12-17T00:55:36.468285+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Junta +2"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "68547bcb0568"
+   ],
+   "followSpec": [
+    "move.sale.fans",
+    0
+   ],
+   "voiceData": {
+    "player": "C. Lungu",
+    "pos": "RM",
+    "age": 27,
+    "ovr": 75,
+    "pot": 75,
+    "from_club": "su anterior club",
+    "fee_txt": " por 5,5 M€",
+    "wage_txt": "32 mil € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "ha sido vendido",
+    "fee_line": "El club ingresa 5,5 M€. ",
+    "reinvest": "2,8 M€",
+    "window": "verano"
+   },
+   "speaker": "El capitán",
+   "sequence": [],
+   "reactionBase": [
+    {
+     "m": "dressing",
+     "d": 1
+    }
+   ],
+   "templateOptions": {
+    "lider": "Que nadie se agobie: entre todos cubrimos su hueco.",
+    "pagina": "Página pasada. El que se lo gane, jugará.",
+    "explicar": "Mañana les explicaré la operación antes del entrenamiento."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-37fc0990c3",
+   "key": "move:sale:209911:2:summer",
+   "kind": "move_sale",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "La grada pregunta por C. Lungu",
+   "body": "En la peña no lo entendemos: C. Lungu ha sido vendido. Era de los nuestros. ¿Qué explicación nos da?",
+   "templateBody": "En la peña no lo entendemos: C. Lungu ha sido vendido. Era de los nuestros. ¿Qué explicación nos da?",
+   "facts": [
+    "Quién pregunta: Un representante de la grada de animación.",
+    "Movimiento: venta de C. Lungu (75 de media, 5,5 M€).",
+    "RM, 27 años, media 75, potencial 75.",
+    "Temporada 2018/19, mercado de verano. Liga: Liga Premier de Rusia."
+   ],
+   "options": [
+    {
+     "id": "explicar",
+     "label": "Era una oferta que no se podía rechazar. El club tenía que aceptarla.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -3,
+       "label": "Afición -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      }
+     ],
+     "stance": "explicar la venta con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "reinvertir",
+     "label": "El dinero de C. Lungu se reinvierte: al menos 2,8 M€ irán a un fichaje.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "signing",
+       "text": "Reinvertir al menos 2,8 M€ en un fichaje",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": 2750000,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 6,
+         "label": "Afición +6",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -8,
+         "label": "Afición -8",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "knownMids": [
+         "68547bcb0568",
+         "54db2c6d6a50",
+         "c63da41830f2",
+         "147019a7d759",
+         "9bd212e35af6",
+         "0d1e2a9661e0",
+         "6c93a057a663",
+         "5359b5f4a2a8",
+         "5d2e81485112",
+         "8237243b824a",
+         "c5757d28d96c",
+         "8520867f8766",
+         "6793998424ee",
+         "6529111c470b",
+         "8a9c6619cc7d",
+         "9c4f4061e50c",
+         "582673386423",
+         "83518c2ce877",
+         "1b57f6d76537",
+         "ff099fc48ffe"
+        ]
+       },
+       "label": "Promesa: Reinvertir al menos 2,8 M€ en un fichaje",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Afición +6, Junta +2; si no: Afición -8)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer reinvertir, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "silencio",
+     "label": "Son decisiones del club y no las voy a comentar.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -6,
+       "label": "Afición -6",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      }
+     ],
+     "stance": "no dar explicaciones, polémico",
+     "profile": "controversial"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T00:45:44.662443+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "explicar",
+    "label": "Era una oferta que no se podía rechazar. El club tenía que aceptarla.",
+    "at": "2026-12-17T00:54:59.125906+00:00",
+    "applied": [
+     "Afición -4 (ya estaba muy alto: cuesta más)",
+     "Junta +4"
+    ],
+    "profile": "calm"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "68547bcb0568"
+   ],
+   "player": {
+    "id": "209911",
+    "name": "C. Lungu"
+   },
+   "voice": "move.sale.fans",
+   "voiceData": {
+    "player": "C. Lungu",
+    "pos": "RM",
+    "age": 27,
+    "ovr": 75,
+    "pot": 75,
+    "from_club": "su anterior club",
+    "fee_txt": " por 5,5 M€",
+    "wage_txt": "32 mil € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "ha sido vendido",
+    "fee_line": "El club ingresa 5,5 M€. ",
+    "reinvest": "2,8 M€",
+    "window": "verano"
+   },
+   "speaker": "Un representante de la grada de animación",
+   "balanced": true
+  },
+  {
+   "id": "msg-b4df358a64",
+   "key": "moves:minor:2:summer:3",
+   "kind": "move_minor",
+   "sender": "press",
+   "senderLabel": "Prensa",
+   "subject": "Cierre de operaciones menores (verano)",
+   "body": "Míster, repasamos el mercado de verano: fichaje de Andrey Mogilevets (66 de media, de Rubin Kazan, 1,1 M€); fichaje de Georgiy Makhatadze (64 de media, de Rubin Kazan, 690 mil €). ¿Era lo que buscaba?",
+   "templateBody": "Míster, repasamos el mercado de verano: fichaje de Andrey Mogilevets (66 de media, de Rubin Kazan, 1,1 M€); fichaje de Georgiy Makhatadze (64 de media, de Rubin Kazan, 690 mil €). ¿Era lo que buscaba?",
+   "facts": [
+    "Quién pregunta: Un periodista de un diario deportivo local.",
+    "Movimiento: fichaje de Andrey Mogilevets (66 de media, de Rubin Kazan, 1,1 M€).",
+    "Movimiento: fichaje de Georgiy Makhatadze (64 de media, de Rubin Kazan, 690 mil €)."
+   ],
+   "options": [
+    {
+     "id": "equilibrio",
+     "label": "Movimientos pequeños pero necesarios. La plantilla queda más compensada.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "plantilla equilibrada, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "apuestas",
+     "label": "Son apuestas: jugadores con hambre que pueden darnos mucho.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "apostar por jugadores con hambre"
+    },
+    {
+     "id": "cerrado",
+     "label": "El mercado está hecho. Lo que falte lo suplirá el trabajo.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -3,
+       "label": "Afición -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "dar por cerrado el mercado"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T00:33:09.264183+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "apuestas",
+    "label": "Son apuestas: jugadores con hambre que pueden darnos mucho.",
+    "at": "2026-12-17T00:33:25.292319+00:00",
+    "applied": [
+     "Afición +1",
+     "Vestuario +1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "c63da41830f2",
+    "54db2c6d6a50"
+   ],
+   "moveLines": [
+    "fichaje de Andrey Mogilevets (66 de media, de Rubin Kazan, 1,1 M€)",
+    "fichaje de Georgiy Makhatadze (64 de media, de Rubin Kazan, 690 mil €)"
+   ],
+   "voice": "move.minor.press",
+   "voiceData": {
+    "list_txt": "fichaje de Andrey Mogilevets (66 de media, de Rubin Kazan, 1,1 M€); fichaje de Georgiy Makhatadze (64 de media, de Rubin Kazan, 690 mil €)",
+    "count": 2,
+    "window": "verano",
+    "count_txt": "2 movimientos"
+   },
+   "speaker": "Un periodista de un diario deportivo local",
+   "qTemplate": "Míster, repasamos el mercado de {window}: {list_txt}. ¿Era lo que buscaba?",
+   "moveKeys": {
+    "c63da41830f2": "move:signing:fict-5974a59ab6:2:summer",
+    "54db2c6d6a50": "move:signing:fict-ac898fc8a9:2:summer"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-408bcaf916",
+   "key": "ev:ev-856ca4a511:agent",
+   "kind": "event_agent",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El entorno de Oleg Markov",
+   "body": "Mi cliente sabe lo que dijo: «Oleg Markov tendrá minutos». Represento a Oleg Markov. Después de su debut con el primer equipo y su gran actuación, su familia y yo queremos saber con qué planes cuenta el club para él.",
+   "templateBody": "Mi cliente sabe lo que dijo: «Oleg Markov tendrá minutos». Represento a Oleg Markov. Después de su debut con el primer equipo y su gran actuación, su familia y yo queremos saber con qué planes cuenta el club para él.",
+   "facts": [
+    "Quién pregunta: El agente del jugador.",
+    "Antes, a El portavoz de la peña más antigua del club, el entrenador respondió: «Oleg Markov tendrá minutos».",
+    "Debut con el primer equipo + Gran actuación: Oleg Markov.",
+    "Oleg Markov: GK, 16 años, media 69, potencial 80.",
+    "Exaltación: alta (2 motivos).",
+    "Situación en los últimos partidos: debutante."
+   ],
+   "options": [
+    {
+     "id": "renovar",
+     "label": "Hablar de una renovación con mejora",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a Oleg Markov",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-94c3763204",
+        "name": "Oleg Markov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -6,
+         "label": "Vestuario -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a Oleg Markov",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Vestuario +3; si no: Vestuario -5)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer una renovación",
+     "profile": "ambitious"
+    },
+    {
+     "id": "ceder",
+     "label": "Cederlo para que sume minutos",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "loan",
+       "text": "Ceder a Oleg Markov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-94c3763204",
+        "name": "Oleg Markov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 3,
+         "label": "Junta +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -3,
+         "label": "Vestuario -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Ceder a Oleg Markov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Junta +2; si no: Vestuario -2)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "cederle para que juegue"
+    },
+    {
+     "id": "continuidad",
+     "label": "Darle continuidad tras el debut",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar continuidad a Oleg Markov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-94c3763204",
+        "name": "Oleg Markov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -6,
+         "label": "Vestuario -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar continuidad a Oleg Markov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +2; si no: Vestuario -5)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "darle continuidad",
+     "profile": "calm"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T00:10:18.285527+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "continuidad",
+    "label": "Darle continuidad tras el debut",
+    "at": "2026-12-17T00:10:24.938675+00:00",
+    "applied": [
+     "Vestuario +1 (ya estaba muy alto: cuesta más)",
+     "Afición +1",
+     "Promesa abierta: Dar continuidad a Oleg Markov"
+    ],
+    "profile": "calm"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-856ca4a511",
+   "player": {
+    "id": "youth-94c3763204",
+    "name": "Oleg Markov"
+   },
+   "voice": "youth_debut.agent",
+   "voiceData": {
+    "player": "Oleg Markov",
+    "playerName": "Oleg Markov",
+    "kinds": "Debut con el primer equipo|Gran actuación",
+    "kind": "debut con el primer equipo",
+    "count": 2,
+    "ageGroup": "muy_joven",
+    "status": "Debut",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "2",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El agente del jugador",
+   "sequence": [],
+   "templateOptions": {
+    "renovar": "Hablar de una renovación con mejora",
+    "ceder": "Cederlo para que sume minutos",
+    "continuidad": "Darle continuidad tras el debut"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-40f6efb53e",
+   "key": "ev:ev-856ca4a511:fans",
+   "kind": "event_fans",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "Oleg Markov deslumbra a la grada",
+   "body": "Hoy se habla de Oleg Markov: su debut con el primer equipo y su gran actuación. La grada pide verle más. La grada está entusiasmada. ¿Qué papel va a tener a partir de ahora? Últimamente es debutante.",
+   "templateBody": "Hoy se habla de Oleg Markov: su debut con el primer equipo y su gran actuación. La grada pide verle más. La grada está entusiasmada. ¿Qué papel va a tener a partir de ahora? Últimamente es debutante.",
+   "facts": [
+    "Debut con el primer equipo + Gran actuación: Oleg Markov.",
+    "Oleg Markov: GK, 16 años, media 69, potencial 80.",
+    "Exaltación: alta (2 motivos).",
+    "Situación en los últimos partidos: debutante."
+   ],
+   "options": [
+    {
+     "id": "minutos",
+     "label": "«Oleg Markov tendrá minutos»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -5,
+       "label": "Junta -5",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 9,
+       "label": "Afición +9",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a Oleg Markov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-94c3763204",
+        "name": "Oleg Markov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -5,
+         "label": "Vestuario -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a Oleg Markov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +2; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer minutos al joven, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "pies",
+     "label": "«Oleg Markov es muy joven: con calma»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 6,
+       "label": "Afición +6",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "paciencia con el joven, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "cantera",
+     "label": "«Oleg Markov demuestra que la cantera funciona»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 10,
+       "label": "Afición +10",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "reivindicar la cantera"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T00:08:43.890809+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "minutos",
+    "label": "«Oleg Markov tendrá minutos»",
+    "at": "2026-12-17T00:10:18.285349+00:00",
+    "applied": [
+     "Junta -5",
+     "Afición +3 (ya estaba muy alto: cuesta más)",
+     "Vestuario +1",
+     "Promesa abierta: Dar minutos a Oleg Markov"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-856ca4a511",
+   "player": {
+    "id": "youth-94c3763204",
+    "name": "Oleg Markov"
+   },
+   "voice": "youth_debut.fans",
+   "voiceData": {
+    "player": "Oleg Markov",
+    "playerName": "Oleg Markov",
+    "kinds": "Debut con el primer equipo|Gran actuación",
+    "kind": "debut con el primer equipo",
+    "count": 2,
+    "ageGroup": "muy_joven",
+    "status": "Debut",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "2",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El portavoz de la peña más antigua del club",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": 6
+    },
+    {
+     "m": "dressing",
+     "d": 1
+    }
+   ],
+   "templateOptions": {
+    "minutos": "«Oleg Markov tendrá minutos»",
+    "pies": "«Oleg Markov es muy joven: con calma»",
+    "cantera": "«Oleg Markov demuestra que la cantera funciona»"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-683771a3d9",
+   "key": "moves:minor:2:summer:2",
+   "kind": "move_minor",
+   "sender": "press",
+   "senderLabel": "Prensa",
+   "subject": "Cierre de operaciones menores (verano)",
+   "body": "Buenos días. Cierre de operaciones menores: fichaje de A. Gasilin (69 de media, de Zenit St. Petersburg, 1,3 M€); fichaje de F. Chalov (66 de media, de PFC CSKA Moscow, 825 mil €). ¿Cómo valora estos movimientos?",
+   "templateBody": "Buenos días. Cierre de operaciones menores: fichaje de A. Gasilin (69 de media, de Zenit St. Petersburg, 1,3 M€); fichaje de F. Chalov (66 de media, de PFC CSKA Moscow, 825 mil €). ¿Cómo valora estos movimientos?",
+   "facts": [
+    "Quién pregunta: El enviado de una web de información del club.",
+    "Movimiento: fichaje de A. Gasilin (69 de media, de Zenit St. Petersburg, 1,3 M€).",
+    "Movimiento: fichaje de F. Chalov (66 de media, de PFC CSKA Moscow, 825 mil €)."
+   ],
+   "options": [
+    {
+     "id": "equilibrio",
+     "label": "Son ajustes para equilibrar la plantilla. Era lo que necesitábamos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "plantilla equilibrada, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "apuestas",
+     "label": "Confío en estos chicos. Pueden sorprender a más de uno.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "apostar por jugadores con hambre"
+    },
+    {
+     "id": "cerrado",
+     "label": "Con esto, la plantilla está cerrada. No habrá más movimientos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -3,
+       "label": "Afición -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "dar por cerrado el mercado"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T23:25:04.068525+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "apuestas",
+    "label": "Confío en estos chicos. Pueden sorprender a más de uno.",
+    "at": "2026-12-16T23:26:42.351721+00:00",
+    "applied": [
+     "Afición +1",
+     "Vestuario +1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "6c93a057a663",
+    "147019a7d759"
+   ],
+   "moveLines": [
+    "fichaje de A. Gasilin (69 de media, de Zenit St. Petersburg, 1,3 M€)",
+    "fichaje de F. Chalov (66 de media, de PFC CSKA Moscow, 825 mil €)"
+   ],
+   "voice": "move.minor.press",
+   "voiceData": {
+    "list_txt": "fichaje de A. Gasilin (69 de media, de Zenit St. Petersburg, 1,3 M€); fichaje de F. Chalov (66 de media, de PFC CSKA Moscow, 825 mil €)",
+    "count": 2,
+    "window": "verano",
+    "count_txt": "2 movimientos"
+   },
+   "speaker": "El enviado de una web de información del club",
+   "qTemplate": "Buenos días. Cierre de operaciones menores: {list_txt}. ¿Cómo valora estos movimientos?",
+   "moveKeys": {
+    "6c93a057a663": "move:signing:215510:2:summer",
+    "147019a7d759": "move:signing:235029:2:summer"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-1650ea5df1",
+   "key": "move:youth:youth-94c3763204:2:summer",
+   "kind": "move_youth",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "Oleg Markov sube al primer equipo",
+   "body": "Le hablo como capitán: el chaval, Oleg Markov (GK), ya entrena con nosotros. ¿Va a tener minutos o viene a aprender?",
+   "templateBody": "Le hablo como capitán: el chaval, Oleg Markov (GK), ya entrena con nosotros. ¿Va a tener minutos o viene a aprender?",
+   "facts": [
+    "Quién pregunta: El capitán.",
+    "Movimiento: Oleg Markov sube de la cantera (69 de media, 25 mil €).",
+    "GK, 16 años, media 69, potencial 80.",
+    "Temporada 2018/19, mercado de verano. Liga: Liga Premier de Rusia."
+   ],
+   "options": [
+    {
+     "id": "minutos",
+     "label": "El chaval está preparado. Le daré partidos para que demuestre lo que vale.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a Oleg Markov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-94c3763204",
+        "name": "Oleg Markov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 3,
+         "label": "Vestuario +3",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -4,
+         "label": "Vestuario -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a Oleg Markov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +3; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer minutos al canterano, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "paciencia",
+     "label": "Paciencia con Oleg Markov: con 16 años, lo primero es que crezca.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "paciencia con el canterano, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "ceder",
+     "label": "Si no tiene minutos aquí, saldrá cedido para que juegue.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "loan",
+       "text": "Ceder a Oleg Markov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-94c3763204",
+        "name": "Oleg Markov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -2,
+         "label": "Vestuario -2",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Ceder a Oleg Markov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Junta +2; si no: Vestuario -2)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "cederle para que juegue"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T23:25:04.068044+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "minutos",
+    "label": "El chaval está preparado. Le daré partidos para que demuestre lo que vale.",
+    "at": "2026-12-16T23:26:54.871608+00:00",
+    "applied": [
+     "Afición +1 (ya estaba muy alto: cuesta más)",
+     "Promesa abierta: Dar minutos a Oleg Markov"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "9bd212e35af6"
+   ],
+   "player": {
+    "id": "youth-94c3763204",
+    "name": "Oleg Markov"
+   },
+   "voice": "move.youth.captain",
+   "voiceData": {
+    "player": "Oleg Markov",
+    "pos": "GK",
+    "age": 16,
+    "ovr": 69,
+    "pot": 80,
+    "from_club": "su anterior club",
+    "fee_txt": " por 25 mil €",
+    "wage_txt": "500 € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "se marcha",
+    "fee_line": "",
+    "reinvest": "12 mil €",
+    "window": "verano"
+   },
+   "speaker": "El capitán",
+   "sequence": [],
+   "balanced": true
+  },
+  {
+   "id": "msg-672e54dd38",
+   "key": "move:youth:youth-05124c3adf:2:summer",
+   "kind": "move_youth",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "Artem Kravchuk sube al primer equipo",
+   "body": "Le hablo como capitán: el chaval, Artem Kravchuk (LW), ya entrena con nosotros. ¿Va a tener minutos o viene a aprender?",
+   "templateBody": "Le hablo como capitán: el chaval, Artem Kravchuk (LW), ya entrena con nosotros. ¿Va a tener minutos o viene a aprender?",
+   "facts": [
+    "Quién pregunta: El segundo capitán.",
+    "Movimiento: Artem Kravchuk sube de la cantera (64 de media, 25 mil €).",
+    "LW, 17 años, media 64, potencial 88.",
+    "Temporada 2018/19, mercado de verano. Liga: Liga Premier de Rusia."
+   ],
+   "options": [
+    {
+     "id": "minutos",
+     "label": "El chaval está preparado. Le daré partidos para que demuestre lo que vale.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a Artem Kravchuk",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-05124c3adf",
+        "name": "Artem Kravchuk"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 3,
+         "label": "Vestuario +3",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -4,
+         "label": "Vestuario -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a Artem Kravchuk",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +3; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer minutos al canterano, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "paciencia",
+     "label": "Que aprenda de vosotros. Cuidadle y exigidle, sin prisas.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "paciencia con el canterano, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "ceder",
+     "label": "Lo mejor para Artem Kravchuk quizá sea una cesión. Lo decidiremos pronto.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "loan",
+       "text": "Ceder a Artem Kravchuk",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-05124c3adf",
+        "name": "Artem Kravchuk"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -2,
+         "label": "Vestuario -2",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Ceder a Artem Kravchuk",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Junta +2; si no: Vestuario -2)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "cederle para que juegue"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T23:25:04.067191+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "ceder",
+    "label": "Lo mejor para Artem Kravchuk quizá sea una cesión. Lo decidiremos pronto.",
+    "at": "2026-12-16T23:27:12.950258+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Junta +1",
+     "Promesa abierta: Ceder a Artem Kravchuk"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "0d1e2a9661e0"
+   ],
+   "player": {
+    "id": "youth-05124c3adf",
+    "name": "Artem Kravchuk"
+   },
+   "voice": "move.youth.captain",
+   "voiceData": {
+    "player": "Artem Kravchuk",
+    "pos": "LW",
+    "age": 17,
+    "ovr": 64,
+    "pot": 88,
+    "from_club": "su anterior club",
+    "fee_txt": " por 25 mil €",
+    "wage_txt": "500 € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "se marcha",
+    "fee_line": "",
+    "reinvest": "12 mil €",
+    "window": "verano"
+   },
+   "speaker": "El segundo capitán",
+   "sequence": [],
+   "balanced": true
+  },
+  {
+   "id": "msg-4cb8d79a72",
+   "key": "ev:ev-805ca164c2:captain",
+   "kind": "event_captain",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "El vestuario, por las nubes",
+   "body": "Míster, en el vestuario se comenta lo que dijo: «Un gran día, pero la liga es larga». Míster, el grupo está desatado después de la goleada a FC Tom Tomsk. ¿Cómo quiere que gestionemos este momento?",
+   "templateBody": "Míster, en el vestuario se comenta lo que dijo: «Un gran día, pero la liga es larga». Míster, el grupo está desatado después de la goleada a FC Tom Tomsk. ¿Cómo quiere que gestionemos este momento?",
+   "facts": [
+    "Quién pregunta: El capitán, en nombre de los pesos pesados del vestuario.",
+    "Antes, a El corresponsal de la radio local, el entrenador respondió: «Un gran día, pero la liga es larga».",
+    "Goleada a favor ante FC Tom Tomsk 1-4."
+   ],
+   "options": [
+    {
+     "id": "libre",
+     "label": "«Os habéis ganado un día libre»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -1,
+       "label": "Junta -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "dar un día libre"
+    },
+    {
+     "id": "prima",
+     "label": "«Habrá una prima para el grupo»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "bonus",
+       "amount": -20000,
+       "label": "Prima: −20 mil € del presupuesto",
+       "detail": "Sale del presupuesto de fichajes (dentro del tope de la temporada) y no se devuelve",
+       "tone": "down"
+      }
+     ],
+     "stance": "prima para el vestuario",
+     "profile": "ambitious"
+    },
+    {
+     "id": "seguir",
+     "label": "«Mañana se vuelve a trabajar como siempre»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "exigir seguir trabajando",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T22:22:56.944755+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "seguir",
+    "label": "«Mañana se vuelve a trabajar como siempre»",
+    "at": "2026-12-16T22:27:46.454971+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Junta +2"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-805ca164c2",
+   "voice": "big_result.captain",
+   "voiceData": {
+    "kind": "goleada a favor",
+    "rival": "FC Tom Tomsk",
+    "score": "1-4",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": " (1-4)",
+    "score_or_win": "1-4",
+    "score_or_loss": "1-4",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "player": "",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El capitán, en nombre de los pesos pesados del vestuario",
+   "sequence": [],
+   "reactionBase": [
+    {
+     "m": "dressing",
+     "d": 1
+    }
+   ],
+   "templateOptions": {
+    "libre": "«Os habéis ganado un día libre»",
+    "prima": "«Habrá una prima para el grupo»",
+    "seguir": "«Mañana se vuelve a trabajar como siempre»"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-b1d021f68c",
+   "key": "ev:ev-c2f18395a2:agent",
+   "kind": "event_agent",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El entorno de L. Jović",
+   "body": "He oído su respuesta: «L. Jović tendrá minutos». Represento a L. Jović, que está cedido por el SL Benfica. Después de su gran actuación y su premio de hombre del partido, su familia y yo queremos saber qué pretende el club con él mientras dure la cesión y qué pasará cuando vuelva al SL Benfica. Su contrato es del SL Benfica, así que no hablamos de renovar.",
+   "templateBody": "He oído su respuesta: «L. Jović tendrá minutos». Represento a L. Jović, que está cedido por el SL Benfica. Después de su gran actuación y su premio de hombre del partido, su familia y yo queremos saber qué pretende el club con él mientras dure la cesión y qué pasará cuando vuelva al SL Benfica. Su contrato es del SL Benfica, así que no hablamos de renovar.",
+   "facts": [
+    "Quién pregunta: El agente del jugador.",
+    "Antes, a Un representante de la grada de animación, el entrenador respondió: «L. Jović tendrá minutos».",
+    "Gran actuación + Hombre del partido: L. Jović.",
+    "L. Jović: ST, 20 años, media 76, potencial 85.",
+    "Exaltación: alta (2 motivos).",
+    "L. Jović está cedido por el SL Benfica (le queda 1 temporada de cesión): su contrato no es del club, no se puede renovar, ceder ni vender."
+   ],
+   "options": [
+    {
+     "id": "minutos_cesion",
+     "label": "Que juegue mientras esté aquí; su futuro lo hablaré con el SL Benfica",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "garantizar minutos durante la cesión sin prometer su futuro",
+     "profile": "ambitious"
+    },
+    {
+     "id": "opcion_compra",
+     "label": "Me interesa quedármelo: hablaré con el SL Benfica de su traspaso",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -1,
+       "label": "Junta -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "plantear su fichaje definitivo al club propietario, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "sin_ruido",
+     "label": "Que siga a lo suyo: la cesión no cambia nada por ahora",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -1,
+       "label": "Afición -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "pedir calma sin comprometerse",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T22:22:50.384492+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "opcion_compra",
+    "label": "Me interesa quedármelo: hablaré con el SL Benfica de su traspaso",
+    "at": "2026-12-16T22:34:32.270240+00:00",
+    "applied": [
+     "Vestuario +1",
+     "Junta -1"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-c2f18395a2",
+   "player": {
+    "id": "232432",
+    "name": "L. Jović"
+   },
+   "voice": "youth_debut.agent",
+   "voiceData": {
+    "player": "L. Jović",
+    "playerName": "L. Jović",
+    "kinds": "Gran actuación|Hombre del partido",
+    "kind": "gran actuación",
+    "count": 2,
+    "ageGroup": "joven",
+    "status": "Revulsivo",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "2",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El agente del jugador",
+   "sequence": [],
+   "templateOptions": {
+    "minutos_cesion": "Que juegue mientras esté aquí; su futuro lo hablaré con el SL Benfica",
+    "opcion_compra": "Me interesa quedármelo: hablaré con el SL Benfica de su traspaso",
+    "sin_ruido": "Que siga a lo suyo: la cesión no cambia nada por ahora"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-5abd9d6d14",
+   "key": "ev:ev-e39c52ef83:agent",
+   "kind": "event_agent",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "G. Zhukov quiere salir",
+   "body": "G. Zhukov me ha dicho que quiere cambiar de aires. Necesito saber qué piensa hacer el club.",
+   "templateBody": "G. Zhukov me ha dicho que quiere cambiar de aires. Necesito saber qué piensa hacer el club.",
+   "facts": [
+    "Rumor sobre G. Zhukov: quiere salir.",
+    "G. Zhukov: CAM, RW, 23 años, media 74, Rotación, contrato 2019."
+   ],
+   "options": [
+    {
+     "id": "retener",
+     "label": "Retenerle: «Cuento contigo, G. Zhukov»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a G. Zhukov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "210870",
+        "name": "G. Zhukov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 3,
+         "label": "Vestuario +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -5,
+         "label": "Vestuario -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a G. Zhukov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3; si no: Vestuario -5)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "retenerle prometiendo minutos",
+     "profile": "ambitious"
+    },
+    {
+     "id": "vender",
+     "label": "Buscarle una salida",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "sell",
+       "text": "Vender a G. Zhukov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "210870",
+        "name": "G. Zhukov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 3,
+         "label": "Junta +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -3,
+         "label": "Vestuario -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Vender a G. Zhukov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Junta +3; si no: Vestuario -3)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "buscarle una salida"
+    },
+    {
+     "id": "firme",
+     "label": "«Tiene contrato y se queda»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -5,
+       "label": "Vestuario -5",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "mood",
+       "player": {
+        "id": "210870",
+        "name": "G. Zhukov"
+       },
+       "mood": "wants_out",
+       "reason": "Le obligan a quedarse",
+       "label": "G. Zhukov: pide salir",
+       "tone": "down"
+      }
+     ],
+     "stance": "mano dura: se queda, polémico",
+     "profile": "controversial"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T22:22:31.781789+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "vender",
+    "label": "Buscarle una salida",
+    "at": "2026-12-16T22:23:06.449157+00:00",
+    "applied": [
+     "Junta +2",
+     "Vestuario -2",
+     "Promesa abierta: Vender a G. Zhukov"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-e39c52ef83",
+   "player": {
+    "id": "210870",
+    "name": "G. Zhukov"
+   },
+   "voice": "rumor.agent",
+   "voiceData": {
+    "player": "G. Zhukov",
+    "playerName": "G. Zhukov",
+    "kind": "quiere salir",
+    "club": "",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El agente del jugador",
+   "templateOptions": {
+    "retener": "Retenerle: «Cuento contigo, G. Zhukov»",
+    "vender": "Buscarle una salida",
+    "firme": "«Tiene contrato y se queda»"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-370dc35870",
+   "key": "ev:ev-805ca164c2:press",
+   "kind": "event_press",
+   "sender": "press",
+   "senderLabel": "Prensa",
+   "subject": "Goleada ante FC Tom Tomsk",
+   "body": "Un resultado así no se ve todos los días: la goleada a FC Tom Tomsk (1-4). La prensa le pregunta qué significa para el equipo.",
+   "templateBody": "Un resultado así no se ve todos los días: la goleada a FC Tom Tomsk (1-4). La prensa le pregunta qué significa para el equipo.",
+   "facts": [
+    "Goleada a favor ante FC Tom Tomsk 1-4."
+   ],
+   "options": [
+    {
+     "id": "humildad",
+     "label": "«Un gran día, pero la liga es larga»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 5,
+       "label": "Afición +5",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 5,
+       "label": "Vestuario +5",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "humildad, pies en el suelo",
+     "profile": "calm"
+    },
+    {
+     "id": "afición",
+     "label": "«Esto es para nuestra afición»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 8,
+       "label": "Afición +8",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ],
+     "stance": "dedicárselo a la afición"
+    },
+    {
+     "id": "sueño",
+     "label": "«Con este equipo podemos soñar con más»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 7,
+       "label": "Afición +7",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ],
+     "stance": "subir el listón, ambicioso",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T22:22:11.748162+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "humildad",
+    "label": "«Un gran día, pero la liga es larga»",
+    "at": "2026-12-16T22:22:56.944469+00:00",
+    "applied": [
+     "Afición +2 (ya estaba muy alto: cuesta más)",
+     "Vestuario +3 (ya estaba muy alto: cuesta más)",
+     "Junta +1"
+    ],
+    "profile": "calm"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-805ca164c2",
+   "voice": "big_result.press",
+   "voiceData": {
+    "kind": "goleada a favor",
+    "rival": "FC Tom Tomsk",
+    "score": "1-4",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": " (1-4)",
+    "score_or_win": "1-4",
+    "score_or_loss": "1-4",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "player": "",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El corresponsal de la radio local",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": 5
+    },
+    {
+     "m": "dressing",
+     "d": 3
+    }
+   ],
+   "templateOptions": {
+    "humildad": "«Un gran día, pero la liga es larga»",
+    "afición": "«Esto es para nuestra afición»",
+    "sueño": "«Con este equipo podemos soñar con más»"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-e4142ec0c1",
+   "key": "ev:ev-c2f18395a2:fans",
+   "kind": "event_fans",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "L. Jović deslumbra a la grada",
+   "body": "Hoy se habla de L. Jović: su gran actuación y su premio de hombre del partido. La grada pide verle más. La grada está entusiasmada. ¿Qué papel va a tener a partir de ahora? Últimamente es revulsivo desde el banquillo.",
+   "templateBody": "Hoy se habla de L. Jović: su gran actuación y su premio de hombre del partido. La grada pide verle más. La grada está entusiasmada. ¿Qué papel va a tener a partir de ahora? Últimamente es revulsivo desde el banquillo.",
+   "facts": [
+    "Gran actuación + Hombre del partido: L. Jović.",
+    "L. Jović: ST, 20 años, media 76, potencial 85.",
+    "Exaltación: alta (2 motivos).",
+    "Situación en los últimos partidos: revulsivo desde el banquillo."
+   ],
+   "options": [
+    {
+     "id": "minutos",
+     "label": "«L. Jović tendrá minutos»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 8,
+       "label": "Afición +8",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a L. Jović",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "232432",
+        "name": "L. Jović"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -5,
+         "label": "Vestuario -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a L. Jović",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +2; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer minutos al joven, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "pies",
+     "label": "«L. Jović es muy joven: con calma»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 6,
+       "label": "Afición +6",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "paciencia con el joven, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "cantera",
+     "label": "«L. Jović demuestra que la cantera funciona»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 9,
+       "label": "Afición +9",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "reivindicar la cantera"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T22:21:30.265078+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "minutos",
+    "label": "«L. Jović tendrá minutos»",
+    "at": "2026-12-16T22:22:50.384268+00:00",
+    "applied": [
+     "Junta -4",
+     "Afición +5 (ya estaba muy alto: cuesta más)",
+     "Vestuario +1",
+     "Promesa abierta: Dar minutos a L. Jović"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-c2f18395a2",
+   "player": {
+    "id": "232432",
+    "name": "L. Jović"
+   },
+   "voice": "youth_debut.fans",
+   "voiceData": {
+    "player": "L. Jović",
+    "playerName": "L. Jović",
+    "kinds": "Gran actuación|Hombre del partido",
+    "kind": "gran actuación",
+    "count": 2,
+    "ageGroup": "joven",
+    "status": "Revulsivo",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "2",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "Un representante de la grada de animación",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": 6
+    },
+    {
+     "m": "dressing",
+     "d": 1
+    }
+   ],
+   "templateOptions": {
+    "minutos": "«L. Jović tendrá minutos»",
+    "pies": "«L. Jović es muy joven: con calma»",
+    "cantera": "«L. Jović demuestra que la cantera funciona»"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-de57b23672",
+   "key": "expect:fans:2:summer",
+   "kind": "expectations",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "La grada ya no se conforma",
+   "body": "Con la afición en 88/100, en la grada ya no basta con ganar: se pide espectáculo, fichajes y títulos. Un tropiezo ahora dolerá el doble. ¿Qué le decimos a la gente?",
+   "templateBody": "Con la afición en 88/100, en la grada ya no basta con ganar: se pide espectáculo, fichajes y títulos. Un tropiezo ahora dolerá el doble. ¿Qué le decimos a la gente?",
+   "facts": [
+    "Afición: 88/100."
+   ],
+   "options": [
+    {
+     "id": "realismo",
+     "label": "Pedir realismo: «Recuerden de dónde venimos»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -4,
+       "label": "Afición -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "rebaja la euforia"
+    },
+    {
+     "id": "prometer",
+     "label": "Alimentar la ilusión: «Vamos a por todo»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      }
+     ],
+     "stance": "dispara las expectativas",
+     "profile": "ambitious"
+    },
+    {
+     "id": "silencio",
+     "label": "No entrar al trapo: «Hablaremos en el campo»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -2,
+       "label": "Afición -2",
+       "tone": "down"
+      }
+     ],
+     "stance": "evita el ruido"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-16T22:20:04.767838+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "realismo",
+    "label": "Pedir realismo: «Recuerden de dónde venimos»",
+    "at": "2026-12-16T22:20:42.280501+00:00",
+    "applied": [
+     "Afición -5 (ya estaba muy alto: cuesta más)",
+     "Junta +2"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "balanced": true
+  },
   {
    "id": "msg-e05189f94a",
    "key": "ev:ev-50e8707d3e:agent",
@@ -9971,6 +12371,106 @@
  ],
  "events": [
   {
+   "id": "ev-856ca4a511",
+   "type": "youth_debut",
+   "typeLabel": "Debut o brillo de un jugador",
+   "fields": {
+    "player": "youth-94c3763204",
+    "playerName": "Oleg Markov",
+    "kinds": "Debut con el primer equipo|Gran actuación",
+    "kind": "Debut con el primer equipo",
+    "count": 2,
+    "ageGroup": "muy_joven",
+    "status": "Debut"
+   },
+   "summary": "Debut con el primer equipo + Gran actuación: Oleg Markov",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-17T00:08:43.895594+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-40f6efb53e",
+    "msg-408bcaf916"
+   ],
+   "impactInAnswers": true
+  },
+  {
+   "id": "ev-e39c52ef83",
+   "type": "rumor",
+   "typeLabel": "Rumor sobre un jugador",
+   "fields": {
+    "player": "210870",
+    "playerName": "G. Zhukov",
+    "kind": "Quiere salir",
+    "club": ""
+   },
+   "summary": "Rumor sobre G. Zhukov: quiere salir",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-16T22:22:31.782090+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-5abd9d6d14"
+   ],
+   "impactInAnswers": false
+  },
+  {
+   "id": "ev-805ca164c2",
+   "type": "big_result",
+   "typeLabel": "Goleada o remontada",
+   "fields": {
+    "kind": "Goleada a favor",
+    "rival": "FC Tom Tomsk",
+    "score": "1-4"
+   },
+   "summary": "Goleada a favor ante FC Tom Tomsk 1-4",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-16T22:22:11.748759+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-370dc35870",
+    "msg-4cb8d79a72"
+   ],
+   "impactInAnswers": true
+  },
+  {
+   "id": "ev-c2f18395a2",
+   "type": "youth_debut",
+   "typeLabel": "Debut o brillo de un jugador",
+   "fields": {
+    "player": "232432",
+    "playerName": "L. Jović",
+    "kinds": "Gran actuación|Hombre del partido",
+    "kind": "Gran actuación",
+    "count": 2,
+    "ageGroup": "joven",
+    "status": "Revulsivo"
+   },
+   "summary": "Gran actuación + Hombre del partido: L. Jović",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-16T22:21:30.265633+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-e4142ec0c1",
+    "msg-b1d021f68c"
+   ],
+   "impactInAnswers": true
+  },
+  {
    "id": "ev-d24180f45d",
    "type": "youth_debut",
    "typeLabel": "Debut o brillo de un jugador",
@@ -10406,6 +12906,294 @@
   }
  ],
  "promises": [
+  {
+   "id": "pr-230fa34a6c",
+   "kind": "minutes",
+   "text": "Dar continuidad a Oleg Markov",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "youth-94c3763204",
+    "name": "Oleg Markov"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": 4,
+     "label": "Vestuario +4",
+     "tone": "up"
+    },
+    {
+     "t": "meter",
+     "m": "fans",
+     "d": 3,
+     "label": "Afición +3",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -6,
+     "label": "Vestuario -6",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-17T00:10:24.938647+00:00",
+   "source": {
+    "message": "msg-408bcaf916",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer"
+  },
+  {
+   "id": "pr-568d217f3d",
+   "kind": "minutes",
+   "text": "Dar minutos a Oleg Markov",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "youth-94c3763204",
+    "name": "Oleg Markov"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": 4,
+     "label": "Vestuario +4",
+     "tone": "up"
+    },
+    {
+     "t": "meter",
+     "m": "fans",
+     "d": 3,
+     "label": "Afición +3",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -5,
+     "label": "Vestuario -5",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "cancelled",
+   "createdAt": "2026-12-17T00:10:18.285320+00:00",
+   "source": {
+    "message": "msg-40f6efb53e",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer",
+   "resolvedAt": "2026-12-17T00:18:16.932995+00:00",
+   "note": "Cancelada por el jugador (sin premio ni castigo)"
+  },
+  {
+   "id": "pr-c1250dd60d",
+   "kind": "loan",
+   "text": "Ceder a Artem Kravchuk",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "youth-05124c3adf",
+    "name": "Artem Kravchuk"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": 2,
+     "label": "Junta +2",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -2,
+     "label": "Vestuario -2",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-16T23:27:12.950230+00:00",
+   "source": {
+    "message": "msg-672e54dd38",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer"
+  },
+  {
+   "id": "pr-6d94331742",
+   "kind": "minutes",
+   "text": "Dar minutos a Oleg Markov",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "youth-94c3763204",
+    "name": "Oleg Markov"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": 3,
+     "label": "Vestuario +3",
+     "tone": "up"
+    },
+    {
+     "t": "meter",
+     "m": "fans",
+     "d": 3,
+     "label": "Afición +3",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -4,
+     "label": "Vestuario -4",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-16T23:26:54.871578+00:00",
+   "source": {
+    "message": "msg-1650ea5df1",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer"
+  },
+  {
+   "id": "pr-c7ade08a6b",
+   "kind": "sell",
+   "text": "Vender a G. Zhukov",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "210870",
+    "name": "G. Zhukov"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": 3,
+     "label": "Junta +3",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -3,
+     "label": "Vestuario -3",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-16T22:23:06.449125+00:00",
+   "source": {
+    "message": "msg-5abd9d6d14",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer"
+  },
+  {
+   "id": "pr-272c840bd5",
+   "kind": "minutes",
+   "text": "Dar minutos a L. Jović",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "232432",
+    "name": "L. Jović"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": 4,
+     "label": "Vestuario +4",
+     "tone": "up"
+    },
+    {
+     "t": "meter",
+     "m": "fans",
+     "d": 2,
+     "label": "Afición +2",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -5,
+     "label": "Vestuario -5",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-16T22:22:50.384235+00:00",
+   "source": {
+    "message": "msg-e4142ec0c1",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer"
+  },
   {
    "id": "pr-6ba06b68a4",
    "kind": "minutes",
@@ -11164,6 +13952,139 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-17T00:55:36.468330+00:00",
+   "text": "Capitán · El vestuario tras la salida de C. Lungu: «Página pasada. El que se lo gane, jugará.» (Vestuario -3, Junta +2)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T00:54:59.126384+00:00",
+   "text": "Afición · La grada pregunta por C. Lungu: «Era una oferta que no se podía rechazar. El club tenía que aceptarla.» (Afición -4 (ya estaba muy alto: cuesta más), Junta +4)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T00:33:25.292398+00:00",
+   "text": "Prensa · Cierre de operaciones menores (verano): «Son apuestas: jugadores con hambre que pueden darnos mucho.» (Afición +1, Vestuario +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T00:18:16.933052+00:00",
+   "text": "Promesa cancelada: Dar minutos a Oleg Markov (sin premio ni castigo)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "promise"
+  },
+  {
+   "at": "2026-12-17T00:10:24.938696+00:00",
+   "text": "Agente · El entorno de Oleg Markov: «Darle continuidad tras el debut» (Vestuario +1 (ya estaba muy alto: cuesta más), Afición +1, Promesa abierta: Dar continuidad a Oleg Markov)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T00:10:18.285644+00:00",
+   "text": "Afición · Oleg Markov deslumbra a la grada: ««Oleg Markov tendrá minutos»» (Junta -5, Afición +3 (ya estaba muy alto: cuesta más), Vestuario +1, Promesa abierta: Dar minutos a Oleg Markov)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T00:08:43.895838+00:00",
+   "text": "Suceso: Debut con el primer equipo + Gran actuación: Oleg Markov",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-16T23:27:12.950305+00:00",
+   "text": "Capitán · Artem Kravchuk sube al primer equipo: «Lo mejor para Artem Kravchuk quizá sea una cesión. Lo decidiremos pronto.» (Vestuario -3, Junta +1, Promesa abierta: Ceder a Artem Kravchuk)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-16T23:26:54.871629+00:00",
+   "text": "Capitán · Oleg Markov sube al primer equipo: «El chaval está preparado. Le daré partidos para que demuestre lo que vale.» (Afición +1 (ya estaba muy alto: cuesta más), Promesa abierta: Dar minutos a Oleg Markov)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-16T23:26:42.351794+00:00",
+   "text": "Prensa · Cierre de operaciones menores (verano): «Confío en estos chicos. Pueden sorprender a más de uno.» (Afición +1, Vestuario +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-16T22:34:32.270283+00:00",
+   "text": "Agente · El entorno de L. Jović: «Me interesa quedármelo: hablaré con el SL Benfica de su traspaso» (Vestuario +1, Junta -1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-16T22:27:46.455013+00:00",
+   "text": "Capitán · El vestuario, por las nubes: ««Mañana se vuelve a trabajar como siempre»» (Vestuario -3, Junta +2)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-16T22:23:06.449205+00:00",
+   "text": "Agente · G. Zhukov quiere salir: «Buscarle una salida» (Junta +2, Vestuario -2, Promesa abierta: Vender a G. Zhukov)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-16T22:22:56.944892+00:00",
+   "text": "Prensa · Goleada ante FC Tom Tomsk: ««Un gran día, pero la liga es larga»» (Afición +2 (ya estaba muy alto: cuesta más), Vestuario +3 (ya estaba muy alto: cuesta más), Junta +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-16T22:22:50.384606+00:00",
+   "text": "Afición · L. Jović deslumbra a la grada: ««L. Jović tendrá minutos»» (Junta -4, Afición +5 (ya estaba muy alto: cuesta más), Vestuario +1, Promesa abierta: Dar minutos a L. Jović)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-16T22:22:31.782245+00:00",
+   "text": "Suceso: Rumor sobre G. Zhukov: quiere salir",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-16T22:22:11.748899+00:00",
+   "text": "Suceso: Goleada a favor ante FC Tom Tomsk 1-4",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-16T22:21:30.265894+00:00",
+   "text": "Suceso: Gran actuación + Hombre del partido: L. Jović",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-16T22:20:42.280590+00:00",
+   "text": "Afición · La grada ya no se conforma: «Pedir realismo: «Recuerden de dónde venimos»» (Afición -5 (ya estaba muy alto: cuesta más), Junta +2)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
   {
    "at": "2026-12-15T15:55:58.973559+00:00",
    "text": "Agente · El entorno de Alexei Zharkov: «Darle continuidad tras el debut» (Vestuario +1 (ya estaba muy alto: cuesta más), Afición +1, Promesa abierta: Dar continuidad a Alexei Zharkov)",
@@ -11970,7 +14891,26 @@
   "ev:ev-50e8707d3e:fans",
   "ev:ev-d24180f45d:fans",
   "ev:ev-d24180f45d:agent",
-  "ev:ev-50e8707d3e:agent"
+  "ev:ev-50e8707d3e:agent",
+  "expectroll:fans:2:summer:85",
+  "expect:fans:2:summer",
+  "ev:ev-c2f18395a2:fans",
+  "ev:ev-805ca164c2:press",
+  "ev:ev-e39c52ef83:agent",
+  "ev:ev-c2f18395a2:agent",
+  "ev:ev-805ca164c2:captain",
+  "move:signing:215510:2:summer",
+  "move:signing:235029:2:summer",
+  "move:youth:youth-05124c3adf:2:summer",
+  "move:youth:youth-94c3763204:2:summer",
+  "moves:minor:2:summer:2",
+  "ev:ev-856ca4a511:fans",
+  "ev:ev-856ca4a511:agent",
+  "move:signing:fict-5974a59ab6:2:summer",
+  "move:signing:fict-ac898fc8a9:2:summer",
+  "moves:minor:2:summer:3",
+  "move:sale:209911:2:summer",
+  "mv:68547bcb0568:f0"
  ],
  "seenMids": [
   "6793998424ee",
@@ -11986,7 +14926,14 @@
   "c5757d28d96c",
   "8237243b824a",
   "5d2e81485112",
-  "5359b5f4a2a8"
+  "5359b5f4a2a8",
+  "6c93a057a663",
+  "0d1e2a9661e0",
+  "9bd212e35af6",
+  "147019a7d759",
+  "c63da41830f2",
+  "54db2c6d6a50",
+  "68547bcb0568"
  ],
  "snapshot": {
   "209911": {
@@ -12082,7 +15029,7 @@
   "222510": {
    "name": "I. Pomazun",
    "overall": 67,
-   "role": "Importante",
+   "role": "Rotación",
    "value": 825000,
    "age": 21,
    "potential": 72,
@@ -12112,7 +15059,7 @@
   "210870": {
    "name": "G. Zhukov",
    "overall": 74,
-   "role": "Rotación",
+   "role": "Importante",
    "value": 4100000,
    "age": 23,
    "potential": 77,
@@ -12233,10 +15180,10 @@
    "name": "Alexei Zharkov",
    "overall": 67,
    "role": "Promesa",
-   "value": 1500000,
+   "value": 2200000,
    "age": 17,
    "potential": 87,
-   "positions": "LW",
+   "positions": "LW, RM",
    "wage": 500
   },
   "youth-cbea29fae9": {
@@ -12258,6 +15205,66 @@
    "potential": 75,
    "positions": "CB, RB",
    "wage": 10000
+  },
+  "215510": {
+   "name": "A. Gasilin",
+   "overall": 69,
+   "role": "Importante",
+   "value": 1400000,
+   "age": 22,
+   "potential": 76,
+   "positions": "ST, LM",
+   "wage": 30000
+  },
+  "235029": {
+   "name": "F. Chalov",
+   "overall": 66,
+   "role": "Rotación",
+   "value": 925000,
+   "age": 20,
+   "potential": 74,
+   "positions": "ST",
+   "wage": 15000
+  },
+  "youth-94c3763204": {
+   "name": "Oleg Markov",
+   "overall": 69,
+   "role": "Promesa",
+   "value": 1300000,
+   "age": 16,
+   "potential": 80,
+   "positions": "GK",
+   "wage": 500
+  },
+  "youth-05124c3adf": {
+   "name": "Artem Kravchuk",
+   "overall": 64,
+   "role": "Promesa",
+   "value": 1100000,
+   "age": 17,
+   "potential": 88,
+   "positions": "LW",
+   "wage": 500
+  },
+  "fict-ac898fc8a9": {
+   "name": "Georgiy Makhatadze",
+   "overall": 64,
+   "role": "Rotación",
+   "value": 1270880,
+   "age": 20,
+   "potential": 75,
+   "positions": "CDM",
+   "wage": 8000
+  },
+  "fict-5974a59ab6": {
+   "name": "Andrey Mogilevets",
+   "overall": 66,
+   "role": "Promesa",
+   "value": 2015520,
+   "age": 20,
+   "potential": 82,
+   "positions": "CB",
+   "wage": 8000
   }
  },
  "riskSnapshot": {
@@ -12275,12 +15282,15 @@
   },
   "2": {
    "failing": [
-    "mix-nacional-base-nacional"
+    "rival"
    ],
    "atRisk": [
-    "plantilla"
+    "ventanas",
+    "plantilla",
+    "mix-deuda-masa-salarial",
+    "mix-nacional-base-nacional"
    ],
-   "at": "2026-12-15T15:54:31.212871+00:00"
+   "at": "2026-12-17T10:14:40.665434+00:00"
   }
  },
  "budgetRef": 2260791,
@@ -12389,9 +15399,9 @@
   }
  },
  "profile": {
-  "ambitious": 14,
+  "ambitious": 20,
   "controversial": 6,
-  "calm": 13
+  "calm": 16
  },
  "scheduled": [
   {
@@ -12637,7 +15647,7 @@
    }
   }
  ],
- "updatedAt": "2026-12-15T15:55:58.974252+00:00",
+ "updatedAt": "2026-12-17T10:14:40.666995+00:00",
  "rivals": {
   "clubs": [
    "FC Ufa",
@@ -12699,9 +15709,9 @@
    0
   ],
   "speaker.captain": [
-   3,
-   3,
-   3
+   5,
+   4,
+   4
   ],
   "title.captain.q": [
    0,
@@ -12739,13 +15749,13 @@
    1
   ],
   "speaker.fans": [
-   2,
    3,
-   2
+   3,
+   4
   ],
   "prefix.captain": [
    1,
-   0,
+   1,
    1
   ],
   "title.captain.f0.q.ambitious": [
@@ -12789,10 +15799,10 @@
    1
   ],
   "speaker.press": [
-   1,
-   1,
    2,
-   1
+   2,
+   2,
+   2
   ],
   "position.captain.f0.q.x": [
    0,
@@ -12801,22 +15811,22 @@
   ],
   "move.youth.captain.q": [
    1,
-   0,
+   2,
    1
   ],
   "move.youth.captain.a.minutos": [
    1,
    1,
-   0
+   2
   ],
   "move.youth.captain.a.paciencia": [
-   0,
    1,
-   1
+   1,
+   2
   ],
   "move.youth.captain.a.ceder": [
+   2,
    1,
-   0,
    1
   ],
   "move.signing.press.q": [
@@ -12856,27 +15866,27 @@
   ],
   "move.minor.press.q": [
    1,
-   0,
-   0
+   1,
+   1
   ],
   "move.minor.press.a.equilibrio": [
-   0,
-   0,
+   1,
+   1,
    1
   ],
   "move.minor.press.a.apuestas": [
-   0,
    1,
-   0
+   1,
+   1
   ],
   "move.minor.press.a.cerrado": [
-   0,
    1,
-   0
+   1,
+   1
   ],
   "move.minor.press.qt": [
-   0,
-   0,
+   1,
+   1,
    1
   ],
   "move.signing.press.f0.q.calm": [
@@ -12925,51 +15935,51 @@
    0
   ],
   "speaker.agent": [
-   5
+   8
   ],
   "prefix.agent": [
-   1,
-   1,
+   2,
+   2,
    1
   ],
   "move.sale.fans.q": [
    0,
-   0,
+   1,
    1
   ],
   "move.sale.fans.a.explicar": [
-   0,
+   1,
    1,
    0
   ],
   "move.sale.fans.a.reinvertir": [
-   0,
+   1,
    1,
    0
   ],
   "move.sale.fans.a.silencio": [
    0,
-   0,
+   1,
    1
   ],
   "move.sale.fans.f0.lider": [
    0,
    1,
-   0
+   1
   ],
   "move.sale.fans.f0.pagina": [
    1,
-   0,
+   1,
    0
   ],
   "move.sale.fans.f0.explicar": [
-   0,
+   1,
    1,
    0
   ],
   "move.sale.fans.f0.q.calm": [
    1,
-   0,
+   1,
    0
   ],
   "prefix.press": [
@@ -13017,5 +16027,67 @@
    0,
    0
   ]
+ },
+ "limitStates": {
+  "rule:ventanas:Fichajes en verano": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:presupuesto:Gasto en traspasos": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:jerarquia:Sueldo más alto de un fichaje (€/sem)": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:estrella:Traspaso más caro": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:plantilla:Jugadores en plantilla (mínimo)": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:plantilla:Jugadores en plantilla (máximo)": {
+   "s": "near",
+   "n": 0
+  },
+  "rule:plantilla:Mayores de 30": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:cantera:Sub-21 en plantilla": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:mix-cantera-edad-max:Fichajes de más de 25 años": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:mix-deuda-barato:Fichajes caros": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:mix-deuda-masa-salarial:Masa salarial (€/sem)": {
+   "s": "near",
+   "n": 0
+  },
+  "rule:mix-millonario-sin-ahorro:Gasto neto": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:mix-nacional-extranjeros:Fichajes de fuera": {
+   "s": "ok",
+   "n": 0
+  },
+  "rule:mix-nacional-base-nacional:Jugadores de Russia": {
+   "s": "near",
+   "n": 0
+  },
+  "board:Finanzas:Masa salarial (€/sem)": {
+   "s": "near",
+   "n": 0
+  }
  }
 }

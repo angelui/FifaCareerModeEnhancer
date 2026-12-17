@@ -1,8 +1,9 @@
 import { nextSort, orderRows, paintSortIndicators, SORT_TITLE } from "../ui/table-sort.js";
 import { fetchPlayerSearch, fetchSquadEditor, postSquadEditor } from "../api.js";
-import { escapeHtml, ratingBadge, ratingClass, positionLine, positionTags } from "../ui.js";
+import { escapeHtml, ratingBadge, ratingClass, positionTags } from "../ui.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { formatMoney, renderSectionShell, renderStatus } from "./section-shell.js";
+import { bindSquadInfo, renderSquadInfoBody } from "./squad-info.js";
 import { renderRiskList } from "./game-context.js";
 import { getCheckpointDraft, setCheckpointDraft } from "../career-prefs.js";
 import { openEventDialog } from "../ui/event-dialog.js";
@@ -16,10 +17,10 @@ import {
 
 export async function renderSquadEditor({ career, params }) {
   // ?tab=season abre directamente «Temporada y ventanas» (enlaces de la ruta de la temporada).
-  activeEditorTab = EDITOR_TABS.some((t) => t.id === params?.tab) ? params.tab : "squad";
+  activeEditorTab = EDITOR_TABS.some((t) => t.id === params?.tab) ? params.tab : "plantilla"; // ?tab=squad (antiguo) = Plantilla
   return renderSectionShell({
     career,
-    title: "Editor de plantilla",
+    title: "Editor de plantilla y ventana",
     description:
       "Ajusta tu plantilla a lo que pasa en tu partida: altas, bajas, medias, sueldos, contratos, presupuesto y cambio de temporada. Solo afecta a esta partida guardada; la base de datos no se toca.",
     // Sucesos del FIFA que la app no ve (copa, derbis, lesiones…): van a la Bandeja del despacho.
@@ -128,15 +129,40 @@ function liveWageTotal(root, view) {
 
 function wageBillHtml(view, total) {
   const wage = view.wageBill ?? {};
-  const limit = wage.limit != null ? Number(wage.limit) : null;
   const pending = total !== Number(wage.total ?? total);
-  const margin = limit != null ? limit - total : null;
-  const cls = limit == null ? "" : margin < 0 ? "kpi-bad" : margin <= limit * 0.1 ? "kpi-warn" : "";
+  // Todos los límites (regla y junta), del más estricto al menos estricto.
+  const base = Array.isArray(wage.limits) && wage.limits.length
+    ? wage.limits
+    : wage.limit != null
+      ? [{ source: wage.limitSource ?? "Límite", limit: Number(wage.limit), kind: "" }]
+      : [];
+  // Margen y color se calculan con el total actual (también mientras se edita sin guardar).
+  const limits = base.map((l) => ({ ...l, margin: Number(l.limit) - total }));
+  const stateOf = (l) => (l.margin < 0 ? "over" : l.margin <= Number(l.limit) * 0.1 ? "near" : "ok");
+  // Semáforo: verde holgado, amarillo cerca del límite, rojo si se pasa.
+  const SEM = { ok: "#3ee38f", near: "#ffb547", over: "#ff6b6b" };
+  const worst = limits.reduce((acc, l) => {
+    const st = stateOf(l);
+    return st === "over" || (st === "near" && acc !== "over") ? st : acc;
+  }, "ok");
+  const cls = !limits.length ? "" : worst === "over" ? "kpi-bad" : worst === "near" ? "kpi-warn" : "";
+  const semColor = SEM[worst] ?? "";
+  const lines = limits.length
+    ? limits
+        .map((l) => {
+          const st = stateOf(l);
+          const color = SEM[st];
+          const verb = l.margin >= 0 ? "Te quedan" : "Te pasas en";
+          const label = l.kind === "rule" ? "Regla" : l.kind === "board" ? "Junta" : "Límite";
+          return `<li><strong>${escapeHtml(label)}: <span style="color:${color}">${formatMoney(l.limit)}/sem</span></strong> · ${verb} <span style="color:${color}">${formatMoney(Math.abs(l.margin))}/sem</span><br><small>${escapeHtml(l.source ?? "")}</small></li>`;
+        })
+        .join("")
+    : "";
   return `
     <div class="kpi ${cls}"><span class="kpi-label">Masa salarial total</span><span class="kpi-value">${formatMoney(total)}<small>/sem</small></span>
       <span class="kpi-sub">${escapeHtml(pending ? `con cambios sin guardar (guardado: ${formatMoney(wage.total)}/sem)` : wage.onLoan ? `incluye ${formatMoney(wage.onLoan)} de cedidos` : "suma de los sueldos de la plantilla")}</span></div>
-    <div class="kpi ${cls}"><span class="kpi-label">Masa salarial máxima permitida</span><span class="kpi-value">${limit != null ? `${formatMoney(limit)}<small>/sem</small>` : "—"}</span>
-      <span class="kpi-sub">${escapeHtml(limit != null ? `${margin >= 0 ? "Te quedan" : "Te pasas en"} ${formatMoney(Math.abs(margin))}/sem · ${wage.limitSource ?? ""}` : "Ninguna regla ni objetivo fija una masa salarial máxima")}</span></div>`;
+    <div class="kpi ${cls}"><span class="kpi-label">Masa salarial máxima permitida</span><span class="kpi-value" style="${semColor ? `color:${semColor}` : ""}">${limits.length ? `${formatMoney(limits[0].limit)}<small>/sem</small>` : "—"}</span>
+      ${lines ? `<ul class="wage-limits" style="list-style:none;margin:0.35rem 0 0;padding:0;font-size:0.85rem">${lines}</ul>` : `<span class="kpi-sub">Ninguna regla ni objetivo fija una masa salarial máxima</span>`}</div>`;
 }
 
 function renderWageAndRisk(view) {
@@ -185,6 +211,7 @@ function renderPending(player) {
         <label class="field"><span>Tipo</span><select class="form-control" id="ed-add-kind">${ADD_KINDS.map((k) => `<option value="${k.value}">${escapeHtml(k.label)}</option>`).join("")}</select></label>
         <label class="field"><span>Traspaso pagado (€)</span><input class="form-control" type="number" min="0" step="50000" id="ed-add-fee" value="${escapeHtml(String(player.value ?? 0))}" /></label>
         <label class="field"><span>Sueldo (€/semana)</span><input class="form-control" type="number" min="0" step="500" id="ed-add-wage" value="${escapeHtml(String(player.wage ?? 0))}" /></label>
+        <label class="field"><span>Años de contrato</span><input class="form-control" type="number" min="1" max="6" id="ed-add-years" value="3" /></label>
         <label class="field"><span>Rol en el equipo</span>${roleSelect(`class="form-control" id="ed-add-role"`)}</label>
       </div>
       <label class="check-inline"><input type="checkbox" id="ed-add-budget" checked /> Descontar el traspaso del presupuesto de fichajes y el sueldo del salario disponible</label>
@@ -247,7 +274,7 @@ function renderPlayerRows(view) {
           <strong>${escapeHtml(p.name)}</strong>${p.onLoan ? `<span class="ed-tag ed-tag-onloan">Cedido</span>` : ""}${p.fromAcademy ? `<span class="ed-tag ed-tag-youth">Cantera</span>` : ""}${statusTag(status)}
           <span class="table-sub">${escapeHtml(p.nationality || "")}${p.onLoan ? ` · cedido por ${escapeHtml(p.joinedFrom || "?")}${Number(p.loanSeasonsLeft) > 1 ? ` (${escapeHtml(String(p.loanSeasonsLeft))} temporadas)` : ""}` : p.joinedFrom ? ` · llegó de ${escapeHtml(p.joinedFrom)}` : ""}</span>
         </td>
-        <td><input class="ed-input ed-pos pos-${positionLine(String(p.positions || "").split(",")[0]) || "none"}" data-field="positions" value="${escapeHtml(p.positions || "")}" aria-label="Posiciones" /></td>
+        <td class="ed-pos-cell"><span class="ed-pos-view" data-pos-view tabindex="0" role="button" title="Clic para editar las posiciones (separadas por comas)">${positionTags(p.positions)}</span><input class="ed-input ed-pos" hidden data-field="positions" value="${escapeHtml(p.positions || "")}" aria-label="Posiciones" /></td>
         ${FIELDS.map(
           (f) => `<td><input class="ed-input ${f.key === "value" || f.key === "wage" ? "ed-money" : "ed-num"}${f.key === "contract" && ends ? " ed-warn" : ""}${f.key === "overall" ? ` ed-ovr ${ratingClass(p.overall)}` : f.key === "potential" ? ` ed-ovr ed-pot ${ratingClass(p.potential)}` : ""}" type="number" data-field="${f.key}" value="${escapeHtml(String(p[f.key] ?? ""))}" min="${f.min}" ${f.max ? `max="${f.max}"` : ""} step="${f.step}" aria-label="${escapeHtml(f.label)}" />${f.key === "value" || f.key === "wage" ? moneyHint(p[f.key], f.key === "wage") : ""}${f.key === "value" ? sellPrice(view, p) : ""}</td>`,
         ).join("")}
@@ -350,10 +377,13 @@ function renderCheckpointForm(view) {
                  <label class="check-inline"><input type="checkbox" id="ed-cp-use-table" ${preset?.useTable ? "checked" : ""} /> Guardar la clasificación</label>
                  <ol class="ed-standings" id="ed-standings">${table
                    .map(
-                     (row) => `<li data-club="${escapeHtml(row.club)}" class="${row.club.toLowerCase() === mine ? "is-mine" : ""}">
-                       <span class="ed-st-pos"></span><span class="ed-st-name">${escapeHtml(row.club)}</span>
-                       <button type="button" class="btn btn-ghost btn-xs" data-move="-1" aria-label="Subir">↑</button>
-                       <button type="button" class="btn btn-ghost btn-xs" data-move="1" aria-label="Bajar">↓</button>
+                     (row, i) => `<li data-club="${escapeHtml(row.club)}" class="${row.club.toLowerCase() === mine ? "is-mine" : ""}">
+                       <span class="ed-st-grip" draggable="true" title="Arrastra para cambiar su posición" aria-label="Arrastrar ${escapeHtml(row.club)}">⠿</span>
+                       <span class="ed-st-pos">${i + 1}.</span><span class="ed-st-name">${escapeHtml(row.club)}</span>
+                       <span class="ed-st-move">
+                         <button type="button" class="btn btn-ghost btn-xs" data-move="-1" aria-label="Subir">↑</button>
+                         <button type="button" class="btn btn-ghost btn-xs" data-move="1" aria-label="Bajar">↓</button>
+                       </span>
                      </li>`,
                    )
                    .join("")}</ol>`
@@ -414,7 +444,7 @@ function renderWinterBlock(view) {
       <label class="ed-switch">
         <input type="checkbox" id="ed-winter-auto" />
         <span class="ed-switch-track" aria-hidden="true"></span>
-        <span><strong>Progresión automática</strong> <span class="muted small">media temporada de progresión: verás la media y el valor nuevos de cada jugador y podrás cambiarlos antes de abrir el invierno</span></span>
+        <span><strong>Progresión automática</strong> <span class="muted small">media temporada de progresión (plantilla y Cantera): verás la media y el valor nuevos de cada jugador y podrás cambiarlos antes de abrir el invierno</span></span>
       </label>
       <div id="ed-winter-preview"></div>
       <fieldset class="ed-board" id="ed-winter-manual-modes">
@@ -430,23 +460,26 @@ function renderWinterBlock(view) {
 // Tarjeta de la progresión automática ya aplicada: se queda con el invierno abierto.
 function renderWinterProgression(last) {
   if (!last || last.mode !== "auto" || !Array.isArray(last.progression)) return "";
-  const rows = last.progression;
+  const rows = [
+    ...last.progression,
+    ...(last.academyProgression ?? []).map((r) => ({ ...r, academy: true })),
+  ];
   const body = rows.length
     ? `<div class="table-wrap ed-wp-wrap"><table class="data-table ed-wp-table">
         <thead><tr><th>Jugador</th><th>MED antes</th><th>MED ahora</th><th>Valor antes</th><th>Valor ahora</th></tr></thead>
         <tbody>${rows
           .map((r) => {
             const diff = r.to - r.from;
-            return `<tr><td><strong>${escapeHtml(r.name)}</strong><span class="table-sub">${positionTags(r.positions)} · ${escapeHtml(String(r.age ?? ""))} años</span></td>
+            return `<tr><td><strong>${escapeHtml(r.name)}</strong>${r.academy ? ` <span class="ed-tag ed-tag-youth">Cantera</span>` : ""}<span class="table-sub">${positionTags(r.positions)} · ${escapeHtml(String(r.age ?? ""))} años</span></td>
               <td>${ratingBadge(r.from)}</td>
               <td>${ratingBadge(r.to)} <span class="ed-wp-diff ${diff > 0 ? "is-up" : diff < 0 ? "is-down" : ""}">${diff > 0 ? `+${diff}` : diff < 0 ? diff : "="}</span></td>
-              <td>${escapeHtml(formatMoney(r.valueFrom))}</td><td>${escapeHtml(formatMoney(r.valueTo))}</td></tr>`;
+              ${r.academy ? `<td class="muted small">—</td><td class="muted small">—</td>` : `<td>${escapeHtml(formatMoney(r.valueFrom))}</td><td>${escapeHtml(formatMoney(r.valueTo))}</td>`}</tr>`;
           })
           .join("")}</tbody></table></div>`
     : `<p class="muted small">La progresión automática no cambió ninguna media.</p>`;
   return `<div class="ed-winter ed-winter-done">
       <h3>Progresión automática de invierno</h3>
-      <p class="muted small">Media temporada de progresión aplicada al abrir el invierno${last.edited ? `, con ${last.edited} ${last.edited === 1 ? "valor corregido" : "valores corregidos"} a mano` : ""}. Al pasar de temporada solo se aplica la otra mitad.</p>
+      <p class="muted small">Media temporada de progresión aplicada al abrir el invierno${last.edited ? `, con ${last.edited} ${last.edited === 1 ? "valor corregido" : "valores corregidos"} a mano` : ""}. Incluye a los juveniles de la Cantera. Al pasar de temporada solo se aplica la otra mitad.</p>
       ${body}
     </div>`;
 }
@@ -463,11 +496,13 @@ function renderWinterPreview(rows) {
           .map((r) => {
             const diff = r.newOverall - r.overall;
             return `<tr data-wp="${escapeHtml(r.id)}">
-              <td><strong>${escapeHtml(r.name)}</strong><span class="table-sub">${positionTags(r.positions)} · ${escapeHtml(String(r.age ?? ""))} años</span></td>
+              <td><strong>${escapeHtml(r.name)}</strong>${r.academy ? ` <span class="ed-tag ed-tag-youth">Cantera</span>` : ""}<span class="table-sub">${positionTags(r.positions)} · ${escapeHtml(String(r.age ?? ""))} años</span></td>
               <td>${ratingBadge(r.overall)}</td>
               <td><input class="ed-input ed-num" type="number" min="1" max="99" data-wp-ovr value="${escapeHtml(String(r.newOverall))}" data-auto="${escapeHtml(String(r.newOverall))}" /> <span class="ed-wp-diff ${diff > 0 ? "is-up" : diff < 0 ? "is-down" : ""}">${diff > 0 ? `+${diff}` : diff < 0 ? diff : "="}</span></td>
-              <td>${escapeHtml(formatMoney(r.value))}</td>
-              <td><input class="ed-input ed-money" type="number" min="0" step="50000" data-wp-value value="${escapeHtml(String(r.newValue))}" data-auto="${escapeHtml(String(r.newValue))}" /></td>
+              ${r.academy
+                ? `<td class="muted small">—</td><td class="muted small">—</td>`
+                : `<td>${escapeHtml(formatMoney(r.value))}</td>
+              <td><input class="ed-input ed-money" type="number" min="0" step="50000" data-wp-value value="${escapeHtml(String(r.newValue))}" data-auto="${escapeHtml(String(r.newValue))}" /></td>`}
             </tr>`;
           })
           .join("")}</tbody>
@@ -562,12 +597,15 @@ function topNationality(view) {
 // mercado de invierno y paso de temporada) e «Info general» (datos, reglas, retos y
 // presupuesto). Se recuerda la última al repintar.
 const EDITOR_TABS = [
-  { id: "squad", label: "Plantilla" },
+  { id: "plantilla", label: "Plantilla" },
   { id: "season", label: "Temporada y ventanas" },
   { id: "info", label: "Info general y presupuesto" },
 ];
 // Al abrir el Editor se empieza siempre por «Plantilla».
-let activeEditorTab = "squad";
+let activeEditorTab = "plantilla";
+// Página Plantilla incrustada (se conserva entre repintados del Editor).
+let infoHost = null;
+let lastSquadHtml = "";
 
 function tabBar() {
   return `<nav class="subtabs ed-tabs" role="tablist">${EDITOR_TABS.map(
@@ -590,35 +628,9 @@ function showEditorTab(root, id) {
 function paint(root, view, flash = "") {
   const budget = view.budget ?? {};
   const custom = view.customBudget ?? {};
-  root.innerHTML = `
-    ${flash ? `<div class="ed-flash">${flash}</div>` : ""}
-    ${tabBar()}
-    <div class="ed-pane" data-ed-pane="info" ${activeEditorTab === "info" ? "" : "hidden"}>
-    ${renderRulesBanner(view)}
-    <section class="kpi-row">
-      ${kpi("Temporada", escapeHtml(view.season), view.seasonOffset ? `${view.seasonOffset} avanzada(s) en esta partida` : "inicial")}
-      ${kpi("Media once ideal", escapeHtml(String(view.best11 ?? "—")), `${(view.players ?? []).length} jugadores`)}
-      ${kpi("Presupuesto fichajes", formatMoney(budget.maxTransfer), custom.maxTransfer != null ? "fijado por ti" : "calculado")}
-      ${kpi("Salario disponible", formatMoney(budget.maxWage), custom.maxWage != null ? "/semana · fijado por ti" : "/semana · calculado")}
-      ${windowKpi(view)}
-    </section>
-    ${renderWageAndRisk(view)}
-
-      <section class="card">
-        <header class="card-head"><h2>Presupuesto y sueldos</h2></header>
-        <p class="muted small">Pon lo que te marca el juego. Lo usan el Mercado, las Reglas, la Junta y la IA. Al fichar se resta el traspaso del presupuesto de fichajes y el sueldo del salario disponible; al vender, ceder o dejar salir a alguien, su sueldo se suma al salario disponible.</p>
-        <div class="ed-budget">
-          <label class="field"><span>Presupuesto de fichajes (€)</span><input class="form-control" type="number" id="ed-transfer" min="0" step="100000" value="${escapeHtml(String(budget.maxTransfer ?? ""))}" /></label>
-          <label class="field"><span>Salario disponible (€/semana)</span><input class="form-control" type="number" id="ed-wage" min="0" step="500" value="${escapeHtml(String(budget.maxWage ?? ""))}" /></label>
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn btn-primary" id="ed-budget-save">Guardar presupuesto</button>
-        </div>
-      </section>
-    ${renderLogCard(view)}
-    </div>
-
-    <div class="ed-pane" data-ed-pane="squad" ${activeEditorTab === "squad" ? "" : "hidden"}>
+  // «Editor de plantilla»: primera subsección dentro de Plantilla.
+  const squadHtml = `
+    <div class="ed-squad-sub">
     <div class="ed-top-grid">
       <section class="card">
         <header class="card-head"><h2>Añadir jugador</h2></header>
@@ -629,21 +641,24 @@ function paint(root, view, flash = "") {
         </div>
         <div id="ed-pending-slot"></div>
         <details class="ed-youth">
-          <summary>Subir un canterano creado por el juego</summary>
-          <p class="muted small">Los juveniles que genera tu ojeador de cantera no están en la base de datos: dalos de alta aquí con los datos que ves en el juego.</p>
+          <summary>Añadir traspaso de jugador ficticio</summary>
+          <p class="muted small">Para un jugador que no está en la base de datos (creado por el juego o inventado): dalo de alta con los datos del traspaso. Se apunta en el diario de fichajes y descuenta el traspaso y el sueldo si lo marcas.</p>
           <div class="ed-youth-grid">
             <label class="field ed-youth-name"><span>Nombre</span><input class="form-control" id="ed-y-name" placeholder="Ej.: Pablo Gómez" /></label>
             ${renderPositionPicker("ed-y-pos")}
-            <label class="field"><span>Edad</span><input class="form-control" type="number" id="ed-y-age" min="14" max="25" value="17" /></label>
-            <label class="field"><span>Media</span><input class="form-control" type="number" id="ed-y-ovr" min="1" max="99" value="55" /></label>
-            <label class="field"><span>Potencial</span><input class="form-control" type="number" id="ed-y-pot" min="1" max="99" value="75" /></label>
+            <label class="field"><span>Edad</span><input class="form-control" type="number" id="ed-y-age" min="14" max="50" value="22" /></label>
+            <label class="field"><span>Media</span><input class="form-control" type="number" id="ed-y-ovr" min="1" max="99" value="65" /></label>
+            <label class="field"><span>Potencial</span><input class="form-control" type="number" id="ed-y-pot" min="1" max="99" value="70" /></label>
             ${renderNationalityPicker("ed-y-nat")}
-            <label class="field"><span>Sueldo (€/semana)</span><input class="form-control" type="number" id="ed-y-wage" min="0" step="100" value="500" /></label>
-            <label class="field"><span>Rol en el equipo</span>${roleSelect(`class="form-control" id="ed-y-role"`, "Promesa")}</label>
-            <label class="field"><span>Contrato hasta</span><input class="form-control" type="number" id="ed-y-contract" min="2000" max="2100" value="${escapeHtml(String((parseInt(view.season, 10) || 2016) + 3))}" /></label>
+            <label class="field"><span>Club de origen</span><input class="form-control" id="ed-y-club" placeholder="Opcional" /></label>
+            <label class="field"><span>Tipo</span><select class="form-control" id="ed-y-kind">${ADD_KINDS.map((k) => `<option value="${k.value}">${escapeHtml(k.label)}</option>`).join("")}</select></label>
+            <label class="field"><span>Traspaso pagado (€)</span><input class="form-control" type="number" id="ed-y-fee" min="0" step="50000" value="0" /></label>
+            <label class="field"><span>Sueldo (€/semana)</span><input class="form-control" type="number" id="ed-y-wage" min="0" step="500" value="5000" /></label>
+            <label class="field"><span>Años de contrato</span><input class="form-control" type="number" id="ed-y-years" min="1" max="6" value="3" /></label>
+            <label class="field"><span>Rol en el equipo</span>${roleSelect(`class="form-control" id="ed-y-role"`, "")}</label>
           </div>
-          <label class="check-inline"><input type="checkbox" id="ed-y-budget" checked /> Restar su sueldo del salario disponible</label>
-          <div class="form-actions"><button type="button" class="btn btn-primary" id="ed-y-add">Subir al primer equipo</button></div>
+          <label class="check-inline"><input type="checkbox" id="ed-y-budget" checked /> Descontar el traspaso del presupuesto de fichajes y el sueldo del salario disponible</label>
+          <div class="form-actions"><button type="button" class="btn btn-primary" id="ed-y-add">Añadir traspaso ficticio</button></div>
         </details>
         ${
           (view.movements?.loanedOut ?? []).length
@@ -666,12 +681,49 @@ function paint(root, view, flash = "") {
         </table>
       </div>
     </section>
+    </div>`;
+  root.innerHTML = `
+    ${flash ? `<div class="ed-flash">${flash}</div>` : ""}
+    ${tabBar()}
+    <div class="ed-pane" data-ed-pane="plantilla" ${activeEditorTab === "plantilla" ? "" : "hidden"}><div id="squad-info-slot"></div></div>
+    <div class="ed-pane" data-ed-pane="info" ${activeEditorTab === "info" ? "" : "hidden"}>
+    ${renderRulesBanner(view)}
+    <section class="kpi-row">
+      ${kpi("Temporada", escapeHtml(view.season), view.seasonOffset ? `${view.seasonOffset} avanzada(s) en esta partida` : "inicial")}
+      ${kpi("Media once ideal", ratingBadge(view.best11, { size: "lg" }), `${(view.players ?? []).length} jugadores`)}
+      ${kpi("Presupuesto fichajes", formatMoney(budget.maxTransfer), custom.maxTransfer != null ? "fijado por ti" : "calculado")}
+      ${kpi("Salario disponible", formatMoney(budget.maxWage), custom.maxWage != null ? "/semana · fijado por ti" : "/semana · calculado")}
+      ${windowKpi(view)}
+    </section>
+    ${renderWageAndRisk(view)}
+
+      <section class="card">
+        <header class="card-head"><h2>Presupuesto y sueldos</h2></header>
+        <p class="muted small">Pon lo que te marca el juego. Lo usan el Mercado, las Reglas, la Junta y la IA. Al fichar se resta el traspaso del presupuesto de fichajes y el sueldo del salario disponible; al vender, ceder o dejar salir a alguien, su sueldo se suma al salario disponible.</p>
+        <div class="ed-budget">
+          <label class="field"><span>Presupuesto de fichajes (€)</span><input class="form-control" type="number" id="ed-transfer" min="0" step="100000" value="${escapeHtml(String(budget.maxTransfer ?? ""))}" /></label>
+          <label class="field"><span>Salario disponible (€/semana)</span><input class="form-control" type="number" id="ed-wage" min="0" step="500" value="${escapeHtml(String(budget.maxWage ?? ""))}" /></label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="ed-budget-save">Guardar presupuesto</button>
+        </div>
+      </section>
+    ${renderLogCard(view)}
     </div>
 
     <div class="ed-pane" data-ed-pane="season" ${activeEditorTab === "season" ? "" : "hidden"}>
     ${renderAdvanceCard(view)}
     ${renderCheckpointHistory(view)}
     </div>`;
+  // La página Plantilla vive fuera del HTML que se repinta, para no perder su estado.
+  if (!infoHost) {
+    infoHost = document.createElement("div");
+    infoHost.id = "squad-info-host";
+  }
+  root.querySelector("#squad-info-slot")?.replaceWith(infoHost);
+  const editorSlot = infoHost.querySelector("#squad-editor-slot");
+  lastSquadHtml = squadHtml;
+  if (editorSlot) editorSlot.innerHTML = squadHtml;
 }
 
 function renderLogCard(view) {
@@ -754,9 +806,40 @@ function numberStandings(root) {
   });
 }
 
+
 export function bindSquadEditor({ career, scope }) {
   const root = document.getElementById("editor-root");
   if (!assertCareerReady(career, root)) return;
+  // Clasificación: arrastrar un club (por su ⠿) para cambiarlo de sitio. Delegado en la raíz, se engancha una vez.
+  let dragLi = null;
+  root.addEventListener("dragstart", (event) => {
+    const grip = event.target.closest?.(".ed-st-grip");
+    if (!grip) return;
+    dragLi = grip.closest("[data-club]");
+    dragLi.classList.add("is-dragging");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", dragLi.getAttribute("data-club") ?? "");
+    event.dataTransfer.setDragImage(dragLi, 12, 12);
+  });
+  root.addEventListener("dragover", (event) => {
+    const over = event.target.closest?.("#ed-standings [data-club]");
+    if (!over || !dragLi || over === dragLi) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    const r = over.getBoundingClientRect();
+    const after = event.clientY > r.top + r.height / 2;
+    const ref = after ? over.nextElementSibling : over;
+    if (ref !== dragLi) over.parentNode.insertBefore(dragLi, ref);
+  });
+  root.addEventListener("dragend", () => {
+    if (!dragLi) return;
+    dragLi.classList.remove("is-dragging");
+    dragLi = null;
+    const use = document.getElementById("ed-cp-use-table");
+    if (use) use.checked = true;
+    numberStandings(root);
+    setCheckpointDraft(career, collectCheckpointDraft(root));
+  });
   document.getElementById("editor-add-event")?.addEventListener("click", () => openEventDialog(career));
   // Bandeja del despacho: reglas «No puedes vender a X» y dinero extra que dura solo este mercado.
   let storyProtected = new Map();
@@ -773,12 +856,41 @@ export function bindSquadEditor({ career, scope }) {
   // Orden de la tabla: null = orden original; se mantiene al guardar cambios.
   let sortKey = null;
   let sortDir = "desc";
+  // Posiciones: se ven como etiquetas (igual que Plantilla y Mercado); clic o Enter para editar el texto.
+  const openPosEditor = (view) => {
+    const input = view.parentElement.querySelector("input.ed-pos");
+    if (!input) return;
+    view.hidden = true;
+    input.hidden = false;
+    input.focus();
+    input.select();
+  };
+  root.addEventListener("click", (event) => {
+    const view = event.target.closest?.("[data-pos-view]");
+    if (view) openPosEditor(view);
+  });
+  root.addEventListener("keydown", (event) => {
+    const view = event.target.closest?.("[data-pos-view]");
+    if (view && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      openPosEditor(view);
+    }
+    const inp = event.target.closest?.("input.ed-pos");
+    if (inp && (event.key === "Enter" || event.key === "Escape")) inp.blur();
+  });
+  root.addEventListener("focusout", (event) => {
+    const inp = event.target.closest?.("input.ed-pos");
+    if (!inp) return;
+    inp.hidden = true;
+    const view = inp.parentElement.querySelector("[data-pos-view]");
+    if (view) view.hidden = false;
+  });
   // Al teclear un valor o un sueldo, la cantidad legible de debajo se actualiza.
   root.addEventListener("input", (event) => {
     const posInput = event.target.closest?.("input.ed-pos");
     if (posInput) {
-      posInput.classList.remove("pos-gk", "pos-def", "pos-mid", "pos-att", "pos-none");
-      posInput.classList.add(`pos-${positionLine(posInput.value.split(",")[0]) || "none"}`);
+      const view = posInput.parentElement.querySelector("[data-pos-view]");
+      if (view) view.innerHTML = positionTags(posInput.value);
     }
     const input = event.target.closest?.("input.ed-money[data-field]");
     const hint = input?.parentElement?.querySelector("[data-money-hint]");
@@ -868,6 +980,13 @@ export function bindSquadEditor({ career, scope }) {
   let youthPos = null;
 
   const bind = () => {
+    if (infoHost && !infoHost.dataset.mounted) {
+      infoHost.dataset.mounted = "1";
+      infoHost.innerHTML = renderSquadInfoBody("squad-info-nav", { editorSlot: true });
+      const slot = infoHost.querySelector("#squad-editor-slot");
+      if (slot) slot.innerHTML = lastSquadHtml;
+      bindSquadInfo({ career, scope }, "squad-info-nav");
+    }
     youthNat?.destroy();
     youthNat = mountNationalityPicker("ed-y-nat", career, { selected: view ? topNationality(view) : "" });
     youthPos = bindPositionPicker(root, "ed-y-pos");
@@ -921,10 +1040,16 @@ export function bindSquadEditor({ career, scope }) {
       const removeBtn = row.querySelector("[data-remove]");
       removeBtn.addEventListener("click", () => {
         const player = (view.players ?? []).find((p) => String(p.id) === id) ?? {};
-        const cell = row.querySelector(".ed-actions");
-        const original = cell.innerHTML;
+        // El formulario va en su propia fila debajo del jugador: así no se amontona en la columna de acciones.
+        if (row.nextElementSibling?.classList.contains("ed-remove-row")) {
+          row.nextElementSibling.remove();
+          return;
+        }
         const starter = isStarter(view, player);
-        cell.innerHTML = renderRemoveForm(player, starter);
+        const cell = document.createElement("tr");
+        cell.className = "ed-remove-row";
+        cell.innerHTML = `<td colspan="${row.cells.length}">${renderRemoveForm(player, starter)}</td>`;
+        row.after(cell);
         const slotBox = cell.querySelector("[data-remove-slot]");
         const kindSel = cell.querySelector("[data-remove-kind]");
         const feeInput = cell.querySelector("[data-remove-fee]");
@@ -934,10 +1059,7 @@ export function bindSquadEditor({ career, scope }) {
           if (feeInput.disabled) feeInput.value = 0;
           else feeInput.value = player.value ?? 0;
         });
-        cell.querySelector("[data-remove-cancel]").addEventListener("click", () => {
-          cell.innerHTML = original;
-          bind();
-        });
+        cell.querySelector("[data-remove-cancel]").addEventListener("click", () => cell.remove());
         cell.querySelector("[data-remove-ok]").addEventListener("click", () => {
           const rule = storyProtected.get(String(id));
           if (rule && !window.confirm(`${rule}.\n\nSi sale ahora rompes la regla de la Bandeja del despacho (Afición −10, Vestuario −6, Junta −3). ¿Seguir?`)) return;
@@ -977,19 +1099,33 @@ export function bindSquadEditor({ career, scope }) {
         toast(escapeHtml(problem), "bad");
         return;
       }
-      const youth = {
+      const kindValue = val("ed-y-kind") || "signing";
+      const twoYears = kindValue === "loan_in_2";
+      const player = {
         name: val("ed-y-name").trim(),
         positions: youthPos.get(),
-        age: Number(val("ed-y-age")) || 17,
-        overall: Number(val("ed-y-ovr")) || 55,
+        age: Number(val("ed-y-age")) || 22,
+        overall: Number(val("ed-y-ovr")) || 60,
         potential: Number(val("ed-y-pot")) || 0,
         nationality: youthNat.get(),
+        club: val("ed-y-club").trim(),
         wage: Number(val("ed-y-wage")) || 0,
-        contract: Number(val("ed-y-contract")) || null,
-        squadRole: val("ed-y-role") || null,
       };
+      const fee = Math.max(0, Number(val("ed-y-fee")) || 0);
       const adjust = document.getElementById("ed-y-budget")?.checked ?? true;
-      run("youth", { youth, adjustBudget: adjust }, () => `${escapeHtml(youth.name)} sube de la cantera al primer equipo.`);
+      run(
+        "fictional",
+        {
+          youth: player,
+          kind: twoYears ? "loan_in" : kindValue,
+          loanSeasons: twoYears ? 2 : kindValue === "loan_in" ? 1 : null,
+          fee,
+          contractYears: Number(val("ed-y-years")) || null,
+          squadRole: val("ed-y-role") || null,
+          adjustBudget: adjust,
+        },
+        () => `${escapeHtml(player.name)} llega a tu plantilla${fee ? ` por ${formatMoney(fee)}${adjust ? " (descontado del presupuesto)" : ""}` : ""}.`,
+      );
     });
 
     document.getElementById("ed-season-review")?.addEventListener("click", async () => {
@@ -1248,6 +1384,7 @@ export function bindSquadEditor({ career, scope }) {
             fee: amount,
             wage,
             squadRole: document.getElementById("ed-add-role")?.value || null,
+            contractYears: Number(document.getElementById("ed-add-years")?.value) || null,
             adjustBudget: adjust,
           },
           () => `${escapeHtml(player.name)} añadido a tu plantilla${amount ? ` por ${formatMoney(amount)}${adjust ? " (descontado del presupuesto)" : ""}` : ""}.`,

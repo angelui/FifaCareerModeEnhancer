@@ -1,4 +1,11 @@
 id,playerName,type,details,fee,wage,season,movementId
+tx-42e2d998da,C. Lungu,exit,Vendido,5.500.000 €,32.500 €,3,68547bcb0568
+tx-c14ccec17d,Georgiy Makhatadze,signing,Llega desde Rubin Kazan,690.000 €,8.000 €,3,54db2c6d6a50
+tx-acba9fb59d,Andrey Mogilevets,signing,Llega desde Rubin Kazan,1.050.000 €,8.000 €,3,c63da41830f2
+tx-5c635ce379,F. Chalov,signing,Llega desde PFC CSKA Moscow,825.000 €,15.000 €,3,147019a7d759
+tx-f5f261c015,Oleg Markov,signing,Sube de la cantera al primer equipo,25.000 €,500 €,3,9bd212e35af6
+tx-d072a0e06f,Artem Kravchuk,signing,Sube de la cantera al primer equipo,25.000 €,500 €,3,0d1e2a9661e0
+tx-47302a018f,A. Gasilin,signing,Llega desde Zenit St. Petersburg,1.300.000 €,30.000 €,3,6c93a057a663
 tx-a47843bf8b,J. Bougouhi,exit,Vendido,725.000 €,9.700 €,3,5359b5f4a2a8
 tx-cf32c101fc,D. Korobov,exit,Vendido,,8.100 €,3,5d2e81485112
 tx-ac9abccbdb,Ramalho,signing,Llega desde Girona FC,1.200.000 €,10.000 €,3,8237243b824a
