@@ -20,6 +20,7 @@ test -e "$DST" && echo "YA EXISTE" || cp -r "$SRC" "$DST"
 Ajusta la identidad de la copia, porque la app usa el nombre de la carpeta y lo que hay dentro:
 - `meta.csv`: `profileId` = `zz_prueba_tema` y `profileName` = «Prueba tema» (solo la fila de datos);
 - `squad.json`: `"profile": "zz_prueba_tema"`;
+- no borres `meta.csv` (el contador de temporada volvería a 1) ni dejes `aur` en él (Setup mostraría la copia con el identificador de la partida real);
 - borra las copias de seguridad que no hagan falta (`story_state.backup-*.json`).
 
 ```bash
@@ -40,7 +41,7 @@ PY
 ## 2. Usarla
 
 - **API**: pasa `profileId: "zz_prueba_tema"` en el body o `?ctx=17|FC Ural Yekaterinburg|zz_prueba_tema`. Comprueba antes de cada POST que el perfil es el de prueba.
-- **Navegador**: en Inicio, elige la partida «Prueba tema». Al acabar, vuelve a dejar elegida la partida real del usuario (se guarda en localStorage `fifa-cm-career`).
+- **Navegador**: en Setup («Cambiar de club»), elige la partida «Prueba tema». Hazlo también para cambios solo visuales: abrir la Bandeja, Inicio o Historia ya escribe en la partida. Al acabar, vuelve a dejar elegida la partida real del usuario (se guarda en localStorage `fifa-cm-career`).
 - **Python directo**: llama a las funciones con `(17, "FC Ural Yekaterinburg", "zz_prueba_tema")`.
 - **Servidor**: si no lo has arrancado tú, no lo pares ni lo reinicies. Puede haber otra sesión trabajando a la vez. Las `lru_cache` de `data.py` solo se limpian reiniciando; si necesitas reiniciar, pregunta.
 - Para repetir una prueba desde cero, borra la copia y vuelve a crearla. No intentes «deshacer» a mano.
@@ -49,14 +50,17 @@ PY
 ## 3. Qué comprobar después de una acción
 
 Repasa la cadena de la acción en `fifa-cm-dev/references/cadenas-de-efectos.md` y mira los archivos de la copia:
-- `squad.json`: `players`, `movements[0]` (`mid`, `budgetFee`, `budgetWage`), `budget`, `seasonOffset`, `window`, `log[0]`;
+- `squad.json`: `players`, `movements[0]` (`mid`, `budgetFee`, `budgetWage`), `budget`, `seasonOffset`, `window`, `reviews`, `shortlistRef`, `log[0]`;
 - `transactions.csv`: el apunte con su `movementId`;
 - `story_state.json`: mensajes nuevos (`key`, `status`), `meters`, `promises`, `processed`;
 - `season_log.json`, `season_path.json`, `season_reviews.json`, `edades_por_periodo.json`;
+- tras la revisión de octubre o marzo: cambian `reviews` y el registro; ventana, medias, `seasonOffset` y `meta.csv` siguen igual;
+- tras guardar y cargar partida: los archivos quedan idénticos a los de la copia y aparece «Antes de la última carga»;
 - en la app: «Actualizar datos» encendido, insignia de la Bandeja, IA «Desactualizada», ruta de la temporada.
 
 ## 4. Al terminar
 
 - Borra la copia si ya no hace falta, o dile al usuario cómo se llama y dónde está para que decida.
+- Si probaste «Guardar partida» o «Cargar partida», borra también `_backups/partidas/17/fc_ural_yekaterinburg/zz_prueba_<tema>/`. No toques `_backups/partidas/…/aur`: son las copias del usuario.
 - `git status -- data/career_saves`: la partida `aur` no debe tener cambios hechos por ti. Si los tiene, avisa al usuario en lugar de revertirlos por tu cuenta.
 - No hagas commit de perfiles `zz_*`.

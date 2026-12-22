@@ -3,11 +3,12 @@
 Carpeta: `data/career_saves/<edición>/<club_slug>/<perfil_slug>/` (`saves.save_dir`, slugs con `_ascii_slug`; p. ej. `17/fc_ural_yekaterinburg/aur`).
 Todo JSON se escribe de forma atómica (`.tmp` → `replace`). Claves nuevas siempre aditivas.
 «Restaurar plantilla original» (`action: "reset"`) solo borra `squad.json`.
+«Guardar partida» (`save_copies.py`) copia todos los archivos sueltos de esta carpeta a `_backups/partidas/<edición>/<club>/<perfil>/<id>/partida/`, con su ficha `info.json`. Las subcarpetas no se copian.
 
 | Archivo | Qué guarda | Escribe | Lee |
 |---|---|---|---|
 | `meta.csv` | profileId, profileName, team, season (contador desde 1), updatedAt. Sin él, el perfil no sale en los listados | `saves.save_state` (POST career-saves/state, `_record_transaction`, `_bump_saved_season`, season_close «own») | saves, setup, ai_jobs (huella) |
-| `objectives.csv` | Tus objetivos (id, text, done, season, gold) | saves; season_close (`own` → done) | Objetivos, season_close, season_review |
+| `objectives.csv` | Tus objetivos (id, text, done, season, gold; opcionales `source`, `category`) | saves; season_close (`own` → done); `season_goals` al pasar de temporada | Objetivos, season_close, season_review |
 | `matches.csv` | Partidos (heredado) | saves | game_context, chat |
 | `transactions.csv` | Diario de fichajes: id, playerName, type, details, fee, wage, season, movementId | `_record_transaction`, POST career-saves/state | Plantilla › Diario, game_context |
 | `squad.json` | Plantilla editada y estado de temporada (detalle abajo) | `overlay.store` (Editor), `inbox._apply_budget` y `_overlay_budget_add` | casi todo el backend vía overlay |
@@ -36,7 +37,8 @@ Todo JSON se escribe de forma atómica (`.tmp` → `replace`). Claves nuevas sie
 - Referencias: `seasonStart` (de `stories.snapshot`, base de objetivos de la junta, masa salarial y retos), `winterStart`.
 - `released` (ids que ya no están en ningún club), `loanedOut` (jugadores cedidos fuera).
 - `movements`: `[{mid, season, window, kind, id, name, fee, wage, extraSlot, budgetFee, budgetWage, verdict, estimatedFee}]`, el más reciente primero. `kind` puede ser signing, loan_in, free_in, sale, exit, release, loan_out o youth.
-- `manualExtraSlots` (`{"0": n, "0w": n}`), `marketEvolution` (False = desactivado), `academy`.
+- `manualExtraSlots` (`{"0": n, "0w": n}`), `marketEvolution` (False = desactivado), `autoProgression` (False = medias a mano), `academy`.
+- `reviews` (`{"offset:oct|mar": {at, refreshedAt, runs, arrivals, departures, shortlistChanges, risk}}`) y `shortlistRef` (`{label, at, players}`: foto de la preselección antes de cada cambio de mercado).
 - `lastAdvance`, `lastWinter`, `log` (máx. 200).
 
 ## story_state.json (Bandeja)

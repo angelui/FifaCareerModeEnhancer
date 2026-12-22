@@ -10,7 +10,7 @@ App offline que acompaña el modo carrera de FIFA 15-22. El jugador juega en su 
 Skills hermanas (cárgalas cuando toque):
 - `bandeja-mensajes`: mensajes, sucesos, promesas y voces de la Bandeja (`inbox.py`, `event_voices.py`).
 - `nueva-regla-o-reto`: reglas de dificultad, retos de historia y objetivos de la junta.
-- `ui-kit`: componentes y estilos compartidos del frontend.
+- `ui-kit`: componentes y estilos compartidos del frontend, y normas para rediseñar.
 - `probar-en-copia`: cómo probar sin tocar la partida real.
 
 Referencias de esta skill (léelas cuando el cambio las toque):
@@ -20,10 +20,11 @@ Referencias de esta skill (léelas cuando el cambio las toque):
 
 ## Arranque y tests
 
+Instalación y descripción de la app en `README.md`; arranque y solución de problemas en `commands.txt`. Actualízalos si cambias cómo se arranca o una sección.
 - Backend (desde la raíz, con `.venv` activado): `uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000`. Al arrancar se prepara el buscador de las ediciones con partidas.
 - Frontend: `cd frontend` y `npm.cmd run dev` → http://localhost:5173 (strictPort, proxy de `/api` a 8000).
 - IA opcional: Ollama con `qwen2.5:3b` (`frontend/public/config/app.json` → `ai.ollamaModel`, o `OLLAMA_MODEL`/`OLLAMA_BASE_URL`). **Todo debe funcionar sin Ollama** (texto de plantilla o evaluación automática).
-- Tests: scripts en `backend/tests/` ejecutables con `python -m backend.tests.test_inbox_rules` (también `test_competitions`, `test_career_story`, `test_checkpoint_moment`; `test_career_story` puede fallar si Ollama está encendido, porque `narrate` usa la IA); valen con pytest. No tocan disco: construyen estados en memoria o sustituyen `inbox.load`/`inbox._store`.
+- Tests: scripts en `backend/tests/` ejecutables con `python -m backend.tests.test_inbox_rules` (también `test_competitions`, `test_career_story`, `test_checkpoint_moment`, `test_season_goals`, `test_market_review`, `test_save_copies`; `test_career_story` puede fallar si Ollama está encendido, porque `narrate` usa la IA); valen con pytest. No tocan las partidas: construyen estados en memoria, sustituyen `inbox.load`/`inbox._store` o usan una carpeta temporal (`test_save_copies`).
 - Para probar con datos reales sigue `probar-en-copia`: **nunca escribas en la partida `aur` del FC Ural** ni en otra partida real.
 
 ## Arquitectura en una pantalla
@@ -33,13 +34,15 @@ Referencias de esta skill (léelas cuando el cambio las toque):
 - Un solo constructor de contexto para narrativas, IA y chat: `game_context.build` (+ `compact` para la IA). Si añades un dato que la IA o el chat deban conocer, añádelo ahí.
 - Regla de la Bandeja: **el motor decide los efectos, la IA solo redacta**.
 - Temporadas: `seasonOffset` (0, 1, 2…) en `squad.json`; año de inicio = `2000 + edición − 1 + offset` (usa `realism.season_start_year(edition)` con el contexto activo o `ages.first_start_year(edition) + offset`; no inventes otra fórmula). Ventana `summer|winter` (`overlay.current_window`). La fase «end» solo existe en la ruta de la temporada (`season_path.json`); la ventana sigue en `winter` hasta pasar de temporada.
+- **Revisión de octubre / marzo** (`action: "review"`, `overlay.run_review`, clave `reviews`): marca de mitad de periodo. No cambia ventana, medias ni contadores y no bloquea movimientos; después solo se avisa «Fuera de ventana: solo agentes libres». Para mostrar el momento de la temporada usa `overlay.moment_label`, no `window`.
+- **Guardar y cargar partida** (`save_copies.py`): copias completas en `_backups/partidas/<ed>/<club>/<perfil>/<id>/`, fuera de git.
 - Hay un segundo contador, `meta.csv season` (empieza en 1), que sube con `_bump_saved_season`. No los mezcles.
 
 ## Lista de comprobación para cualquier cambio
 
-1. **¿Qué archivo de partida toca?** Lee `references/archivos-partida.md`. Las claves nuevas son siempre **aditivas** (`setdefault`, valor por defecto vacío) para que las partidas antiguas sigan valiendo; dilo en CAMBIOS.md.
+1. **¿Qué archivo de partida toca?** Lee `references/archivos-partida.md`. Las claves nuevas son siempre **aditivas** (`setdefault`, valor por defecto vacío) para que las partidas antiguas sigan valiendo; dilo en CAMBIOS.md. Un dato nuevo debe ir en un archivo suelto de la carpeta de la partida (no en una subcarpeta) para entrar en las copias de «Guardar partida»; si un módulo nuevo escribe en segundo plano, añade su `_LOCK` a `save_copies._quiet()`.
 2. **¿Qué cadena de efectos dispara?** Lee `references/cadenas-de-efectos.md` y repasa cada eslabón: presupuesto (`maxTransfer`), salario disponible (`maxWage`), movimiento con `mid`, `budgetFee`/`budgetWage`, apunte en el diario (`transactions.csv` con `movementId`), cupo de la ventana y fichajes extra, reglas y retos en peligro, objetivos de la junta (referencia `seasonStart`), Bandeja (`_inbox_sync_later` o la próxima `inbox.sync`), promesas y reglas temporales, huella de la IA (`ai_jobs.fingerprint`), «Actualizar datos» (`career-data-changed`), ruta de la temporada (hitos automáticos), resumen de cierre y celebración.
-3. **Frontend tras escribir:** cualquier POST que cambie la partida debe acabar en `clearApiMemo()` + `window.dispatchEvent(new CustomEvent("career-data-changed"))` (ya lo hacen `postSquadEditor` y `saveRulesSettings`). Si cambia la Bandeja: `inbox-changed`. Preselección: `shortlist-changed`. Sin esto, «Actualizar datos» no se enciende y las secciones cacheadas siguen viejas.
+3. **Frontend tras escribir:** cualquier POST que cambie la partida debe acabar en `clearApiMemo()` + `window.dispatchEvent(new CustomEvent("career-data-changed"))` (ya lo hacen `postSquadEditor` y `saveRulesSettings`). Si cambia la Bandeja: `inbox-changed`. Preselección: `shortlist-changed`. Una vista abierta que deba refrescarse escucha `career-data-changed` (modelo: `views/squad-info.js`). Sin esto, «Actualizar datos» no se enciende y las secciones cacheadas siguen viejas.
 4. **IA:** si la nueva información debe llegar a la IA, pásala por `game_context` y respeta `genai.STYLE_RULES`; limpia siempre la salida con `genai.clean_text`/`sanitize_result`; ten respaldo sin Ollama.
 5. **Ruta de la temporada:** si la acción completa un hito, añade su `auto` en `season_path.MILESTONES` y el dato en `facts` de `main._season_path_view`.
 6. **Contexto para todo:** si el dato debe verse en Resumen, Contexto de la partida, chat o Historia, revisa `views/summary.js`, `views/game-context.js`, `career_chat.snapshot` y `career_story`.
@@ -71,7 +74,7 @@ Referencias de esta skill (léelas cuando el cambio las toque):
 2. Icono en `ui.js → icons` si hace falta.
 3. `views/<id>.js` con `renderX`/`bindX`, usando `renderSectionShell({career, title, description, panes, defaultPane, navId})` + `bindSectionNav(navId, {onActivate})` + `runSectionLoader(scope, root, task, {message})`.
 4. Registrar en `views/section.js` (`sectionRenderers`, `sectionBinders`); si sustituye a otra, redirección en `MOVED`.
-5. Si debe salir en Resumen, Mapa del club o Ruta: `views/summary.js`, `views/map-menu.js`, `season_path.MILESTONES`.
+5. Si debe salir en Resumen (pestaña del Mapa del club, `#/map?tab=resumen`), Mapa o Ruta: `views/summary.js`, `views/map-menu.js` (`PLACES`, `GLYPHS`), `season_path.MILESTONES`.
 
 ## Textos de la interfaz
 
@@ -90,7 +93,6 @@ Referencias de esta skill (léelas cuando el cambio las toque):
 
 ## Huecos conocidos (no los copies; arréglalos si tocas esa zona)
 
-- `add` en el Editor no lanza `_inbox_sync_later` (sí `remove`, `winter`, `advance`, `checkpoint`): el mensaje del fichaje llega al abrir Bandeja, Inicio o Historia.
 - El alta manual de canterano (`action: "youth"`) no crea movimiento, ni apunte en el diario, ni cobra fee, ni genera mensaje; `academy_promote` sí.
 - `postInbox` y las respuestas de cierre pueden cambiar el presupuesto (squad.json) pero el front no limpia el memo ni enciende «Actualizar datos».
 - (Arreglado) El cierre guardado con `checkpoint` decide su momento con `main._checkpoint_moment`: `winter` solo si la ventana es invierno y el invierno no está cerrado en la ruta; si no, `end`. Si tocas cierres, usa ese helper y no la ventana a pelo.
@@ -98,5 +100,5 @@ Referencias de esta skill (léelas cuando el cambio las toque):
 - El castigo de la junta (`boardMet=False`) fija `maxTransfer` = presupuesto base del juego × (1 − recorte): borra el presupuesto fijado a mano y el dinero de la Bandeja.
 - `budgetRef` de la Bandeja no se recalcula por temporada.
 - Lógica repetida: tipos de movimiento (`ARRIVAL_KINDS` en overlay y rules_engine, `MOVE_IN` en inbox y career_story, `KINDS` en market_sim), etiquetas (`STATE_LABEL` en game_context y career_chat), formateadores de dinero en el front, cálculo del año de temporada. Si añades un tipo o etiqueta, actualízalos todos o centraliza.
-- `views/roster-tools.fixed.js` es el Mercado (no hay otro). `styles.css` tiene reglas duplicadas (.btn-primary, .data-table, .rating, .pill).
+- `views/roster-tools.fixed.js` es el Mercado (no hay otro). `views/map-scene.js` no lo importa nadie. Hay reglas CSS duplicadas (lista en `ui-kit`).
 - `data/career_saves` está versionado en git: no hagas commit de partidas de prueba.

@@ -14,11 +14,11 @@ Qué pasa, en orden, con cada acción. Si cambias una acción, recorre su cadena
 - enciende «Actualizar datos» y refresca el estado de la IA (`ui/ai-background.js`);
 - refresca la insignia de la Bandeja ya y a los 4, 12 y 30 s (`ui/inbox-badge.js`);
 - refresca la ruta de la temporada (`ui/season-path.js`);
-- lo escuchan también `views/realism.js` y `views/transfer-report.js`.
+- lo escuchan también `views/realism.js`, `views/transfer-report.js` y `views/squad-info.js` (repinta la plantilla).
 
 «Actualizar datos» (`applyDataUpdate`): limpia el memo, lanza `career-refresh` (re-render de la sección) y, si cambiaron los retos, `runChallengeSummary` (retos_ia.json). No ejecuta otra IA.
 
-**`_inbox_sync_later(e, t, p)`** (main.py): hilo que hace `inbox.sync`, **solo si `story_state.json` ya existe**. Lo lanzan las acciones del Editor `winter`, `advance`, `checkpoint` y `remove`.
+**`_inbox_sync_later(e, t, p)`** (main.py): hilo que hace `inbox.sync`, **solo si `story_state.json` ya existe**. Lo lanzan las acciones del Editor `add`, `fictional`, `remove`, `update`, `budget`, `review`, `winter`, `checkpoint` y `advance`.
 
 **`inbox.sync`**, en orden:
 1. `_check_rules_now`: si un jugador protegido por `no_sell` ya no está → regla rota (Afición −10, Vestuario −6, Junta −3), promesa `keep` rota y mensaje de la prensa.
@@ -26,7 +26,7 @@ Qué pasa, en orden, con cada acción. Si cambias una acción, recorre su cadena
 3. `_clean_moods`: quita el ánimo de quien se fue.
 4. Cierres alcanzados y no procesados (`_reached_closures` frente a `processed`), cada uno: `_expire_stale` → `_resolve` (promesas, objetivos extra, fin de reglas temporales, `_expire_grants`, `_cup_board_marks`, en el final `_season_board_marks` ±4) → `closingNotes` → `_mood_messages` → `_board_closure_message` (solo el último cierre) → capítulo → en el final `_drift_meters` (40 % hacia 50).
 5. `_deliver_chains` (mensajes encadenados).
-6. Disparadores de la ventana: movimientos, oferta, contratos, canterano, retos en peligro, venta obligada por la junta, perfil; después rivales y medidores.
+6. Disparadores de la ventana: revisión de octubre o marzo, movimientos, oferta, contratos, canterano, retos en peligro, venta obligada por la junta, perfil; después rivales y medidores.
 7. Guardar y poner en cola la redacción con IA.
 
 ## A. Fichaje: traspaso, cesión, cesión de 2 años, libre
@@ -47,7 +47,7 @@ Origen: Editor «Añadir jugador» o Mercado «+ Ya lo he fichado» (`roster-too
 7. `movements[0].budgetFee` y `budgetWage` = lo que se tocó (0 si nada).
 8. `overlay.store`.
 9. `_record_transaction` → apunte en `transactions.csv`: tipo `signing`/`loan_in`, detalle «Llega desde…», «Cedido por…» o «Llega libre» (+ «· mercado de invierno»), fee y sueldo, `movementId`, `season` de meta.
-10. **No** se revisa la Bandeja ahora. En la siguiente `inbox.sync`:
+10. `_inbox_sync_later`. En esa `inbox.sync`:
     - restricciones de la junta;
     - `_trigger_moves`: importante (media ≥ media del once − 1, o ≥ 1,5 M€) → prensa y después capitán, con promesa «Dar minutos a…» si encaja; si no, entra en «Cierre de operaciones menores» de la ventana.
 11. Lo que ya cambia en las pantallas:
@@ -56,6 +56,9 @@ Origen: Editor «Añadir jugador» o Mercado «+ Ya lo he fichado» (`roster-too
     - Mercado: el jugador sale de su club (`taken_ids`); en Preselección, «Ya en tu plantilla».
     - Ruta: `summer.signings` (o `winter.moves`) se marca solo.
     - Grants de la junta: lo gastado se descuenta al cerrar el mercado.
+12. Si la revisión del periodo ya está hecha, la respuesta trae `warning` «Fuera de ventana: solo agentes libres» en traspasos y cesiones (también en ventas). Solo avisa.
+
+**Traspaso ficticio** (`action: "fictional"`, datos en `youth`): `overlay.add_fictional` crea el jugador (`fictional: true`) y sigue la misma cadena desde el paso 5. Si añades un paso a `add`, añádelo también aquí.
 
 ## B. Venta, cesión de salida, salida libre, rescisión, fin de cesión
 
@@ -94,24 +97,35 @@ Origen: Editor «Añadir jugador» o Mercado «+ Ya lo he fichado» (`roster-too
   - `squadRole` (o «Automático» = sin rol fijo); `squadStatus`: transfer, loan, retire o vacío;
   - `age` numérica pone `ageManual`; `"auto"` vuelve a la fecha de nacimiento;
   - límites en `EDITABLE_FIELDS`; el potencial nunca queda por debajo de la media; log; store.
-  - Sin movimiento, sin Bandeja, sin dinero.
+  - Sin movimiento ni dinero; lanza `_inbox_sync_later`.
   - Efectos: el rol manda en `realism.squad_roles` (Plantilla, Reglas); `retire` → se retira al pasar de temporada; `loan` se borra al volver de cesión; media y valor cambian viabilidad, once ideal, prestigio y tabla prevista.
 - `budget`, `{maxTransfer, maxWage, wageBudget}` → `set_budget`. Un presupuesto fijado anula el factor de la historia.
 - `slots`, `{extraSlots}` → `set_extra_slots` (0-10, ventana abierta; clave `offset` o `offsetw`).
 - `market`, `{marketEvolution}` → mercado que evoluciona sí o no.
+- `progression`, `{autoProgression}` → progresión automática de medias sí o no.
 - `reset` → borra `squad.json` (no toca `story_state`, `season_log` ni `season_path`).
 
 ## E. Preseleccionar
 
 `POST /api/shortlist` add, remove o clear → `shortlist.json` (solo ids, máximo 40) → evento `shortlist-changed`. No marca datos cambiados ni toca la IA. La viabilidad se recalcula al abrir.
 
+Antes de abrir el invierno y de pasar de temporada se guarda la foto `shortlistRef`; después la lista enseña «Antes / Ahora» (`market_review.shortlist_changes`).
+
+## E2. Revisión de octubre o marzo
+
+`action: "review"`, `{repeat}` → `_run_market_review` → `overlay.run_review`:
+- guarda `reviews["offset:oct|mar"]` con movimientos, cambios de la preselección y retos en peligro; log y store. Una vez por periodo (`repeat` la refresca);
+- **no** cambia ventana, medias ni contadores, ni resuelve promesas;
+- `_inbox_sync_later` → mensaje del presidente (`_trigger_review`, una vez por periodo), que avisa de las promesas de venta o cesión que vencen en el próximo mercado;
+- hitos `summer.review`/`winter.review`; cambian los textos del momento (`overlay.moment_label`) en ruta, Editor, copias y chat; aviso en Mapa y Resumen.
+
 ## F. Abrir el mercado de invierno
 
 Front: `winter_preview` (solo calcula) → `winter`, `{valueMode: auto|manual|none, squadValue, playerValues, marketEvolution, checkpoint}`.
 
-1. `season_log.clean` del cierre (con `competitions.for_club`).
+1. Foto de la preselección (`market_review.capture_ref`) y `season_log.clean` del cierre (con `competitions.for_club`).
 2. `overlay.open_winter`:
-   - `auto`: media temporada con la misma semilla que `advance_season`; guarda `winterDelta`; reescala valor y cláusula; no progresan los cedidos que se van ni los que se retiran; `playerValues` corrige media y valor;
+   - `auto`: media temporada con la misma semilla que `advance_season`; guarda `winterDelta`; reescala valor y cláusula; no progresan los cedidos que se van ni los que se retiran; `playerValues` corrige media y valor; también progresan los juveniles de `academy`; con `autoProgression` en False no progresa nadie;
    - `manual`: reparte `squadValue` en proporción al valor;
    - `none`: no cambia valores;
    - después: `window = "winter"`, `winterStart`, `lastWinter`, log.
@@ -156,7 +170,7 @@ Cada respuesta (`POST /api/season-close/answer`, `yes|partial|no`) se aplica al 
 La nota va a `story_state.closingNotes` y al historial; la respuesta, a `season_close.json`. Si se cierra el pop-up, no se pasa de temporada.
 
 **2. `POST /api/squad-editor` con `advance`**, `{renewIds, boardMet, checkpoint}`:
-1. Cierre final con `season_log.add(moment="end")` y la etiqueta de la temporada que termina.
+1. Foto de la preselección (`market_review.capture_ref`) y cierre final con `season_log.add(moment="end")` y la etiqueta de la temporada que termina.
 2. `rules_engine.load_settings`.
 3. `season_review.capture_closing`: foto **antes** de tocar nada (jugadores con `winterDelta`, números, `seasonStart`, invierno, objetivos, `game_context`: clasificación, copas, stats, reglas, mercado, medidores, respuestas de cierre).
 4. `overlay.advance_season(start, _estimate_value, renewIds, short_renewal_age=renewal_age_limit)`, por jugador:
@@ -171,8 +185,8 @@ La nota va a `story_state.closingNotes` y al historial; la respuesta, a `season_
 7. **Castigo de la junta**: si `boardMet` es False y `board_cut(settings)` > 0 → `maxTransfer` = presupuesto base × (1 − cut), `boardPenalty` y log.
 8. `season_review.record`: evolución de medias, rollover, temporada siguiente, `_celebration` (títulos, 1.º en liga, **plaza continental** con `competitions.continental_spot`, quedar 3 o más puestos por encima de lo previsto); `seen = false`.
 9. Store: **edades a 1 de agosto** (cumplen los nacidos de enero a julio).
-10. `_bump_saved_season` (`meta.csv season` +1).
-11. `_inbox_sync_later`: cierres pendientes (invierno y final si no se abrió el invierno; solo el último trae balance), resolución, balance de final de temporada, capítulo, medidores un 40 % hacia 50, tope de presupuesto ±25 % reiniciado (clave nueva en `budgetSeason`); disparadores del verano nuevo (contratos, oferta, canterano…).
+10. `_bump_saved_season` (`meta.csv season` +1) y `season_goals.renew_for_save`: copia a «Mis objetivos» los de la junta de la temporada nueva (`boardGoals`).
+11. `_inbox_sync_later`: cierres pendientes (invierno y final si no se abrió el invierno; solo el último trae balance), resolución, balance de final de temporada, capítulo, medidores un 40 % hacia 50, tope de presupuesto ±25 % reiniciado (clave nueva en `budgetSeason`); disparadores del verano nuevo (contratos, oferta, canterano…); los rivales pasan a la temporada nueva (`renew_rivals`).
 12. Mercado que evoluciona: +2 pasos.
 
 **3. Front:** resumen del avance, `checkSeasonReview` (pop-up del resumen con la celebración y marca de visto), ruta de nuevo en verano, «Actualizar datos», insignia e IA desactualizada.
@@ -199,7 +213,7 @@ Front: `inbox-changed` → insignia, ruta (`inbox_clear`), diálogos. Ojo: si el
   - promesas en algunas respuestas; marca de objetivos de copa, liga o continental (`_mark_board`);
   - la IA tiene 40 s; si no, plantilla.
 - `event_delete`: deshace `eventBase`, quita los mensajes pendientes, las promesas abiertas que nacieron de él y los `boardChecks`.
-- `promise_cancel`: queda «Cancelada» sin efectos.
+- `promise_cancel`: queda «Cancelada» sin efectos. `promise_close`: la cierras a mano con un resultado.
 - `rivals_ask`/`rivals_pick` → `state.rivals` → regla «No se ficha al rival» (`data._rivals_for_rules`) y derbis.
 
 ## L. Dificultad, historia y retos
@@ -222,3 +236,10 @@ Front: `saveRulesSettings` → memo + `career-data-changed`.
 ## N. Borrar un apunte del diario
 
 `POST /api/career-saves/state` sin un apunte que tenía `movementId` → `overlay.drop_movements`: el movimiento deja de contar en las reglas y se deshacen `budgetFee` y `budgetWage`; la plantilla no cambia. Front: memo + `career-data-changed`. Los apuntes a mano no tocan nada.
+
+## O. Guardar y cargar la partida
+
+- `POST /api/save-copies` con `save` → `save_copies.save`: copia completa de la carpeta; si no hay cambios desde la última, no la duplica. Conserva las 3 más nuevas.
+- `load`, `{copyId}`: guarda sola la partida actual (`kind: "auto"`, «Antes de la última carga»), sustituye todos los archivos y limpia `overlay._CACHE`. Si falla, la partida queda como estaba.
+- `_quiet()` espera a los `_LOCK` de Bandeja, chat, informes, IA y overlay.
+- Front (`ui/save-copies.js`): doble pulsación, `forgetLocalCareerData` y recarga de la app entera. El borrador del cierre y la formación (`career-prefs.js`, en localStorage) no forman parte de la copia.

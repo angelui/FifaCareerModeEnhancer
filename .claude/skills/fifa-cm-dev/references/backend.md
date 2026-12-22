@@ -14,7 +14,9 @@
 - `foreign_rules.py`: cupos de extranjeros. `dataset_extra.py`: segundo dataset. `club_relations.py`: ciudades y distancias.
 - `narrative.py`: textos deterministas (Inicio, Club, Resumen).
 - `ages.py`: edades desde `dob`. `market_evolution.py`: los demás clubes evolucionan.
-- `season_log.py`, `competitions.py`, `season_path.py`, `season_close.py`, `season_review.py`.
+- `season_log.py`, `competitions.py`, `season_path.py`, `season_close.py`, `season_review.py`, `season_goals.py` (renueva los objetivos de la junta).
+- `market_review.py`: revisión de octubre y marzo («Antes / Ahora» de la preselección, promesas cerca de vencer).
+- `save_copies.py`: guardar y cargar partida.
 - `inbox.py`, `event_voices.py`, `career_story.py`: Bandeja e Historia.
 - `game_context.py`: contexto único (`build`, `compact`, `facts`, `storylines`, `wage_bill`).
 - IA: `genai.py` (Ollama, `STYLE_RULES`, `clean_text`, `sanitize_result`), `ai_jobs.py`, `challenge_ai.py`, `career_chat.py`, `transfer_report.py`, `market_sim.py`.
@@ -36,8 +38,9 @@
 - `GET /api/game-context?edition&team&profileId`.
 
 **Partida**
-- `GET /api/career-saves`, `GET /api/career-saves/profiles`, `GET|POST /api/career-saves/state`.
-- `GET|POST /api/squad-editor`. Acciones del POST: reset, update, remove, slots, add, budget, youth, academy_add, academy_remove, academy_promote, winter, winter_preview, market, checkpoint, checkpoint_delete, advance.
+- `GET /api/career-saves`, `GET /api/career-saves/profiles`, `GET|POST /api/career-saves/state`, `POST /api/career-saves/renew-goals`.
+- `GET /api/save-copies`, `POST /api/save-copies` (save, load con `copyId`).
+- `GET|POST /api/squad-editor`. Acciones del POST: reset, update, remove, slots, add, fictional, budget, youth, academy_add, academy_update, academy_remove, academy_promote, winter, winter_preview, market, progression, review, checkpoint, checkpoint_delete, advance.
 - `GET /api/academy`, `GET /api/ages-history`.
 - `GET /api/season-review?reviewId`, `POST /api/season-review/seen`, `GET /api/season-close`, `POST /api/season-close/answer`.
 - `GET|POST /api/rules-settings`.
@@ -52,7 +55,7 @@
 
 **Bandeja e historia**
 - `GET /api/inbox/count` (solo lee), `GET /api/inbox?sync=true|false`.
-- `POST /api/inbox`: answer, event, event_delete, promise_cancel, rewrite, template, rivals_ask, rivals_pick.
+- `POST /api/inbox`: answer, event, event_delete, promise_cancel, promise_close, rewrite, template, rivals_ask, rivals_pick.
 - `GET /api/story`, `POST /api/story` (follow, unfollow, narrate).
 
 **Endpoints nuevos:** valida con `_ensure_edition` o `_save_key`; payload con `BaseModel` (`edition`, `team`, `profileId`, `action`…); ValueError → 400; contexto con `_ActiveSave` o set/reset; devuelve la vista actualizada para que el front repinte sin otra petición.
