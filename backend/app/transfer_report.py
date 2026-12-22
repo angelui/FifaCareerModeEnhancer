@@ -136,7 +136,19 @@ def shortlist(edition: int, team: str, profile: str) -> dict:
             "lastAtClubEdition": origin.get("lastAtClubEdition"),
             "joinsClubEdition": origin.get("joinsClubEdition"),
         })
-    return {"count": len(players), "ids": [p["id"] for p in players], "players": players, "max": MAX_SHORTLIST}
+    # «Antes / Ahora»: precio o situación que ha cambiado desde el último cambio de mercado.
+    try:
+        from . import market_review
+
+        changes = {c["id"]: c for c in market_review.shortlist_changes(overlay.load(edition, team, profile), players)}
+    except Exception:
+        changes = {}
+    for player in players:
+        change = changes.get(str(player["id"]))
+        if change:
+            player["change"] = {"since": change.get("since"), "fields": change["fields"]}
+    return {"count": len(players), "ids": [p["id"] for p in players], "players": players, "max": MAX_SHORTLIST,
+            "changedCount": len(changes)}
 
 
 def update_shortlist(edition: int, team: str, profile: str, action: str, player_id: str | None = None, origin: dict | None = None) -> dict:

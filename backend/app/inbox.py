@@ -29,7 +29,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from . import ages, competitions, data, event_voices, overlay, season_log
+from . import ages, competitions, data, event_voices, market_review, overlay, season_log
 from .saves import save_dir
 from .stories import money
 
@@ -1382,6 +1382,63 @@ def _trigger_risk(state: dict, ctx: dict, edition: int) -> list[dict]:
     return out
 
 
+# --------------------------- Revisión de mercado entre ventanas ---------------------------
+
+_REVIEW_WHEN = {"oct": "mediados de octubre", "mar": "mediados de marzo"}
+
+
+def _trigger_review(state: dict, ctx: dict, edition: int) -> list[dict]:
+    """Aviso de mitad de periodo cuando haces la revisión de octubre o de marzo (una vez por periodo).
+
+    No crea promesas ni toca las que hay: las de cesión y venta siguen pendientes hasta su ventana y
+    aquí solo se avisa de cuáles vencen en el próximo mercado. No genera cierres ni usa otro `moment`.
+    """
+    edited = ctx.get("_edited") or {}
+    status = overlay.review_status(edited)
+    if not status["done"]:
+        return []
+    g = ctx["game"]
+    key = f"review:{g['seasonOffset']}:{status['slot']}"
+    if key in state["fired"]:
+        return []
+    risk = (ctx.get("rules") or {}).get("risk") or {}
+    failing, at_risk = list(risk.get("failing") or []), list(risk.get("atRisk") or [])
+    near = [p for p in state.get("promises") or []
+            if p.get("status") == "open" and p.get("kind") in ("sell", "loan") and market_review.due_info(p, edited)["nearDue"]]
+    moves = overlay.season_movements(edited)["byWindow"][status["window"]]
+    nxt = status["nextWindowLabel"]
+    when = _REVIEW_WHEN[status["slot"]]
+    facts = [f"Estamos a {when}; el próximo mercado es el de {nxt}.",
+             f"Movimientos del periodo: {len(moves['arrivals'])} llegadas y {len(moves['departures'])} salidas."]
+    parts = []
+    for r in failing:
+        facts.append(f"Reto «{r['title']}»: lo incumple.")
+    for r in at_risk:
+        facts.append(f"Reto «{r['title']}»: al límite.")
+    if failing or at_risk:
+        parts.append(f"Hay {len(failing)} {'reto incumplido' if len(failing) == 1 else 'retos incumplidos'} y {len(at_risk)} en peligro; conviene tenerlos presentes antes del mercado de {nxt}")
+    for p in near:
+        facts.append(f"Promesa pendiente: {p['text']} (vence en el próximo mercado).")
+    if near:
+        parts.append(f"{len(near)} {'promesa vence' if len(near) == 1 else 'promesas vencen'} en el próximo mercado")
+    body = (f"Estamos a {when} y el mercado ya está cerrado, salvo agentes libres. Es buen momento para hacer balance antes del de {nxt}. "
+            + (("; ".join(parts) + ". ") if parts else "Por ahora no veo retos en peligro ni promesas a punto de vencer. ")
+            + f"Llevamos {len(moves['arrivals'])} llegadas y {len(moves['departures'])} salidas en este periodo. ¿Qué quiere que le diga a la junta?")
+    options = [
+        option("calma", "Seguir con la plantilla actual y revisar en el próximo mercado", [meter("board", 2), meter("fans", -1)],
+               "calmada, sin cambios hasta el próximo mercado"),
+        option("refuerzo", f"Anunciar que habrá refuerzos en el mercado de {nxt}", [meter("fans", 3), meter("board", -2)],
+               "ambiciosa, promete mover el mercado"),
+        option("resultados", "Pedir que se le juzgue por los resultados, no por el mercado", [meter("dressing", 2), meter("board", -4)],
+               "polémica, se defiende con los resultados"),
+    ]
+    return [_message(
+        ctx, key=key, kind="review", sender="president",
+        subject=f"{overlay.REVIEW_LABELS[status['slot']]}: balance antes del mercado de {nxt}",
+        body=body, facts=facts, options=options, extra={"review": status["key"]},
+    )]
+
+
 # --------------------------- Rendimiento en los cierres --------------------------------
 
 def _board_closure_message(state: dict, ctx: dict, edition: int, team: str, profile: str, closure: dict) -> dict | None:
@@ -2026,7 +2083,7 @@ def _snapshot(state: dict, ctx: dict) -> None:
 def _is_moment_message(msg: dict) -> bool:
     """Preguntas ligadas a un momento concreto (sucesos, sus secuencias y movimientos de la plantilla)."""
     key, kind = str(msg.get("key") or ""), str(msg.get("kind") or "")
-    return bool(msg.get("event")) or kind.startswith(("event", "move_")) or key.startswith(("ev:", "mv:", "move:", "moves:"))
+    return bool(msg.get("event")) or kind.startswith(("event", "move_")) or key.startswith(("ev:", "mv:", "move:", "moves:", "review:"))
 
 
 def _expire_stale(state: dict, closure: dict) -> int:
@@ -2106,6 +2163,7 @@ def sync(edition: int, team: str, profile: str) -> dict:
             lambda: _trigger_contracts(state, ctx, edition),
             lambda: _trigger_youth(state, ctx, edition),
             lambda: _trigger_risk(state, ctx, edition),
+            lambda: _trigger_review(state, ctx, edition),
             lambda: _trigger_limits(state, ctx, edition),
             lambda: _trigger_board_sale(state, ctx, edition, team),
             lambda: _trigger_profile(state, ctx, edition),
@@ -4390,6 +4448,10 @@ def view(edition: int, team: str, profile: str, state: dict | None = None) -> di
     for item in state["promises"] + state["objectives"]:
         if item.get("due"):
             item["dueLabel"] = _closure_label(edition, item["due"])
+    for item in state["promises"]:
+        if item.get("due") and item.get("kind") in ("sell", "loan"):
+            # Las promesas de venta y cesión siguen pendientes entre ventanas: solo se muestra hasta cuándo.
+            item.update(market_review.due_info(item, edited))
     return {
         "edition": edition, "team": team, "profileId": profile,
         "season": _season_label(edition, offset), "seasonOffset": offset, "window": window, "windowLabel": WINDOW_LABEL[window],

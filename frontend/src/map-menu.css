@@ -32,6 +32,11 @@
     linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 48px 48px,
     linear-gradient(160deg, #3a4a58, #2b3945 60%, #26323d);
 }
+.mm-land { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mm-land-shape { fill: rgba(120,150,175,.16); stroke: rgba(190,215,235,.38); stroke-width: 1.2; stroke-linejoin: round; }
+.mm-land-halo { fill: none; stroke: rgba(242,193,78,.35); }
+.mm-land-halo.is-far { stroke: rgba(242,193,78,.18); stroke-dasharray: 3 6; }
+.mm-land-city { fill: rgba(255,255,255,.35); font-size: 11px; letter-spacing: 3px; }
 .mm-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mm-ring { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .mm-zone { fill: rgba(255,255,255,.02); stroke: rgba(255,255,255,.07); stroke-dasharray: 5 6; vector-effect: non-scaling-stroke; }
@@ -114,6 +119,7 @@
 /* Pantallas estrechas: el lienzo pasa a una cuadrícula de tarjetas, sin posiciones absolutas. */
 @media (max-width: 1100px) { .map-layout { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
+  .mm-land { display: none; }
   .map-canvas { aspect-ratio: auto; min-height: 0; display: grid; grid-template-columns: 1fr; gap: .5rem; padding: .8rem; }
   .mm-bg, .mm-zone-label { display: none; }
   .mm-node { position: static; transform: none; max-width: none; border-radius: 14px; }

@@ -275,7 +275,7 @@ function renderSeasonBalance(balance) {
         .map(
           (row) => `
             <tr${row.current ? ' class="balance-current"' : ""}>
-              <td><strong>${escapeHtml(row.season)}</strong>${row.current ? ` <span class="muted small">(en curso · mercado de ${row.window === "winter" ? "invierno" : "verano"})</span>` : ""}</td>
+              <td><strong>${escapeHtml(row.season)}</strong>${row.current ? ` <span class="muted small">(en curso · ${escapeHtml((row.momentLabel ?? "").toLowerCase())})</span>` : ""}</td>
               <td>${row.spent ? escapeHtml(formatMoney(row.spent)) : "0 €"} <span class="muted small">${row.arrivals} ${row.arrivals === 1 ? "llegada" : "llegadas"}</span>${windowSplit(row, "spent", "arrivals")}</td>
               <td>${row.earned ? escapeHtml(formatMoney(row.earned)) : "0 €"} <span class="muted small">${row.departures} ${row.departures === 1 ? "salida" : "salidas"}</span>${windowSplit(row, "earned", "departures")}</td>
               <td>${formatSignedMoney(row.net)}</td>
@@ -728,6 +728,32 @@ export function bindSquadInfo({ career, scope }, navId = "section-nav") {
     paintRoster();
     paintChanges();
   };
+
+  // Cualquier cambio de la partida (fichajes, bajas, cesiones, medias, ventanas…) hecho desde el Editor
+  // o desde otra sección: vuelve a leer la plantilla y repinta campo/tabla, resumen y movimientos.
+  let refreshSeq = 0;
+  const onDataChanged = () => {
+    if (!scope.isActive() || !rosterRoot?.isConnected) {
+      window.removeEventListener("career-data-changed", onDataChanged);
+      return;
+    }
+    const seq = ++refreshSeq;
+    Promise.all([fetchPlayersByClub(career.edition, career.team), loadCareerData(career)])
+      .then(([fresh, loaded]) => {
+        if (!scope.isActive() || seq !== refreshSeq) return;
+        players = fresh;
+        careerData = loaded;
+        // Conserva la colocación actual: se quitan los que ya no están y los nuevos se colocan solos.
+        if (pitchLists) {
+          pitchLists = reconcile(players, layoutFormation(pitchFormation), pitchLists);
+          savePitch();
+        }
+        paintAll();
+        refreshBalance();
+      })
+      .catch(() => {});
+  };
+  window.addEventListener("career-data-changed", onDataChanged);
 
   const navRoot = document.getElementById(navId);
   navRoot?.addEventListener("click", async (event) => {

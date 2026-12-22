@@ -575,3 +575,17 @@ export async function fetchSeasonPath(career) {
 export async function postSeasonPath(career, action, extra = {}) {
   return apiFetch("/season-path", {}, { method: "POST", timeoutMs: 15000, body: { ...saveBody(career), action, ...extra } });
 }
+
+// ---------------------------------------------------------------------------------------
+// Copias de la partida (guardar y volver a un punto anterior)
+// ---------------------------------------------------------------------------------------
+
+/** { copies: las 3 más nuevas, undo: la automática de la última carga }. */
+export async function fetchSaveCopies(career) {
+  return apiFetch("/save-copies", saveBody(career), { timeoutMs: 20000 });
+}
+
+/** action: "save" | "load" (copyId). Tras "load" quien llama debe recargar la app entera. */
+export async function postSaveCopy(career, action, extra = {}) {
+  return apiFetch("/save-copies", {}, { method: "POST", timeoutMs: 90000, body: { ...saveBody(career), action, ...extra } });
+}

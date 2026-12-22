@@ -430,6 +430,9 @@ def season_movements(payload: dict | None) -> dict:
         # Ventana abierta ahora y movimientos de cada ventana de la temporada.
         "window": window,
         "windowLabel": WINDOW_LABELS[window],
+        # Hecha la revisión de octubre o marzo no hay mercado abierto, aunque la ventana siga contando.
+        "outsideWindow": outside_window(payload),
+        "momentLabel": moment_label(payload),
         "byWindow": by_window,
         "arrivals": arrivals,
         "departures": departures,
@@ -567,6 +570,7 @@ def season_balance(payload: dict | None, first_start_year: int) -> list[dict]:
         row["wageDelta"] = row["wageIn"] - row["wageOut"]
         row["current"] = offset == current_offset
         row["window"] = current_window(payload) if row["current"] else None
+        row["momentLabel"] = moment_label(payload) if row["current"] else None
         result.append(row)
     return result
 
@@ -881,6 +885,7 @@ def advance_season(payload: dict, start_year: int, estimate_value, renew_ids: se
     changes: list[dict] = []
     staying: list[dict] = []
 
+    auto_progress = auto_progression(payload)
     loans_back = payload.get("loanedOut") or []
     payload["loanedOut"] = []
     loans_end: list[dict] = []
@@ -922,7 +927,8 @@ def advance_season(payload: dict, start_year: int, estimate_value, renew_ids: se
         # Si en el mercado de invierno ya progresó media temporada, aquí solo se aplica el resto:
         # la progresión total de la temporada es la misma que sin pasar por el invierno.
         winter_delta = int(player.pop("winterDelta", 0) or 0)
-        delta = _progression(age, ovr - winter_delta, pot, rng) - winter_delta
+        # Con la progresión automática desactivada, las medias no se tocan al pasar de temporada.
+        delta = _progression(age, ovr - winter_delta, pot, rng) - winter_delta if auto_progress else 0
         new_ovr = max(40, min(99, ovr + delta))
         new_age = age + 1
         if new_age >= 27:
@@ -1068,6 +1074,8 @@ def open_winter(
     if current_window(payload) == "winter":
         raise ValueError("El mercado de invierno ya está abierto. Se cierra al pasar de temporada.")
     mode = mode if mode in WINTER_VALUE_MODES else "auto"
+    if mode == "auto" and not auto_progression(payload):
+        mode = "none"  # «progresión automática» desactivada en los ajustes de la partida
     offset = int(payload.get("seasonOffset") or 0)
     players = payload.get("players") or []
     value_before = sum(int(p.get("value") or 0) for p in players)
@@ -1224,3 +1232,111 @@ def steps_for_payload(payload: dict | None) -> int:
     if payload.get("marketEvolution") is False:
         return 0
     return int(payload.get("seasonOffset") or 0) * 2 + (1 if current_window(payload) == "winter" else 0)
+
+
+# --------------------------------------------------------------------------------------
+# Revisión de mercado entre ventanas
+# --------------------------------------------------------------------------------------
+#
+# Entre el mercado de verano (1 ago) y el de invierno (1 ene), y entre el de invierno y el
+# siguiente verano, hay un periodo sin ventana. La revisión de mediados de periodo (octubre y
+# marzo) es solo una MARCA en la partida: no crea una tercera ventana, no cambia `window`,
+# `winterStart`, `lastWinter`, `lastAdvance` ni las medias. Los movimientos que se apunten entre
+# medias cuentan en la ventana a la que pertenecen: un fichaje de verano abarca de agosto a
+# diciembre y uno de invierno, de enero a julio (`current_window` no cambia con la revisión).
+
+REVIEW_SLOTS = {"summer": "oct", "winter": "mar"}
+REVIEW_LABELS = {"oct": "Revisión de octubre", "mar": "Revisión de marzo"}
+REVIEW_NEXT_WINDOW = {"oct": "winter", "mar": "summer"}  # el mercado que llega después de cada revisión
+
+
+def auto_progression(payload: dict | None) -> bool:
+    """«Progresión automática»: las medias se actualizan al llegar a cada mercado (por defecto, sí)."""
+    return (payload or {}).get("autoProgression") is not False
+
+
+def set_auto_progression(payload: dict, enabled: Any) -> bool:
+    payload["autoProgression"] = bool(enabled)
+    _log(payload, "Progresión automática de medias: " + ("activada" if payload["autoProgression"] else "desactivada"))
+    return payload["autoProgression"]
+
+
+def review_key(payload: dict | None, window: str | None = None) -> str:
+    """Clave de la revisión del periodo actual: «<temporada>:oct» (verano) o «<temporada>:mar» (invierno)."""
+    window = window or current_window(payload)
+    return f"{int((payload or {}).get('seasonOffset') or 0)}:{REVIEW_SLOTS[window]}"
+
+
+def reviews(payload: dict | None) -> dict:
+    value = (payload or {}).get("reviews")
+    return value if isinstance(value, dict) else {}
+
+
+def review_done(payload: dict | None) -> bool:
+    return review_key(payload) in reviews(payload)
+
+
+def outside_window(payload: dict | None) -> bool:
+    """True cuando ya hiciste la revisión del periodo: estás entre ventanas (solo agentes libres)."""
+    return review_done(payload)
+
+
+def moment_label(payload: dict | None, winter_closed: bool = False) -> str:
+    """Momento de la temporada para enseñarlo: tras la revisión ya no hay mercado abierto.
+
+    `window` no sirve para esto: sigue en verano hasta enero porque decide dónde cuentan los movimientos.
+    """
+    window = current_window(payload)
+    if window == "winter" and winter_closed:
+        return "Final de temporada"
+    if review_done(payload):
+        return f"Tras la {REVIEW_LABELS[REVIEW_SLOTS[window]].lower()}"
+    return f"Mercado de {WINDOW_LABELS[window]}"
+
+
+def review_status(payload: dict | None) -> dict:
+    window = current_window(payload)
+    key = review_key(payload)
+    done = reviews(payload).get(key)
+    slot = REVIEW_SLOTS[window]
+    return {
+        "key": key,
+        "slot": slot,
+        "label": REVIEW_LABELS[slot],
+        "window": window,
+        "done": bool(done),
+        "doneAt": (done or {}).get("at"),
+        "runs": int((done or {}).get("runs") or 0),
+        "outsideWindow": bool(done),
+        "nextWindow": REVIEW_NEXT_WINDOW[slot],
+        "nextWindowLabel": WINDOW_LABELS[REVIEW_NEXT_WINDOW[slot]],
+        "autoProgression": auto_progression(payload),
+    }
+
+
+def run_review(payload: dict, extra: dict | None = None, repeat: bool = False) -> dict:
+    """Marca la revisión del periodo. Una sola vez por temporada y periodo; `repeat` solo la refresca.
+
+    No toca jugadores, ventana ni contadores de temporada: únicamente `reviews[clave]` y el log.
+    """
+    key = review_key(payload)
+    slot = REVIEW_SLOTS[current_window(payload)]
+    found = dict(reviews(payload))
+    if key in found and not repeat:
+        raise ValueError(f"La {REVIEW_LABELS[slot].lower()} de esta temporada ya está hecha")
+    previous = found.get(key) or {}
+    moves = season_movements(payload)["byWindow"][current_window(payload)]
+    found[key] = {
+        "key": key,
+        "slot": slot,
+        "window": current_window(payload),
+        "at": previous.get("at") or datetime.now(timezone.utc).isoformat(),
+        "refreshedAt": datetime.now(timezone.utc).isoformat(),
+        "runs": int(previous.get("runs") or 0) + 1,
+        "arrivals": len(moves["arrivals"]),
+        "departures": len(moves["departures"]),
+        **(extra or {}),
+    }
+    payload["reviews"] = found
+    _log(payload, f"{REVIEW_LABELS[slot]}{' (actualizada)' if previous else ''}: {found[key]['arrivals']} llegadas y {found[key]['departures']} salidas hasta ahora")
+    return found[key]

@@ -433,15 +433,31 @@ function renderCheckpointHistory(view) {
     </details>`;
 }
 
+// Revisión de mitad de periodo (octubre / marzo): solo una marca. No abre ventana ni cambia medias.
+function renderMarketReview(view) {
+  const r = view.marketReview;
+  if (!r) return "";
+  const risks = [...(r.risk?.failing ?? []).map((x) => `${x.title} (incumplido)`), ...(r.risk?.atRisk ?? []).map((x) => `${x.title} (en peligro)`)];
+  return `
+    <div class="ed-winter ed-review">
+      <h3>${escapeHtml(r.label)} ${r.done ? tag("Hecha", "ok") : tag(`Hacia el ${escapeHtml(r.date)}`, "info")}</h3>
+      <p class="muted small">Parada a mitad de periodo: avisa de retos en peligro y promesas que vencen, y en la preselección muestra «Antes / Ahora». <strong>No abre una ventana nueva</strong> ni cambia medias, y no bloquea nada: los fichajes, ventas y cesiones se pueden apuntar siempre. Cuenta una vez por temporada y periodo; lo que apuntes seguirá contando en la ventana de ${escapeHtml(r.window === "winter" ? "invierno" : "verano")}.</p>
+      ${r.done ? `<p class="muted small"><strong>${escapeHtml(r.advice)}</strong>. Próximo mercado: ${escapeHtml(r.nextWindowLabel)}.</p>` : ""}
+      ${r.promisesNearDue?.length ? `<p class="muted small">Vencen en el próximo mercado: ${r.promisesNearDue.map((p) => escapeHtml(p.text)).join(" · ")}</p>` : ""}
+      ${risks.length ? `<p class="muted small">Retos a vigilar: ${risks.map(escapeHtml).join(" · ")}</p>` : ""}
+      <div class="form-actions"><button type="button" class="btn ${r.done ? "btn-ghost" : "btn-primary"}" id="ed-review">${r.done ? "Actualizar la revisión" : `Hacer la ${escapeHtml(r.label.toLowerCase())}`}</button></div>
+    </div>`;
+}
+
 function renderWinterBlock(view) {
   if (view.window === "winter") {
-    return `<p class="muted small ed-window-note">El mercado de invierno está abierto: los fichajes y salidas que hagas cuentan para el cupo de invierno. Se cierra al pasar de temporada.</p>${renderWinterProgression(view.lastWinter)}`;
+    return `<p class="muted small ed-window-note">${view.marketReview?.done ? "La revisión de marzo está hecha" : "El mercado de invierno está abierto"}: los fichajes y salidas que hagas cuentan para el cupo de invierno. Se cierra al pasar de temporada.</p>${renderWinterProgression(view.lastWinter)}`;
   }
   return `
     <div class="ed-winter">
       <h3>Abrir mercado de invierno</h3>
       <p class="muted small">Cierra el verano: lo que fiches desde ahora cuenta para el cupo de invierno. Elige cómo se actualiza la plantilla a mitad de temporada.</p>
-      <label class="ed-switch">
+      <label class="ed-switch" ${view.autoProgression === false ? 'hidden style="display:none"' : ""}>
         <input type="checkbox" id="ed-winter-auto" />
         <span class="ed-switch-track" aria-hidden="true"></span>
         <span><strong>Progresión automática</strong> <span class="muted small">media temporada de progresión (plantilla y Cantera): verás la media y el valor nuevos de cada jugador y podrás cambiarlos antes de abrir el invierno</span></span>
@@ -519,11 +535,15 @@ function renderAdvanceCard(view) {
     <section class="card">
       <header class="card-head">
         <h2>Temporada y ventanas</h2>
-        ${tag(`Mercado de ${winter ? "invierno" : "verano"} abierto`, winter ? "info" : "ok")}
+        ${view.marketReview?.done ? tag(`Fuera de ventana · tras la ${view.marketReview.label.toLowerCase()}`, "info") : tag(`Mercado de ${winter ? "invierno" : "verano"} abierto`, winter ? "info" : "ok")}
       </header>
       <label class="check-inline" title="Los jugadores de los demás clubes cumplen años, progresan y cambian de valor al avanzar tu partida (invierno y temporadas siguientes)">
         <input type="checkbox" id="ed-market-evo" ${view.marketEvolution !== false ? "checked" : ""} /> El mercado evoluciona con tu partida (edad, media, valor y contrato de los jugadores de otros clubes)
       </label>
+      <label class="check-inline" title="Las medias se actualizan al llegar a cada mercado (invierno y paso de temporada). Si lo desactivas, ninguna media se mueve sola.">
+        <input type="checkbox" id="ed-auto-progression" ${view.autoProgression !== false ? "checked" : ""} /> Progresión automática de medias al llegar a cada mercado
+      </label>
+      ${renderMarketReview(view)}
       ${renderCheckpointForm(view)}
       ${renderWinterBlock(view)}
       <div id="ed-winter-result">${winter && view.lastWinter ? renderWinterSummary(view.lastWinter) : ""}</div>
@@ -605,6 +625,7 @@ const EDITOR_TABS = [
 let activeEditorTab = "plantilla";
 // Página Plantilla incrustada (se conserva entre repintados del Editor).
 let infoHost = null;
+let infoHostScopeId = null;
 let lastSquadHtml = "";
 
 function tabBar() {
@@ -929,6 +950,7 @@ export function bindSquadEditor({ career, scope }) {
       paint(root, view);
       const message = flashFn ? flashFn(result) : "";
       if (message) toast(message, "ok");
+      if (result.warning) toast(escapeHtml(result.warning), "info");
       bind();
       applySort();
       if (action === "advance") {
@@ -980,8 +1002,11 @@ export function bindSquadEditor({ career, scope }) {
   let youthPos = null;
 
   const bind = () => {
+    // Si se vuelve al Editor desde otra sección, la página incrustada quedó ligada a un ámbito ya cerrado: se monta de nuevo.
+    if (infoHost?.dataset.mounted && infoHostScopeId !== null && infoHostScopeId !== scope.id) delete infoHost.dataset.mounted;
     if (infoHost && !infoHost.dataset.mounted) {
       infoHost.dataset.mounted = "1";
+      infoHostScopeId = scope?.id ?? null;
       infoHost.innerHTML = renderSquadInfoBody("squad-info-nav", { editorSlot: true });
       const slot = infoHost.querySelector("#squad-editor-slot");
       if (slot) slot.innerHTML = lastSquadHtml;
@@ -1199,6 +1224,20 @@ export function bindSquadEditor({ career, scope }) {
         run("checkpoint_delete", { checkpointId: btn.getAttribute("data-cp-delete") }, () => "Cierre borrado.");
       }),
     );
+
+    document.getElementById("ed-auto-progression")?.addEventListener("change", (event) => {
+      const on = event.target.checked;
+      run("progression", { autoProgression: on }, () =>
+        on ? "Las medias se actualizan al llegar a cada mercado." : "Las medias no se moverán solas al llegar a cada mercado.",
+      );
+    });
+    document.getElementById("ed-review")?.addEventListener("click", () => {
+      const done = view.marketReview?.done;
+      run("review", { repeat: Boolean(done) }, (result) => {
+        const changed = result.review?.shortlistChanges?.length ?? 0;
+        return `${escapeHtml(view.marketReview?.label ?? "Revisión")} hecha.${changed ? ` ${changed} jugador${changed === 1 ? "" : "es"} de tu preselección ha${changed === 1 ? "" : "n"} cambiado (mira «Antes / Ahora»).` : ""}`;
+      });
+    });
 
     document.getElementById("ed-market-evo")?.addEventListener("change", (event) => {
       const on = event.target.checked;

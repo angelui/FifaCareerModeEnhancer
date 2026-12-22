@@ -23,6 +23,7 @@ from .saves import save_dir
 
 PHASES = ("summer", "winter", "end")
 PHASE_LABELS = {"summer": "Mercado de verano", "winter": "Mercado de invierno", "end": "Final de temporada"}
+REVIEW_PHASE_LABELS = {"summer": "Tras la revisión de octubre", "winter": "Tras la revisión de marzo"}
 PHASE_SHORT = {"summer": "Verano", "winter": "Invierno", "end": "Final"}
 
 # auto: cómo se marca solo · visit: sección cuya visita lo marca · final: hito que cierra el periodo.
@@ -40,6 +41,9 @@ MILESTONES: dict[str, list[dict[str, Any]]] = {
         {"id": "summer.signings", "label": "Fichajes de verano", "short": "Fichajes",
          "hint": "Busca refuerzos en el Mercado y apúntalos en el Editor.",
          "section": "roster-tools", "auto": "arrivals"},
+        {"id": "summer.review", "label": "Revisión de octubre", "short": "Octubre",
+         "hint": "A mediados de octubre: avisos, retos en peligro y precios de tu preselección. No abre ventana.",
+         "section": "squad-editor", "tab": "season", "auto": "review"},
         {"id": "summer.close", "label": "Cerrar el verano", "short": "Abrir invierno",
          "hint": "Cuando llegues al mercado de invierno en el FIFA, ábrelo en el Editor.",
          "section": "squad-editor", "tab": "season", "auto": "winter_open", "final": True},
@@ -54,6 +58,9 @@ MILESTONES: dict[str, list[dict[str, Any]]] = {
         {"id": "winter.moves", "label": "Movimientos de invierno", "short": "Mercado",
          "hint": "Corrige la plantilla: un fichaje o una salida si hace falta.",
          "section": "roster-tools", "auto": "winter_moves"},
+        {"id": "winter.review", "label": "Revisión de marzo", "short": "Marzo",
+         "hint": "A mediados de marzo: avisos, retos en peligro y precios de tu preselección. No abre ventana.",
+         "section": "squad-editor", "tab": "season", "auto": "review"},
         {"id": "winter.close", "label": "Cerrar el invierno", "short": "Cerrar mercado",
          "hint": "Cuando el FIFA cierre el mercado de invierno, márcalo aquí para pasar al final de temporada.",
          "section": None, "auto": "winter_closed", "final": True},
@@ -170,7 +177,8 @@ def view(*, data: dict, season: str, offset: int, window: str, facts: dict) -> d
         "seasonOffset": int(offset),
         "window": window,
         "phase": phase,
-        "phaseLabel": PHASE_LABELS[phase],
+        # Con la revisión hecha el mercado ya cerró: se dice aunque los hitos sigan siendo los del periodo.
+        "phaseLabel": (REVIEW_PHASE_LABELS.get(phase) if facts.get("review") else None) or PHASE_LABELS[phase],
         "phases": phases,
         "milestones": milestones,
         "next": nxt,

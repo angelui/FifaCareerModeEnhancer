@@ -45,13 +45,6 @@
   ],
   "sections": [
     {
-      "id": "summary",
-      "label": "Resumen",
-      "description": "Lo esencial de todas las secciones y de la IA en una sola vista.",
-      "icon": "summary",
-      "group": "club"
-    },
-    {
       "id": "inbox",
       "label": "Bandeja del despacho",
       "description": "Mensajes del presidente, la prensa, los agentes, el capitán y la afición con respuestas que tienen consecuencias. Aquí apuntas también los sucesos del FIFA.",

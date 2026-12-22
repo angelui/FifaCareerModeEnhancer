@@ -7,11 +7,3534 @@
   "season": "2017/18"
  },
  "meters": {
-  "board": 50,
-  "dressing": 70,
-  "fans": 93
+  "board": 31,
+  "dressing": 72,
+  "fans": 92
  },
  "messages": [
+  {
+   "id": "msg-5b10890424",
+   "key": "ev:ev-66007c398e:agent",
+   "kind": "event_agent",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El entorno de A. Scherbakov",
+   "body": "Tomo nota: «A. Scherbakov demuestra que la cantera funciona». Represento a A. Scherbakov. Después de su gran actuación, su gol decisivo y su premio de hombre del partido, su familia y yo queremos saber con qué planes cuenta el club para él.",
+   "templateBody": "Tomo nota: «A. Scherbakov demuestra que la cantera funciona». Represento a A. Scherbakov. Después de su gran actuación, su gol decisivo y su premio de hombre del partido, su familia y yo queremos saber con qué planes cuenta el club para él.",
+   "facts": [
+    "Quién pregunta: El agente del jugador.",
+    "Antes, a Un representante de la grada de animación, el entrenador respondió: «A. Scherbakov demuestra que la cantera funciona».",
+    "Gran actuación + Gol decisivo + Hombre del partido: A. Scherbakov.",
+    "A. Scherbakov: CAM, ST, 20 años, media 69, potencial 80.",
+    "Exaltación: muy alta (3 motivos).",
+    "Situación en los últimos partidos: convocado sin jugar apenas."
+   ],
+   "options": [
+    {
+     "id": "renovar",
+     "label": "Hablar de una renovación con mejora",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a A. Scherbakov",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "228923",
+        "name": "A. Scherbakov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 2,
+         "label": "Vestuario +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -4,
+         "label": "Vestuario -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a A. Scherbakov",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Vestuario +3; si no: Vestuario -5)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer una renovación",
+     "profile": "ambitious"
+    },
+    {
+     "id": "ceder",
+     "label": "Cederlo para que sume minutos",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "loan",
+       "text": "Ceder a A. Scherbakov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "228923",
+        "name": "A. Scherbakov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -2,
+         "label": "Vestuario -2",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Ceder a A. Scherbakov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Junta +2; si no: Vestuario -2)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "cederle para que juegue"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-19T02:24:56.659522+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "renovar",
+    "label": "Hablar de una renovación con mejora",
+    "at": "2026-12-19T02:25:08.408050+00:00",
+    "applied": [
+     "Vestuario +2",
+     "Promesa abierta: Renovar a A. Scherbakov"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-66007c398e",
+   "player": {
+    "id": "228923",
+    "name": "A. Scherbakov"
+   },
+   "voice": "youth_debut.agent",
+   "voiceData": {
+    "player": "A. Scherbakov",
+    "playerName": "A. Scherbakov",
+    "kinds": "Gran actuación|Gol decisivo|Hombre del partido",
+    "kind": "gran actuación",
+    "count": 3,
+    "ageGroup": "joven",
+    "status": "Convocado",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "3",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El agente del jugador",
+   "sequence": [],
+   "templateOptions": {
+    "renovar": "Hablar de una renovación con mejora",
+    "ceder": "Cederlo para que sume minutos",
+    "convocatoria": "Asegurarle un puesto en las convocatorias"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-7b868038d0",
+   "key": "ev:ev-66007c398e:fans",
+   "kind": "event_fans",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "A. Scherbakov enloquece a la grada",
+   "body": "Hoy se habla de A. Scherbakov: su gran actuación, su gol decisivo y su premio de hombre del partido. La grada pide verle más. La grada está en éxtasis. ¿Qué papel va a tener a partir de ahora? Últimamente es convocado sin jugar apenas.",
+   "templateBody": "Hoy se habla de A. Scherbakov: su gran actuación, su gol decisivo y su premio de hombre del partido. La grada pide verle más. La grada está en éxtasis. ¿Qué papel va a tener a partir de ahora? Últimamente es convocado sin jugar apenas.",
+   "facts": [
+    "Gran actuación + Gol decisivo + Hombre del partido: A. Scherbakov.",
+    "A. Scherbakov: CAM, ST, 20 años, media 69, potencial 80.",
+    "Exaltación: muy alta (3 motivos).",
+    "Situación en los últimos partidos: convocado sin jugar apenas."
+   ],
+   "options": [
+    {
+     "id": "pies",
+     "label": "«A. Scherbakov es muy joven: con calma»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 6,
+       "label": "Afición +6",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "paciencia con el joven, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "cantera",
+     "label": "«A. Scherbakov demuestra que la cantera funciona»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 8,
+       "label": "Afición +8",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "reivindicar la cantera"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-19T02:24:40.510459+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "cantera",
+    "label": "«A. Scherbakov demuestra que la cantera funciona»",
+    "at": "2026-12-19T02:24:56.659215+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Afición +3 (ya estaba muy alto: cuesta más)",
+     "Junta +1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-66007c398e",
+   "player": {
+    "id": "228923",
+    "name": "A. Scherbakov"
+   },
+   "voice": "youth_debut.fans",
+   "voiceData": {
+    "player": "A. Scherbakov",
+    "playerName": "A. Scherbakov",
+    "kinds": "Gran actuación|Gol decisivo|Hombre del partido",
+    "kind": "gran actuación",
+    "count": 3,
+    "ageGroup": "joven",
+    "status": "Convocado",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "3",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "Un representante de la grada de animación",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": 6
+    },
+    {
+     "m": "dressing",
+     "d": 2
+    }
+   ],
+   "templateOptions": {
+    "minutos": "«A. Scherbakov tendrá minutos»",
+    "pies": "«A. Scherbakov es muy joven: con calma»",
+    "cantera": "«A. Scherbakov demuestra que la cantera funciona»"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-d6e5da74b1",
+   "key": "review:2:oct",
+   "kind": "review",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Revisión de octubre: balance antes del mercado de invierno",
+   "body": "Estamos a mediados de octubre y el mercado ya está cerrado, salvo agentes libres. Es buen momento para hacer balance antes del de invierno. Hay 2 retos incumplidos y 3 en peligro; conviene tenerlos presentes antes del mercado de invierno; 1 promesa vence en el próximo mercado. Llevamos 6 llegadas y 4 salidas en este periodo. ¿Qué quiere que le diga a la junta?",
+   "templateBody": "Estamos a mediados de octubre y el mercado ya está cerrado, salvo agentes libres. Es buen momento para hacer balance antes del de invierno. Hay 2 retos incumplidos y 3 en peligro; conviene tenerlos presentes antes del mercado de invierno; 1 promesa vence en el próximo mercado. Llevamos 6 llegadas y 4 salidas en este periodo. ¿Qué quiere que le diga a la junta?",
+   "facts": [
+    "Estamos a mediados de octubre; el próximo mercado es el de invierno.",
+    "Movimientos del periodo: 6 llegadas y 4 salidas.",
+    "Reto «Un solo fichaje estrella»: lo incumple.",
+    "Reto «No se ficha al rival»: lo incumple.",
+    "Reto «Ventanas de fichajes»: al límite.",
+    "Reto «Tamaño y edad de la plantilla»: al límite.",
+    "Reto «Masa salarial congelada»: al límite.",
+    "Promesa pendiente: Ceder a Artem Kravchuk (vence en el próximo mercado)."
+   ],
+   "options": [
+    {
+     "id": "calma",
+     "label": "Seguir con la plantilla actual y revisar en el próximo mercado",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -1,
+       "label": "Afición -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "calmada, sin cambios hasta el próximo mercado",
+     "profile": "calm"
+    },
+    {
+     "id": "refuerzo",
+     "label": "Anunciar que habrá refuerzos en el mercado de invierno",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 3,
+       "label": "Afición +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      }
+     ],
+     "stance": "ambiciosa, promete mover el mercado",
+     "profile": "ambitious"
+    },
+    {
+     "id": "resultados",
+     "label": "Pedir que se le juzgue por los resultados, no por el mercado",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ],
+     "stance": "polémica, se defiende con los resultados",
+     "profile": "controversial"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-18T18:49:09.379897+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "calma",
+    "label": "Seguir con la plantilla actual y revisar en el próximo mercado",
+    "at": "2026-12-18T18:50:09.190474+00:00",
+    "applied": [
+     "Junta +2",
+     "Afición -1"
+    ],
+    "profile": "calm"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "review": "2:oct",
+   "balanced": true
+  },
+  {
+   "id": "msg-b25bdddd56",
+   "key": "ev:ev-59ce7d54c1:f0",
+   "kind": "event_captain",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "Lo que dijo tras perder ante PFC CSKA Moscow",
+   "body": "Míster, lo de PFC CSKA Moscow duele a todos y lo que dijo («No voy a señalar a nadie: el grupo compitió. El próximo derbi será nuestro») se ha comentado dentro. ¿Lo hablamos?",
+   "templateBody": "Míster, lo de PFC CSKA Moscow duele a todos y lo que dijo («No voy a señalar a nadie: el grupo compitió. El próximo derbi será nuestro») se ha comentado dentro. ¿Lo hablamos?",
+   "facts": [
+    "Quién pregunta: El capitán, en nombre de los pesos pesados del vestuario.",
+    "Antes, a El portavoz de la peña más antigua del club, el entrenador respondió: «No voy a señalar a nadie: el grupo compitió. El próximo derbi será nuestro»."
+   ],
+   "options": [
+    {
+     "id": "disculpa",
+     "label": "Diles que mañana hablamos. Si me pasé, lo reconoceré dentro.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -1,
+       "label": "Junta -1",
+       "tone": "down"
+      }
+     ],
+     "stance": "pedir disculpas al grupo en privado",
+     "profile": "calm"
+    },
+    {
+     "id": "mantener",
+     "label": "Lo dicho, dicho está. Quiero ver reacción, no quejas.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -5,
+       "label": "Vestuario -5",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "mantener lo dicho y exigir",
+     "profile": "ambitious"
+    },
+    {
+     "id": "pasar",
+     "label": "No le demos más vueltas: toca trabajar y ganar.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "pasar página y centrarse en el siguiente partido",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-18T18:46:09.279950+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "mantener",
+    "label": "Lo dicho, dicho está. Quiero ver reacción, no quejas.",
+    "at": "2026-12-18T18:48:14.708954+00:00",
+    "applied": [
+     "Vestuario -5",
+     "Junta +2",
+     "Afición +1"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-59ce7d54c1",
+   "followSpec": [
+    "derby.Derrota.fans",
+    0
+   ],
+   "voiceData": {
+    "rival": "PFC CSKA Moscow",
+    "result": "Derrota",
+    "score": "2-1",
+    "competition": "Liga Premier de Rusia",
+    "stage": "Inicio de liga",
+    "rnd": "",
+    "cup": "la Liga Premier de Rusia",
+    "score_txt": " (2-1)",
+    "score_or_win": "2-1",
+    "score_or_loss": "2-1",
+    "kind": "",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "player": "",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El capitán, en nombre de los pesos pesados del vestuario",
+   "sequence": [],
+   "templateOptions": {
+    "disculpa": "Diles que mañana hablamos. Si me pasé, lo reconoceré dentro.",
+    "mantener": "Lo dicho, dicho está. Quiero ver reacción, no quejas.",
+    "pasar": "No le demos más vueltas: toca trabajar y ganar."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-ecf90b29bf",
+   "key": "ev:ev-59ce7d54c1:derby",
+   "kind": "event_derby",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "Derrota dolorosa ante PFC CSKA Moscow",
+   "body": "Míster, ayer muchos se fueron antes del final tras caer ante PFC CSKA Moscow (2-1). ¿Qué les dice a los que pagan su abono? Se jugaba en Liga Premier de Rusia, inicio de liga.",
+   "templateBody": "Míster, ayer muchos se fueron antes del final tras caer ante PFC CSKA Moscow (2-1). ¿Qué les dice a los que pagan su abono? Se jugaba en Liga Premier de Rusia, inicio de liga.",
+   "facts": [
+    "Quién pregunta: El portavoz de la peña más antigua del club.",
+    "Derbi ante PFC CSKA Moscow: derrota 2-1 (Liga Premier de Rusia, inicio de liga).",
+    "Competición: Liga Premier de Rusia, inicio de liga. Importancia del partido: baja."
+   ],
+   "options": [
+    {
+     "id": "perdon",
+     "label": "Lo siento de verdad. Os prometo que en casa no se nos escapa nada más este tramo.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -4,
+       "label": "Afición -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -1,
+       "label": "Vestuario -1",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "word",
+       "text": "No perder en casa hasta el cierre de invierno 2018/19",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -3,
+         "label": "Afición -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "wkind": "home_unbeaten",
+        "sender": "fans"
+       },
+       "label": "Promesa de palabra: No perder en casa hasta el cierre de invierno 2018/19",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Afición +4; si no: Afición -4). Es de palabra: al vencer te preguntarán si la cumpliste",
+       "tone": "promise",
+       "word": true
+      }
+     ],
+     "stance": "pedir perdón a la grada y prometer no perder en casa",
+     "profile": "ambitious"
+    },
+    {
+     "id": "defender",
+     "label": "No voy a señalar a nadie: el grupo compitió. El próximo derbi será nuestro.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -7,
+       "label": "Afición -7",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "word",
+       "text": "Ganar el próximo partido ante PFC CSKA Moscow",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": "PFC CSKA Moscow",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 4,
+         "label": "Afición +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 1,
+         "label": "Vestuario +1",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -4,
+         "label": "Afición -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "wkind": "derby_win",
+        "sender": "fans"
+       },
+       "label": "Promesa de palabra: Ganar el próximo partido ante PFC CSKA Moscow",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Afición +5, Vestuario +1; si no: Afición -5). Es de palabra: al vencer te preguntarán si la cumpliste",
+       "tone": "promise",
+       "word": true
+      }
+     ],
+     "stance": "defender a los jugadores y prometer ganar el próximo partido ante el rival",
+     "profile": "ambitious"
+    },
+    {
+     "id": "castigo",
+     "label": "Algunos no entendieron lo que significa jugar ante PFC CSKA Moscow. Tomaré decisiones.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -4,
+       "label": "Afición -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      }
+     ],
+     "stance": "señalar a los culpables",
+     "profile": "controversial"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-18T18:45:40.109257+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "defender",
+    "label": "No voy a señalar a nadie: el grupo compitió. El próximo derbi será nuestro.",
+    "at": "2026-12-18T18:46:09.279625+00:00",
+    "applied": [
+     "Afición -8 (ya estaba muy alto: cuesta más)",
+     "Junta -2",
+     "Vestuario +1 (ya estaba muy alto: cuesta más)",
+     "Promesa de palabra: Ganar el próximo partido ante PFC CSKA Moscow"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-59ce7d54c1",
+   "voice": "derby.Derrota.fans",
+   "voiceData": {
+    "rival": "PFC CSKA Moscow",
+    "result": "Derrota",
+    "score": "2-1",
+    "competition": "Liga Premier de Rusia",
+    "stage": "Inicio de liga",
+    "rnd": "",
+    "cup": "la Liga Premier de Rusia",
+    "score_txt": " (2-1)",
+    "score_or_win": "2-1",
+    "score_or_loss": "2-1",
+    "kind": "",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "player": "",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El portavoz de la peña más antigua del club",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": -6
+    },
+    {
+     "m": "board",
+     "d": -2
+    }
+   ],
+   "templateOptions": {
+    "perdon": "Lo siento de verdad. Os prometo que en casa no se nos escapa nada más este tramo.",
+    "defender": "No voy a señalar a nadie: el grupo compitió. El próximo derbi será nuestro.",
+    "castigo": "Algunos no entendieron lo que significa jugar ante PFC CSKA Moscow. Tomaré decisiones."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-1574cd6bf6",
+   "key": "ev:ev-c230ba0e9c:board",
+   "kind": "event_board",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "La junta, decepcionada tras la Copa de Rusia",
+   "body": "Me han trasladado su respuesta: «No voy a esconderlo: el arbitraje nos ha condenado ante FC Tom Tomsk y todos lo han visto». Míster, lo de la Copa de Rusia no entraba en los planes: fuera en primera ronda ante FC Tom Tomsk. El objetivo era «Hacer una buena ronda en la copa nacional». Necesito saber cómo va a reaccionar el equipo.",
+   "templateBody": "Me han trasladado su respuesta: «No voy a esconderlo: el arbitraje nos ha condenado ante FC Tom Tomsk y todos lo han visto». Míster, lo de la Copa de Rusia no entraba en los planes: fuera en primera ronda ante FC Tom Tomsk. El objetivo era «Hacer una buena ronda en la copa nacional». Necesito saber cómo va a reaccionar el equipo.",
+   "facts": [
+    "Quién pregunta: El presidente.",
+    "Antes, a Una redactora de la televisión regional, el entrenador respondió: «No voy a esconderlo: el arbitraje nos ha condenado ante FC Tom Tomsk y todos lo han visto».",
+    "Eliminados de la Copa de Rusia en primera ronda ante FC Tom Tomsk.",
+    "Objetivo de la junta «Hacer una buena ronda en la copa nacional»: fallado."
+   ],
+   "options": [
+    {
+     "id": "liga",
+     "label": "Asumo el golpe. A cambio, me comprometo a acabar entre los 9 primeros.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "position",
+       "text": "Acabar entre los 9 primeros",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": 9,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 6,
+         "label": "Junta +6",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -8,
+         "label": "Junta -8",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Acabar entre los 9 primeros",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Junta +6; si no: Junta -8)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer un resultado concreto en liga",
+     "profile": "ambitious"
+    },
+    {
+     "id": "paciencia",
+     "label": "No voy a dramatizar una eliminatoria. Necesito tiempo y confianza, presidente.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      }
+     ],
+     "stance": "pedir paciencia a la junta",
+     "profile": "calm"
+    },
+    {
+     "id": "refuerzo",
+     "label": "Para competir en todo necesito un refuerzo más. Si me lo dan, lo ficharé en este mercado.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "signing",
+       "text": "Fichar un refuerzo en el próximo mercado",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": 110000,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 3,
+         "label": "Junta +3",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": -4,
+         "label": "Junta -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "knownMids": [
+         "12c65fdd5330",
+         "f201dc7cc257",
+         "1f8b9ba16506",
+         "68547bcb0568",
+         "54db2c6d6a50",
+         "c63da41830f2",
+         "147019a7d759",
+         "9bd212e35af6",
+         "0d1e2a9661e0",
+         "6c93a057a663",
+         "5359b5f4a2a8",
+         "5d2e81485112",
+         "8237243b824a",
+         "c5757d28d96c",
+         "8520867f8766",
+         "6793998424ee",
+         "6529111c470b",
+         "8a9c6619cc7d",
+         "9c4f4061e50c",
+         "582673386423",
+         "83518c2ce877",
+         "1b57f6d76537",
+         "ff099fc48ffe"
+        ]
+       },
+       "label": "Promesa: Fichar un refuerzo en el próximo mercado",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Junta +3, Afición +3; si no: Junta -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "pedir un fichaje y comprometerse a hacerlo",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T23:22:33.079502+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "paciencia",
+    "label": "No voy a dramatizar una eliminatoria. Necesito tiempo y confianza, presidente.",
+    "at": "2026-12-17T23:23:34.128939+00:00",
+    "applied": [
+     "Junta -4"
+    ],
+    "profile": "calm"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-c230ba0e9c",
+   "voice": "cup_out.president",
+   "voiceData": {
+    "round": "Primera ronda",
+    "rival": "FC Tom Tomsk",
+    "competition": "Copa de Rusia",
+    "rnd": "primera ronda",
+    "cup": "la Copa de Rusia",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "kind": "",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "player": "",
+    "pos": "",
+    "target": 9,
+    "early_line": "Era una ronda asequible y la crítica es dura.",
+    "goal_line": "El objetivo era «Hacer una buena ronda en la copa nacional». ",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El presidente",
+   "sequence": [],
+   "reactionBase": [
+    {
+     "m": "board",
+     "d": -1
+    }
+   ],
+   "templateOptions": {
+    "liga": "Asumo el golpe. A cambio, me comprometo a acabar entre los 9 primeros.",
+    "paciencia": "No voy a dramatizar una eliminatoria. Necesito tiempo y confianza, presidente.",
+    "refuerzo": "Para competir en todo necesito un refuerzo más. Si me lo dan, lo ficharé en este mercado."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-d92e71899f",
+   "key": "ev:ev-c230ba0e9c:press",
+   "kind": "event_press",
+   "sender": "press",
+   "senderLabel": "Prensa",
+   "subject": "Rueda de prensa tras caer ante FC Tom Tomsk",
+   "body": "Míster, eliminados en primera ronda de la Copa de Rusia ante FC Tom Tomsk. Era una ronda asequible y la crítica es dura. ¿Quién es el responsable de esta eliminación?",
+   "templateBody": "Míster, eliminados en primera ronda de la Copa de Rusia ante FC Tom Tomsk. Era una ronda asequible y la crítica es dura. ¿Quién es el responsable de esta eliminación?",
+   "facts": [
+    "Quién pregunta: Una redactora de la televisión regional.",
+    "Eliminados de la Copa de Rusia en primera ronda ante FC Tom Tomsk.",
+    "Objetivo de la junta «Hacer una buena ronda en la copa nacional»: fallado."
+   ],
+   "options": [
+    {
+     "id": "culpa",
+     "label": "La responsabilidad es mía. Planteé mal la eliminatoria ante FC Tom Tomsk y lo asumo.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -7,
+       "label": "Junta -7",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -6,
+       "label": "Afición -6",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ],
+     "stance": "autocrítica: el entrenador asume la culpa",
+     "profile": "calm"
+    },
+    {
+     "id": "liga",
+     "label": "Lo de la Copa de Rusia ya no tiene arreglo. La respuesta la daremos en liga, con tres victorias seguidas.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -8,
+       "label": "Junta -8",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -4,
+       "label": "Afición -4",
+       "tone": "down"
+      },
+      {
+       "t": "promise",
+       "kind": "word",
+       "text": "Ganar los próximos 3 partidos de liga",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 1,
+         "label": "Junta +1",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -4,
+         "label": "Afición -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "wkind": "win3",
+        "sender": "press"
+       },
+       "label": "Promesa de palabra: Ganar los próximos 3 partidos de liga",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Afición +3, Junta +1; si no: Afición -4). Es de palabra: al vencer te preguntarán si la cumpliste",
+       "tone": "promise",
+       "word": true
+      }
+     ],
+     "stance": "pasar página y centrarse en la liga, prometiendo ganar los próximos 3",
+     "profile": "ambitious"
+    },
+    {
+     "id": "arbitro",
+     "label": "No voy a esconderlo: el arbitraje nos ha condenado ante FC Tom Tomsk y todos lo han visto.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -13,
+       "label": "Junta -13",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -2,
+       "label": "Afición -2",
+       "tone": "down"
+      },
+      {
+       "t": "chain",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "msg": {
+        "sender": "press",
+        "subject": "¿Mantiene lo que dijo del árbitro ante FC Tom Tomsk?",
+        "body": "Tras caer en primera ronda ante FC Tom Tomsk culpó al arbitraje. Ha pasado un tiempo y la federación ha pedido explicaciones. ¿Mantiene sus palabras?",
+        "facts": [
+         "Declaración anterior: culpó al arbitraje de la eliminación ante FC Tom Tomsk."
+        ],
+        "options": [
+         {
+          "id": "mantengo",
+          "label": "«Lo mantengo, palabra por palabra»",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "fans",
+            "d": 2,
+            "label": "Afición +2",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "board",
+            "d": -3,
+            "label": "Junta -3",
+            "tone": "down"
+           }
+          ],
+          "stance": "mantener la polémica",
+          "profile": "controversial"
+         },
+         {
+          "id": "rectifico",
+          "label": "Rectificar: «Me dejé llevar»",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 2,
+            "label": "Junta +2",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "fans",
+            "d": -1,
+            "label": "Afición -1",
+            "tone": "down"
+           }
+          ],
+          "stance": "rectificar con calma",
+          "profile": "calm"
+         },
+         {
+          "id": "futbol",
+          "label": "«Prefiero hablar de fútbol»",
+          "effects": [
+           {
+            "t": "meter",
+            "m": "dressing",
+            "d": 1,
+            "label": "Vestuario +1",
+            "tone": "up"
+           },
+           {
+            "t": "meter",
+            "m": "board",
+            "d": 1,
+            "label": "Junta +1",
+            "tone": "up"
+           }
+          ],
+          "stance": "pasar página"
+         }
+        ]
+       },
+       "label": "Prensa volverá a escribirte",
+       "detail": "En el cierre de invierno 2018/19",
+       "tone": "info"
+      }
+     ],
+     "stance": "culpar al árbitro",
+     "profile": "controversial"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T23:22:10.659115+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "arbitro",
+    "label": "No voy a esconderlo: el arbitraje nos ha condenado ante FC Tom Tomsk y todos lo han visto.",
+    "at": "2026-12-17T23:22:33.079221+00:00",
+    "applied": [
+     "Junta -13",
+     "Afición -2",
+     "Prensa volverá a escribirte"
+    ],
+    "profile": "controversial"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-c230ba0e9c",
+   "voice": "cup_out.press",
+   "voiceData": {
+    "round": "Primera ronda",
+    "rival": "FC Tom Tomsk",
+    "competition": "Copa de Rusia",
+    "rnd": "primera ronda",
+    "cup": "la Copa de Rusia",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "kind": "",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "player": "",
+    "pos": "",
+    "target": 9,
+    "early_line": "Era una ronda asequible y la crítica es dura.",
+    "goal_line": "El objetivo era «Hacer una buena ronda en la copa nacional». ",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "Una redactora de la televisión regional",
+   "eventBase": [
+    {
+     "m": "board",
+     "d": -8
+    },
+    {
+     "m": "fans",
+     "d": -5
+    }
+   ],
+   "templateOptions": {
+    "culpa": "La responsabilidad es mía. Planteé mal la eliminatoria ante FC Tom Tomsk y lo asumo.",
+    "liga": "Lo de la Copa de Rusia ya no tiene arreglo. La respuesta la daremos en liga, con tres victorias seguidas.",
+    "arbitro": "No voy a esconderlo: el arbitraje nos ha condenado ante FC Tom Tomsk y todos lo han visto."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-d224c1c034",
+   "key": "ev:ev-8fffa0ee25:agent",
+   "kind": "event_agent",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El entorno de Artem Kravchuk",
+   "body": "Tomo nota: «Artem Kravchuk es muy joven: con calma». Represento a Artem Kravchuk. Después de su debut con el primer equipo, su primer gol, su gran actuación y su gol decisivo, su familia y yo queremos saber con qué planes cuenta el club para él.",
+   "templateBody": "Tomo nota: «Artem Kravchuk es muy joven: con calma». Represento a Artem Kravchuk. Después de su debut con el primer equipo, su primer gol, su gran actuación y su gol decisivo, su familia y yo queremos saber con qué planes cuenta el club para él.",
+   "facts": [
+    "Quién pregunta: El agente del jugador.",
+    "Antes, a El presidente de la federación de peñas, el entrenador respondió: «Artem Kravchuk es muy joven: con calma».",
+    "Debut con el primer equipo + Primer gol + Gran actuación + Gol decisivo: Artem Kravchuk.",
+    "Artem Kravchuk: LW, 17 años, media 64, potencial 88.",
+    "Exaltación: enorme (4 motivos).",
+    "Situación en los últimos partidos: debutante."
+   ],
+   "options": [
+    {
+     "id": "renovar",
+     "label": "Hablar de una renovación con mejora",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -5,
+       "label": "Junta -5",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a Artem Kravchuk",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-05124c3adf",
+        "name": "Artem Kravchuk"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -6,
+         "label": "Vestuario -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a Artem Kravchuk",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Vestuario +3; si no: Vestuario -5)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer una renovación",
+     "profile": "ambitious"
+    },
+    {
+     "id": "continuidad",
+     "label": "Darle continuidad tras el debut",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar continuidad a Artem Kravchuk",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-05124c3adf",
+        "name": "Artem Kravchuk"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -6,
+         "label": "Vestuario -6",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar continuidad a Artem Kravchuk",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +2; si no: Vestuario -5)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "darle continuidad",
+     "profile": "calm"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T22:47:57.606112+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "continuidad",
+    "label": "Darle continuidad tras el debut",
+    "at": "2026-12-17T22:48:25.840606+00:00",
+    "applied": [
+     "Vestuario +1 (ya estaba muy alto: cuesta más)",
+     "Afición +1",
+     "Promesa abierta: Dar continuidad a Artem Kravchuk"
+    ],
+    "profile": "calm"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-8fffa0ee25",
+   "player": {
+    "id": "youth-05124c3adf",
+    "name": "Artem Kravchuk"
+   },
+   "voice": "youth_debut.agent",
+   "voiceData": {
+    "player": "Artem Kravchuk",
+    "playerName": "Artem Kravchuk",
+    "kinds": "Debut con el primer equipo|Primer gol|Gran actuación|Gol decisivo",
+    "kind": "debut con el primer equipo",
+    "count": 4,
+    "ageGroup": "muy_joven",
+    "status": "Debut",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "4",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El agente del jugador",
+   "sequence": [],
+   "templateOptions": {
+    "renovar": "Hablar de una renovación con mejora",
+    "ceder": "Cederlo para que sume minutos",
+    "continuidad": "Darle continuidad tras el debut"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-a6464ae9e0",
+   "key": "ev:ev-8fffa0ee25:fans",
+   "kind": "event_fans",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "Artem Kravchuk desata a la grada",
+   "body": "Hoy se habla de Artem Kravchuk: su debut con el primer equipo, su primer gol, su gran actuación y su gol decisivo. La grada pide verle más. La grada está desatada: es una noche para recordar. ¿Qué papel va a tener a partir de ahora? Últimamente es debutante.",
+   "templateBody": "Hoy se habla de Artem Kravchuk: su debut con el primer equipo, su primer gol, su gran actuación y su gol decisivo. La grada pide verle más. La grada está desatada: es una noche para recordar. ¿Qué papel va a tener a partir de ahora? Últimamente es debutante.",
+   "facts": [
+    "Debut con el primer equipo + Primer gol + Gran actuación + Gol decisivo: Artem Kravchuk.",
+    "Artem Kravchuk: LW, 17 años, media 64, potencial 88.",
+    "Exaltación: enorme (4 motivos).",
+    "Situación en los últimos partidos: debutante."
+   ],
+   "options": [
+    {
+     "id": "minutos",
+     "label": "«Artem Kravchuk tendrá minutos»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 15,
+       "label": "Afición +15",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a Artem Kravchuk",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-05124c3adf",
+        "name": "Artem Kravchuk"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 4,
+         "label": "Vestuario +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -5,
+         "label": "Vestuario -5",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a Artem Kravchuk",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +2; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer minutos al joven, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "pies",
+     "label": "«Artem Kravchuk es muy joven: con calma»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 6,
+       "label": "Vestuario +6",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 12,
+       "label": "Afición +12",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "paciencia con el joven, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "cantera",
+     "label": "«Artem Kravchuk demuestra que la cantera funciona»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 15,
+       "label": "Afición +15",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "reivindicar la cantera"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T22:47:41.256126+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "pies",
+    "label": "«Artem Kravchuk es muy joven: con calma»",
+    "at": "2026-12-17T22:47:57.605896+00:00",
+    "applied": [
+     "Vestuario +6",
+     "Afición +4 (ya estaba muy alto: cuesta más)",
+     "Junta +1"
+    ],
+    "profile": "calm"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-8fffa0ee25",
+   "player": {
+    "id": "youth-05124c3adf",
+    "name": "Artem Kravchuk"
+   },
+   "voice": "youth_debut.fans",
+   "voiceData": {
+    "player": "Artem Kravchuk",
+    "playerName": "Artem Kravchuk",
+    "kinds": "Debut con el primer equipo|Primer gol|Gran actuación|Gol decisivo",
+    "kind": "debut con el primer equipo",
+    "count": 4,
+    "ageGroup": "muy_joven",
+    "status": "Debut",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "4",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El presidente de la federación de peñas",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": 12
+    },
+    {
+     "m": "dressing",
+     "d": 4
+    }
+   ],
+   "templateOptions": {
+    "minutos": "«Artem Kravchuk tendrá minutos»",
+    "pies": "«Artem Kravchuk es muy joven: con calma»",
+    "cantera": "«Artem Kravchuk demuestra que la cantera funciona»"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-8cf8db94d4",
+   "key": "ev:ev-806c725dea:f0",
+   "kind": "event_captain",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "El vestuario tras ganar a Zenit St. Petersburg",
+   "body": "Le escribo como capitán. Tras ganar a Zenit St. Petersburg y oírle decir «Contento, claro, pero ganar a Zenit St. Petersburg no cambia nuestros objetivos», el grupo está arriba. ¿Qué nos pide ahora?",
+   "templateBody": "Le escribo como capitán. Tras ganar a Zenit St. Petersburg y oírle decir «Contento, claro, pero ganar a Zenit St. Petersburg no cambia nuestros objetivos», el grupo está arriba. ¿Qué nos pide ahora?",
+   "facts": [
+    "Quién pregunta: El segundo capitán.",
+    "Antes, a El portavoz de la peña más antigua del club, el entrenador respondió: «Contento, claro, pero ganar a Zenit St. Petersburg no cambia nuestros objetivos»."
+   ],
+   "options": [
+    {
+     "id": "disfrutar",
+     "label": "Que disfruten esta noche. Se lo han ganado.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -5,
+       "label": "Junta -5",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      }
+     ],
+     "stance": "dejar disfrutar al grupo"
+    },
+    {
+     "id": "foco",
+     "label": "Mañana a las diez, todos a entrenar. El siguiente partido también cuenta.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "mantener el foco en el siguiente partido"
+    },
+    {
+     "id": "premio",
+     "label": "Vamos a celebrarlo juntos con una cena de toda la plantilla.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "premiar al grupo con una cena"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T21:49:08.272618+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "disfrutar",
+    "label": "Que disfruten esta noche. Se lo han ganado.",
+    "at": "2026-12-17T21:51:17.453034+00:00",
+    "applied": [
+     "Junta -5",
+     "Vestuario +3"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-806c725dea",
+   "followSpec": [
+    "derby.Victoria.fans",
+    0
+   ],
+   "voiceData": {
+    "rival": "Zenit St. Petersburg",
+    "result": "Victoria",
+    "score": "2-1",
+    "competition": "Liga Premier de Rusia",
+    "stage": "Inicio de liga",
+    "rnd": "",
+    "cup": "la Liga Premier de Rusia",
+    "score_txt": " (2-1)",
+    "score_or_win": "2-1",
+    "score_or_loss": "2-1",
+    "kind": "",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "player": "",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El segundo capitán",
+   "sequence": [],
+   "templateOptions": {
+    "disfrutar": "Que disfruten esta noche. Se lo han ganado.",
+    "foco": "Mañana a las diez, todos a entrenar. El siguiente partido también cuenta.",
+    "premio": "Vamos a celebrarlo juntos con una cena de toda la plantilla."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-241e681479",
+   "key": "ev:ev-806c725dea:derby",
+   "kind": "event_derby",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "¡Derbi ganado a Zenit St. Petersburg!",
+   "body": "Míster, en el bar de la peña aún se celebra el 2-1 ante Zenit St. Petersburg. ¿Esto es el principio de algo grande? Se jugaba en Liga Premier de Rusia, inicio de liga.",
+   "templateBody": "Míster, en el bar de la peña aún se celebra el 2-1 ante Zenit St. Petersburg. ¿Esto es el principio de algo grande? Se jugaba en Liga Premier de Rusia, inicio de liga.",
+   "facts": [
+    "Quién pregunta: El portavoz de la peña más antigua del club.",
+    "Derbi ante Zenit St. Petersburg: victoria 2-1 (Liga Premier de Rusia, inicio de liga).",
+    "Competición: Liga Premier de Rusia, inicio de liga. Importancia del partido: baja."
+   ],
+   "options": [
+    {
+     "id": "celebrar",
+     "label": "Esta victoria ante Zenit St. Petersburg es vuestra. Habéis empujado los noventa minutos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 10,
+       "label": "Afición +10",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "dedicar la victoria a la afición"
+    },
+    {
+     "id": "humildad",
+     "label": "Contento, claro, pero ganar a Zenit St. Petersburg no cambia nuestros objetivos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 8,
+       "label": "Afición +8",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "humildad, pies en el suelo",
+     "profile": "ambitious"
+    },
+    {
+     "id": "vuelta",
+     "label": "Esto no se queda aquí: el próximo partido ante Zenit St. Petersburg también será nuestro.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 10,
+       "label": "Afición +10",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "word",
+       "text": "Ganar el próximo partido ante Zenit St. Petersburg",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": "Zenit St. Petersburg",
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 4,
+         "label": "Afición +4",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 1,
+         "label": "Vestuario +1",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -4,
+         "label": "Afición -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "wkind": "derby_win",
+        "sender": "fans"
+       },
+       "label": "Promesa de palabra: Ganar el próximo partido ante Zenit St. Petersburg",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Afición +5, Vestuario +1; si no: Afición -5). Es de palabra: al vencer te preguntarán si la cumpliste",
+       "tone": "promise",
+       "word": true
+      }
+     ],
+     "stance": "prometer ganar también el próximo partido ante el rival",
+     "profile": "ambitious"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T21:48:46.429227+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "humildad",
+    "label": "Contento, claro, pero ganar a Zenit St. Petersburg no cambia nuestros objetivos.",
+    "at": "2026-12-17T21:49:08.272375+00:00",
+    "applied": [
+     "Afición +3 (ya estaba muy alto: cuesta más)",
+     "Vestuario +4",
+     "Junta +1"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-806c725dea",
+   "voice": "derby.Victoria.fans",
+   "voiceData": {
+    "rival": "Zenit St. Petersburg",
+    "result": "Victoria",
+    "score": "2-1",
+    "competition": "Liga Premier de Rusia",
+    "stage": "Inicio de liga",
+    "rnd": "",
+    "cup": "la Liga Premier de Rusia",
+    "score_txt": " (2-1)",
+    "score_or_win": "2-1",
+    "score_or_loss": "2-1",
+    "kind": "",
+    "count_cap": "",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "player": "",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El portavoz de la peña más antigua del club",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": 8
+    },
+    {
+     "m": "dressing",
+     "d": 2
+    }
+   ],
+   "templateOptions": {
+    "celebrar": "Esta victoria ante Zenit St. Petersburg es vuestra. Habéis empujado los noventa minutos.",
+    "humildad": "Contento, claro, pero ganar a Zenit St. Petersburg no cambia nuestros objetivos.",
+    "vuelta": "Esto no se queda aquí: el próximo partido ante Zenit St. Petersburg también será nuestro."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-1ab07da52f",
+   "key": "follow:pr-3f17750897",
+   "kind": "promise_kept",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Promesa cumplida: Ceder a Vadim Artamonov",
+   "body": "Se ha cumplido lo prometido: ceder a Vadim Artamonov. La cerraste a mano desde la bandeja (cumplida). Se valora que cumpla su palabra.",
+   "templateBody": "Se ha cumplido lo prometido: ceder a Vadim Artamonov. La cerraste a mano desde la bandeja (cumplida). Se valora que cumpla su palabra.",
+   "facts": [
+    "Promesa cumplida: Ceder a Vadim Artamonov. La cerraste a mano desde la bandeja (cumplida)."
+   ],
+   "options": [
+    {
+     "id": "gracias",
+     "label": "Agradecer la confianza",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "profile": "calm"
+    },
+    {
+     "id": "publico",
+     "label": "Hacerlo público en rueda de prensa",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -1,
+       "label": "Vestuario -1",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "siguiente",
+     "label": "«Ahora, a por lo siguiente»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T20:29:43.907422+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "publico",
+    "label": "Hacerlo público en rueda de prensa",
+    "at": "2026-12-17T21:45:36.042133+00:00",
+    "applied": [
+     "Junta -3",
+     "Afición +1 (ya estaba muy alto: cuesta más)",
+     "Vestuario -1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-99cd33ee67",
+   "key": "move:youth:youth-420cfcc52f:2:summer",
+   "kind": "move_youth",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "Vadim Artamonov sube al primer equipo",
+   "body": "Míster, en el vestuario hay curiosidad por Vadim Artamonov: 51 de media y mucho futuro. ¿Cómo quiere que lo acojamos?",
+   "templateBody": "Míster, en el vestuario hay curiosidad por Vadim Artamonov: 51 de media y mucho futuro. ¿Cómo quiere que lo acojamos?",
+   "facts": [
+    "Quién pregunta: El capitán.",
+    "Movimiento: Vadim Artamonov sube de la cantera (51 de media, 25 mil €).",
+    "CDM, 17 años, media 51, potencial 82.",
+    "Temporada 2018/19, mercado de verano. Liga: Liga Premier de Rusia."
+   ],
+   "options": [
+    {
+     "id": "minutos",
+     "label": "Que nadie se sorprenda si Vadim Artamonov sale de inicio pronto. Tendrá minutos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a Vadim Artamonov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-420cfcc52f",
+        "name": "Vadim Artamonov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 3,
+         "label": "Vestuario +3",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 3,
+         "label": "Afición +3",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -4,
+         "label": "Vestuario -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a Vadim Artamonov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +3; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer minutos al canterano, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "paciencia",
+     "label": "Viene a aprender. Los minutos llegarán cuando toque.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "paciencia con el canterano, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "ceder",
+     "label": "Lo mejor para Vadim Artamonov quizá sea una cesión. Lo decidiremos pronto.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "loan",
+       "text": "Ceder a Vadim Artamonov",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "youth-420cfcc52f",
+        "name": "Vadim Artamonov"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -2,
+         "label": "Vestuario -2",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Ceder a Vadim Artamonov",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Junta +2; si no: Vestuario -2)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "cederle para que juegue"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T20:29:21.326561+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "ceder",
+    "label": "Lo mejor para Vadim Artamonov quizá sea una cesión. Lo decidiremos pronto.",
+    "at": "2026-12-17T20:29:38.052069+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Junta +1",
+     "Promesa abierta: Ceder a Vadim Artamonov"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "12c65fdd5330"
+   ],
+   "player": {
+    "id": "youth-420cfcc52f",
+    "name": "Vadim Artamonov"
+   },
+   "voice": "move.youth.captain",
+   "voiceData": {
+    "player": "Vadim Artamonov",
+    "pos": "CDM",
+    "age": 17,
+    "ovr": 51,
+    "pot": 82,
+    "from_club": "su anterior club",
+    "fee_txt": " por 25 mil €",
+    "wage_txt": "500 € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "se marcha",
+    "fee_line": "",
+    "reinvest": "12 mil €",
+    "window": "verano"
+   },
+   "speaker": "El capitán",
+   "sequence": [],
+   "balanced": true
+  },
+  {
+   "id": "msg-a23740dc0e",
+   "key": "mv:f201dc7cc257:f0",
+   "kind": "event_captain",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "El vestuario y la llegada de P. Yakovlev",
+   "body": "Míster, el grupo leyó lo que dijo en la presentación: «Viene a competir por su sitio. La plantilla gana con él, y eso es lo que buscaba». Hay quien teme perder su sitio con P. Yakovlev. ¿Qué les digo?",
+   "templateBody": "Míster, el grupo leyó lo que dijo en la presentación: «Viene a competir por su sitio. La plantilla gana con él, y eso es lo que buscaba». Hay quien teme perder su sitio con P. Yakovlev. ¿Qué les digo?",
+   "facts": [
+    "Quién pregunta: El segundo capitán.",
+    "Antes, a Un periodista de un diario deportivo local, el entrenador respondió: «Viene a competir por su sitio. La plantilla gana con él, y eso es lo que buscaba»."
+   ],
+   "options": [
+    {
+     "id": "calma",
+     "label": "Nadie pierde nada por un fichaje: hay sitio para todos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      }
+     ],
+     "stance": "tranquilizar al grupo con calma",
+     "profile": "ambitious"
+    },
+    {
+     "id": "exigir",
+     "label": "La competencia nos hace mejores. Quien quiera jugar, que lo demuestre.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "exigir competencia",
+     "profile": "ambitious"
+    },
+    {
+     "id": "integrar",
+     "label": "Ayudadle a adaptarse. Cuanto antes esté bien, mejor para todos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 3,
+       "label": "Vestuario +3",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "integrar al recién llegado"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T18:37:34.756517+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "exigir",
+    "label": "La competencia nos hace mejores. Quien quiera jugar, que lo demuestre.",
+    "at": "2026-12-17T18:37:56.369849+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Junta +2"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "f201dc7cc257"
+   ],
+   "followSpec": [
+    "move.signing.press",
+    0
+   ],
+   "voiceData": {
+    "player": "P. Yakovlev",
+    "pos": "LM",
+    "age": 27,
+    "ovr": 74,
+    "pot": 74,
+    "from_club": "FC Anzhi Makhachkala",
+    "fee_txt": " por 3,9 M€",
+    "wage_txt": "40 mil € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "se marcha",
+    "fee_line": "",
+    "reinvest": "1,9 M€",
+    "window": "verano"
+   },
+   "speaker": "El segundo capitán",
+   "sequence": [],
+   "reactionBase": [
+    {
+     "m": "dressing",
+     "d": 1
+    }
+   ],
+   "templateOptions": {
+    "calma": "Nadie pierde nada por un fichaje: hay sitio para todos.",
+    "exigir": "La competencia nos hace mejores. Quien quiera jugar, que lo demuestre.",
+    "integrar": "Ayudadle a adaptarse. Cuanto antes esté bien, mejor para todos."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-27dcd37452",
+   "key": "limit:board:Finanzas:Masa salarial (€/sem):1",
+   "kind": "limit",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Superas el límite: Masa salarial (€/sem)",
+   "body": "Según la junta, «Masa salarial (€/sem)» debe quedar como máximo en 376 mil € y ahora está en 384 mil € (8 mil € por encima). Quiero saber cómo piensa corregirlo.",
+   "templateBody": "Según la junta, «Masa salarial (€/sem)» debe quedar como máximo en 376 mil € y ahora está en 384 mil € (8 mil € por encima). Quiero saber cómo piensa corregirlo.",
+   "facts": [
+    "Límite: Masa salarial (€/sem) (como máximo 376 mil €), fijado por la junta.",
+    "Ahora: 384 mil €.",
+    "Estado: superado."
+   ],
+   "options": [
+    {
+     "id": "corregir",
+     "label": "Lo corregiré cuanto antes",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "comprometerse a corregirlo pronto",
+     "profile": "ambitious"
+    },
+    {
+     "id": "temporal",
+     "label": "Es algo temporal, se arreglará solo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "explicar que es temporal"
+    },
+    {
+     "id": "ignorar",
+     "label": "No es mi prioridad ahora",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "restarle importancia"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T18:35:23.464581+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "temporal",
+    "label": "Es algo temporal, se arreglará solo",
+    "at": "2026-12-17T18:36:51.252538+00:00",
+    "applied": [
+     "Junta -2",
+     "Vestuario +1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "limit": {
+    "id": "board:Finanzas:Masa salarial (€/sem)",
+    "label": "Masa salarial (€/sem)",
+    "state": "broken"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-cc63f4c205",
+   "key": "limit:rule:mix-deuda-masa-salarial:Masa salarial (€/sem):1",
+   "kind": "limit",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Cerca de incumplir: Masa salarial (€/sem)",
+   "body": "«Masa salarial (€/sem)» está en 384 mil € y las reglas de la partida piden como máximo 386 mil €: te quedan solo 3 mil € de margen. Cualquier movimiento más puede hacerte incumplirlo.",
+   "templateBody": "«Masa salarial (€/sem)» está en 384 mil € y las reglas de la partida piden como máximo 386 mil €: te quedan solo 3 mil € de margen. Cualquier movimiento más puede hacerte incumplirlo.",
+   "facts": [
+    "Límite: Masa salarial (€/sem) (como máximo 386 mil €), fijado por las reglas de la partida.",
+    "Ahora: 384 mil €.",
+    "Estado: al límite."
+   ],
+   "options": [
+    {
+     "id": "vigilar",
+     "label": "Lo vigilaré en cada movimiento",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "prometer vigilarlo",
+     "profile": "ambitious"
+    },
+    {
+     "id": "margen",
+     "label": "Aún hay margen, puedo apurarlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -1,
+       "label": "Junta -1",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "apurar el margen"
+    },
+    {
+     "id": "esfuerzo",
+     "label": "Pediré un esfuerzo al vestuario",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "pedir esfuerzo al vestuario"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T18:35:23.464444+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "margen",
+    "label": "Aún hay margen, puedo apurarlo",
+    "at": "2026-12-17T18:37:03.073994+00:00",
+    "applied": [
+     "Junta -1",
+     "Afición +1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "limit": {
+    "id": "rule:mix-deuda-masa-salarial:Masa salarial (€/sem)",
+    "label": "Masa salarial (€/sem)",
+    "state": "near"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-a8a4e8fa30",
+   "key": "limit:rule:plantilla:Jugadores en plantilla (máximo):1",
+   "kind": "limit",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Cerca de incumplir: Jugadores en plantilla (máximo)",
+   "body": "«Jugadores en plantilla (máximo)» está en 27 y las reglas de la partida piden como máximo 30: te quedan solo 3 de margen. Cualquier movimiento más puede hacerte incumplirlo.",
+   "templateBody": "«Jugadores en plantilla (máximo)» está en 27 y las reglas de la partida piden como máximo 30: te quedan solo 3 de margen. Cualquier movimiento más puede hacerte incumplirlo.",
+   "facts": [
+    "Límite: Jugadores en plantilla (máximo) (como máximo 30), fijado por las reglas de la partida.",
+    "Ahora: 27.",
+    "Estado: al límite."
+   ],
+   "options": [
+    {
+     "id": "vigilar",
+     "label": "Lo vigilaré en cada movimiento",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "prometer vigilarlo",
+     "profile": "ambitious"
+    },
+    {
+     "id": "margen",
+     "label": "Aún hay margen, puedo apurarlo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -1,
+       "label": "Junta -1",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "apurar el margen"
+    },
+    {
+     "id": "esfuerzo",
+     "label": "Pediré un esfuerzo al vestuario",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "pedir esfuerzo al vestuario"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T18:35:23.464272+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "vigilar",
+    "label": "Lo vigilaré en cada movimiento",
+    "at": "2026-12-17T18:37:09.674989+00:00",
+    "applied": [
+     "Junta +2"
+    ],
+    "profile": "ambitious"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "limit": {
+    "id": "rule:plantilla:Jugadores en plantilla (máximo)",
+    "label": "Jugadores en plantilla (máximo)",
+    "state": "near"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-11a248810b",
+   "key": "limit:rule:estrella:Traspaso más caro:1",
+   "kind": "limit",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Superas el límite: Traspaso más caro",
+   "body": "Según las reglas de la partida, «Traspaso más caro» debe quedar como máximo en 3 M€ y ahora está en 3,9 M€ (876 mil € por encima). Quiero saber cómo piensa corregirlo.",
+   "templateBody": "Según las reglas de la partida, «Traspaso más caro» debe quedar como máximo en 3 M€ y ahora está en 3,9 M€ (876 mil € por encima). Quiero saber cómo piensa corregirlo.",
+   "facts": [
+    "Límite: Traspaso más caro (como máximo 3 M€), fijado por las reglas de la partida.",
+    "Ahora: 3,9 M€.",
+    "Estado: superado."
+   ],
+   "options": [
+    {
+     "id": "corregir",
+     "label": "Lo corregiré cuanto antes",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "comprometerse a corregirlo pronto",
+     "profile": "ambitious"
+    },
+    {
+     "id": "temporal",
+     "label": "Es algo temporal, se arreglará solo",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -2,
+       "label": "Junta -2",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "explicar que es temporal"
+    },
+    {
+     "id": "ignorar",
+     "label": "No es mi prioridad ahora",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -4,
+       "label": "Junta -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "restarle importancia"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T18:35:23.464125+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "ignorar",
+    "label": "No es mi prioridad ahora",
+    "at": "2026-12-17T18:37:16.560279+00:00",
+    "applied": [
+     "Junta -4",
+     "Afición +1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "limit": {
+    "id": "rule:estrella:Traspaso más caro",
+    "label": "Traspaso más caro",
+    "state": "broken"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-0f224816d3",
+   "key": "move:signing:193895:2:summer",
+   "kind": "move_signing",
+   "sender": "press",
+   "senderLabel": "Prensa",
+   "subject": "Presentación de P. Yakovlev",
+   "body": "Bienvenido P. Yakovlev a la Liga Premier de Rusia. Míster, 27 años, 74 de media y llega de FC Anzhi Makhachkala por 3,9 M€. ¿Qué papel va a tener?",
+   "templateBody": "Bienvenido P. Yakovlev a la Liga Premier de Rusia. Míster, 27 años, 74 de media y llega de FC Anzhi Makhachkala por 3,9 M€. ¿Qué papel va a tener?",
+   "facts": [
+    "Quién pregunta: Un periodista de un diario deportivo local.",
+    "Movimiento: fichaje de P. Yakovlev (74 de media, de FC Anzhi Makhachkala, 3,9 M€).",
+    "LM, 27 años, media 74, potencial 74.",
+    "Temporada 2018/19, mercado de verano. Liga: Liga Premier de Rusia."
+   ],
+   "options": [
+    {
+     "id": "titular",
+     "label": "P. Yakovlev viene a jugar. Con 74 de media, será titular desde el primer día.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a P. Yakovlev",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "193895",
+        "name": "P. Yakovlev"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 2,
+         "label": "Vestuario +2",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -3,
+         "label": "Vestuario -3",
+         "tone": "down"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -2,
+         "label": "Afición -2",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a P. Yakovlev",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +2, Afición +2; si no: Vestuario -3, Afición -2)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer la titularidad, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "competir",
+     "label": "Viene a competir por su sitio. La plantilla gana con él, y eso es lo que buscaba.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "competir por el puesto con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "proyecto",
+     "label": "Es una apuesta de futuro: 27 años y 74 de potencial. Hay que tener paciencia.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -4,
+       "label": "Afición -4",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "apuesta de futuro con paciencia",
+     "profile": "calm"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T18:35:23.462471+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "competir",
+    "label": "Viene a competir por su sitio. La plantilla gana con él, y eso es lo que buscaba.",
+    "at": "2026-12-17T18:37:34.756033+00:00",
+    "applied": [
+     "Vestuario +2",
+     "Junta +1"
+    ],
+    "profile": "calm"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "f201dc7cc257"
+   ],
+   "player": {
+    "id": "193895",
+    "name": "P. Yakovlev"
+   },
+   "voice": "move.signing.press",
+   "voiceData": {
+    "player": "P. Yakovlev",
+    "pos": "LM",
+    "age": 27,
+    "ovr": 74,
+    "pot": 74,
+    "from_club": "FC Anzhi Makhachkala",
+    "fee_txt": " por 3,9 M€",
+    "wage_txt": "40 mil € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "se marcha",
+    "fee_line": "",
+    "reinvest": "1,9 M€",
+    "window": "verano"
+   },
+   "speaker": "Un periodista de un diario deportivo local",
+   "balanced": true
+  },
+  {
+   "id": "msg-2220d6fe1b",
+   "key": "follow:pr-c7ade08a6b",
+   "kind": "promise_kept",
+   "sender": "president",
+   "senderLabel": "Presidente",
+   "subject": "Promesa cumplida: Vender a G. Zhukov",
+   "body": "Se ha cumplido lo prometido: vender a G. Zhukov. La cerraste a mano desde la bandeja (cumplida). Se valora que cumpla su palabra.",
+   "templateBody": "Se ha cumplido lo prometido: vender a G. Zhukov. La cerraste a mano desde la bandeja (cumplida). Se valora que cumpla su palabra.",
+   "facts": [
+    "Promesa cumplida: Vender a G. Zhukov. La cerraste a mano desde la bandeja (cumplida)."
+   ],
+   "options": [
+    {
+     "id": "gracias",
+     "label": "Agradecer la confianza",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "profile": "calm"
+    },
+    {
+     "id": "publico",
+     "label": "Hacerlo público en rueda de prensa",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": -3,
+       "label": "Junta -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -1,
+       "label": "Vestuario -1",
+       "tone": "down"
+      }
+     ]
+    },
+    {
+     "id": "siguiente",
+     "label": "«Ahora, a por lo siguiente»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ]
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T13:25:47.461926+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "publico",
+    "label": "Hacerlo público en rueda de prensa",
+    "at": "2026-12-17T13:26:03.926415+00:00",
+    "applied": [
+     "Junta -3",
+     "Afición +1 (ya estaba muy alto: cuesta más)",
+     "Vestuario -1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-ef2a835a18",
+   "key": "mv:1f8b9ba16506:f0",
+   "kind": "event_captain",
+   "sender": "captain",
+   "senderLabel": "Capitán",
+   "subject": "El vestuario tras la salida de G. Zhukov",
+   "body": "Le hablo como capitán. G. Zhukov era importante dentro y usted dijo «No voy a entrar en detalles de la operación». El grupo quiere saber qué viene ahora.",
+   "templateBody": "Le hablo como capitán. G. Zhukov era importante dentro y usted dijo «No voy a entrar en detalles de la operación». El grupo quiere saber qué viene ahora.",
+   "facts": [
+    "Quién pregunta: El capitán, en nombre de los pesos pesados del vestuario.",
+    "Antes, a El presidente de la federación de peñas, el entrenador respondió: «No voy a entrar en detalles de la operación»."
+   ],
+   "options": [
+    {
+     "id": "lider",
+     "label": "Diles que confío en ellos. Alguien tomará el relevo.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "pedir un nuevo líder con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "pagina",
+     "label": "No hay tiempo para lamentos: a trabajar.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -6,
+       "label": "Vestuario -6",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "pasar página y exigir",
+     "profile": "ambitious"
+    },
+    {
+     "id": "explicar",
+     "label": "Les contaré por qué se fue. Merecen saberlo por mí.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "explicar la venta al grupo"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T13:25:28.632836+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "explicar",
+    "label": "Les contaré por qué se fue. Merecen saberlo por mí.",
+    "at": "2026-12-17T13:25:40.286604+00:00",
+    "applied": [
+     "Afición +1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "1f8b9ba16506"
+   ],
+   "followSpec": [
+    "move.sale.fans",
+    0
+   ],
+   "voiceData": {
+    "player": "G. Zhukov",
+    "pos": "CAM",
+    "age": 23,
+    "ovr": 74,
+    "pot": 77,
+    "from_club": "su anterior club",
+    "fee_txt": " por 2,9 M€",
+    "wage_txt": "20 mil € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "ha sido vendido",
+    "fee_line": "El club ingresa 2,9 M€. ",
+    "reinvest": "1,4 M€",
+    "window": "verano"
+   },
+   "speaker": "El capitán, en nombre de los pesos pesados del vestuario",
+   "sequence": [],
+   "reactionBase": [
+    {
+     "m": "dressing",
+     "d": -2
+    }
+   ],
+   "templateOptions": {
+    "lider": "Diles que confío en ellos. Alguien tomará el relevo.",
+    "pagina": "No hay tiempo para lamentos: a trabajar.",
+    "explicar": "Les contaré por qué se fue. Merecen saberlo por mí."
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-10888e6839",
+   "key": "move:sale:210870:2:summer",
+   "kind": "move_sale",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "La grada pregunta por G. Zhukov",
+   "body": "Míster, la salida de G. Zhukov (74 de media) ha caído como un jarro de agua fría en la grada. El club ingresa 2,9 M€. ¿Por qué se ha ido?",
+   "templateBody": "Míster, la salida de G. Zhukov (74 de media) ha caído como un jarro de agua fría en la grada. El club ingresa 2,9 M€. ¿Por qué se ha ido?",
+   "facts": [
+    "Quién pregunta: El presidente de la federación de peñas.",
+    "Movimiento: venta de G. Zhukov (74 de media, 2,9 M€).",
+    "CAM, 23 años, media 74, potencial 77.",
+    "Temporada 2018/19, mercado de verano. Liga: Liga Premier de Rusia."
+   ],
+   "options": [
+    {
+     "id": "explicar",
+     "label": "Entiendo el disgusto, pero la operación tenía sentido para el club.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -3,
+       "label": "Afición -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 4,
+       "label": "Junta +4",
+       "tone": "up"
+      }
+     ],
+     "stance": "explicar la venta con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "reinvertir",
+     "label": "Os doy mi palabra: 1,4 M€ de esa venta irán a reforzar el equipo.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 2,
+       "label": "Afición +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "signing",
+       "text": "Reinvertir al menos 1,4 M€ en un fichaje",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": 1450000,
+       "player": null,
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 6,
+         "label": "Afición +6",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": -8,
+         "label": "Afición -8",
+         "tone": "down"
+        }
+       ],
+       "extra": {
+        "knownMids": [
+         "1f8b9ba16506",
+         "68547bcb0568",
+         "54db2c6d6a50",
+         "c63da41830f2",
+         "147019a7d759",
+         "9bd212e35af6",
+         "0d1e2a9661e0",
+         "6c93a057a663",
+         "5359b5f4a2a8",
+         "5d2e81485112",
+         "8237243b824a",
+         "c5757d28d96c",
+         "8520867f8766",
+         "6793998424ee",
+         "6529111c470b",
+         "8a9c6619cc7d",
+         "9c4f4061e50c",
+         "582673386423",
+         "83518c2ce877",
+         "1b57f6d76537",
+         "ff099fc48ffe"
+        ]
+       },
+       "label": "Promesa: Reinvertir al menos 1,4 M€ en un fichaje",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Afición +6, Junta +2; si no: Afición -8)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer reinvertir, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "silencio",
+     "label": "No voy a entrar en detalles de la operación.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -6,
+       "label": "Afición -6",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -2,
+       "label": "Vestuario -2",
+       "tone": "down"
+      }
+     ],
+     "stance": "no dar explicaciones, polémico",
+     "profile": "controversial"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-17T13:24:53.625215+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "silencio",
+    "label": "No voy a entrar en detalles de la operación.",
+    "at": "2026-12-17T13:25:28.632490+00:00",
+    "applied": [
+     "Afición -7 (ya estaba muy alto: cuesta más)",
+     "Vestuario -2"
+    ],
+    "profile": "controversial"
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "1f8b9ba16506"
+   ],
+   "player": {
+    "id": "210870",
+    "name": "G. Zhukov"
+   },
+   "voice": "move.sale.fans",
+   "voiceData": {
+    "player": "G. Zhukov",
+    "pos": "CAM",
+    "age": 23,
+    "ovr": 74,
+    "pot": 77,
+    "from_club": "su anterior club",
+    "fee_txt": " por 2,9 M€",
+    "wage_txt": "20 mil € a la semana",
+    "league": "Liga Premier de Rusia",
+    "kind_txt": "ha sido vendido",
+    "fee_line": "El club ingresa 2,9 M€. ",
+    "reinvest": "1,4 M€",
+    "window": "verano"
+   },
+   "speaker": "El presidente de la federación de peñas",
+   "balanced": true
+  },
   {
    "id": "msg-a953e42add",
    "key": "mv:68547bcb0568:f0",
@@ -12371,6 +15894,141 @@
  ],
  "events": [
   {
+   "id": "ev-66007c398e",
+   "type": "youth_debut",
+   "typeLabel": "Debut o brillo de un jugador",
+   "fields": {
+    "player": "228923",
+    "playerName": "A. Scherbakov",
+    "kinds": "Gran actuación|Gol decisivo|Hombre del partido",
+    "kind": "Gran actuación",
+    "count": 3,
+    "ageGroup": "joven",
+    "status": "Convocado"
+   },
+   "summary": "Gran actuación + Gol decisivo + Hombre del partido: A. Scherbakov",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-19T02:24:40.512337+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-7b868038d0",
+    "msg-5b10890424"
+   ],
+   "impactInAnswers": true
+  },
+  {
+   "id": "ev-59ce7d54c1",
+   "type": "derby",
+   "typeLabel": "Derbi o partido clave",
+   "fields": {
+    "rival": "PFC CSKA Moscow",
+    "result": "Derrota",
+    "score": "2-1",
+    "competition": "Liga Premier de Rusia",
+    "stage": "Inicio de liga"
+   },
+   "summary": "Derbi ante PFC CSKA Moscow: derrota 2-1 (Liga Premier de Rusia, inicio de liga)",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-18T18:45:40.120744+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-ecf90b29bf",
+    "msg-b25bdddd56"
+   ],
+   "impactInAnswers": true
+  },
+  {
+   "id": "ev-c230ba0e9c",
+   "type": "cup_out",
+   "typeLabel": "Eliminación en copa",
+   "fields": {
+    "round": "Primera ronda",
+    "rival": "FC Tom Tomsk",
+    "competition": "Copa de Rusia"
+   },
+   "summary": "Eliminados de la Copa de Rusia en primera ronda ante FC Tom Tomsk",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-17T23:22:10.660544+00:00",
+   "applied": [],
+   "boardCheck": {
+    "objective": "Hacer una buena ronda en la copa nacional",
+    "category": "Copa",
+    "status": "failed",
+    "event": "ev-c230ba0e9c",
+    "season": "2018/19",
+    "note": "Eliminados de la Copa de Rusia en primera ronda ante FC Tom Tomsk",
+    "at": "2026-12-17T23:22:10.658647+00:00"
+   },
+   "messages": [
+    "msg-d92e71899f",
+    "msg-1574cd6bf6"
+   ],
+   "impactInAnswers": true
+  },
+  {
+   "id": "ev-8fffa0ee25",
+   "type": "youth_debut",
+   "typeLabel": "Debut o brillo de un jugador",
+   "fields": {
+    "player": "youth-05124c3adf",
+    "playerName": "Artem Kravchuk",
+    "kinds": "Debut con el primer equipo|Primer gol|Gran actuación|Gol decisivo",
+    "kind": "Debut con el primer equipo",
+    "count": 4,
+    "ageGroup": "muy_joven",
+    "status": "Debut"
+   },
+   "summary": "Debut con el primer equipo + Primer gol + Gran actuación + Gol decisivo: Artem Kravchuk",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-17T22:47:41.256666+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-a6464ae9e0",
+    "msg-d224c1c034"
+   ],
+   "impactInAnswers": true
+  },
+  {
+   "id": "ev-806c725dea",
+   "type": "derby",
+   "typeLabel": "Derbi o partido clave",
+   "fields": {
+    "rival": "Zenit St. Petersburg",
+    "result": "Victoria",
+    "score": "2-1",
+    "competition": "Liga Premier de Rusia",
+    "stage": "Inicio de liga"
+   },
+   "summary": "Derbi ante Zenit St. Petersburg: victoria 2-1 (Liga Premier de Rusia, inicio de liga)",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-17T21:48:46.430299+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-241e681479",
+    "msg-8cf8db94d4"
+   ],
+   "impactInAnswers": true
+  },
+  {
    "id": "ev-856ca4a511",
    "type": "youth_debut",
    "typeLabel": "Debut o brillo de un jugador",
@@ -12907,6 +16565,202 @@
  ],
  "promises": [
   {
+   "id": "pr-b6b8063376",
+   "kind": "renew",
+   "text": "Renovar a A. Scherbakov",
+   "due": {
+    "offset": 2,
+    "moment": "end"
+   },
+   "target": null,
+   "player": {
+    "id": "228923",
+    "name": "A. Scherbakov"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": 2,
+     "label": "Vestuario +2",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -4,
+     "label": "Vestuario -4",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-19T02:25:08.408025+00:00",
+   "source": {
+    "message": "msg-5b10890424",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer"
+  },
+  {
+   "id": "pr-d64136b93f",
+   "kind": "word",
+   "text": "Ganar el próximo partido ante PFC CSKA Moscow",
+   "due": {
+    "offset": 2,
+    "moment": "end"
+   },
+   "target": "PFC CSKA Moscow",
+   "player": null,
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "fans",
+     "d": 4,
+     "label": "Afición +4",
+     "tone": "up"
+    },
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": 1,
+     "label": "Vestuario +1",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "fans",
+     "d": -4,
+     "label": "Afición -4",
+     "tone": "down"
+    }
+   ],
+   "extra": {
+    "wkind": "derby_win",
+    "sender": "fans"
+   },
+   "status": "open",
+   "createdAt": "2026-12-18T18:46:09.279583+00:00",
+   "source": {
+    "message": "msg-ecf90b29bf",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer",
+   "word": true
+  },
+  {
+   "id": "pr-88d93c7c5d",
+   "kind": "minutes",
+   "text": "Dar continuidad a Artem Kravchuk",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "youth-05124c3adf",
+    "name": "Artem Kravchuk"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": 4,
+     "label": "Vestuario +4",
+     "tone": "up"
+    },
+    {
+     "t": "meter",
+     "m": "fans",
+     "d": 3,
+     "label": "Afición +3",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -6,
+     "label": "Vestuario -6",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-17T22:48:25.840586+00:00",
+   "source": {
+    "message": "msg-d224c1c034",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer"
+  },
+  {
+   "id": "pr-3f17750897",
+   "kind": "loan",
+   "text": "Ceder a Vadim Artamonov",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "youth-420cfcc52f",
+    "name": "Vadim Artamonov"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "board",
+     "d": 2,
+     "label": "Junta +2",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -2,
+     "label": "Vestuario -2",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "kept",
+   "createdAt": "2026-12-17T20:29:38.052046+00:00",
+   "source": {
+    "message": "msg-99cd33ee67",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer",
+   "resolvedAt": "2026-12-17T20:29:43.907296+00:00",
+   "note": "La cerraste a mano desde la bandeja (cumplida)",
+   "applied": [
+    "Junta +2"
+   ],
+   "resolvedClosure": {
+    "offset": 2,
+    "moment": "winter"
+   }
+  },
+  {
    "id": "pr-230fa34a6c",
    "kind": "minutes",
    "text": "Dar continuidad a Oleg Markov",
@@ -13133,7 +16987,7 @@
     }
    ],
    "extra": {},
-   "status": "open",
+   "status": "kept",
    "createdAt": "2026-12-16T22:23:06.449125+00:00",
    "source": {
     "message": "msg-5abd9d6d14",
@@ -13142,7 +16996,16 @@
     "window": "summer"
    },
    "createdSeason": "2018/19",
-   "createdWindow": "summer"
+   "createdWindow": "summer",
+   "resolvedAt": "2026-12-17T13:25:47.461729+00:00",
+   "note": "La cerraste a mano desde la bandeja (cumplida)",
+   "applied": [
+    "Junta +3"
+   ],
+   "resolvedClosure": {
+    "offset": 2,
+    "moment": "winter"
+   }
   },
   {
    "id": "pr-272c840bd5",
@@ -13929,6 +17792,15 @@
  ],
  "boardChecks": [
   {
+   "objective": "Hacer una buena ronda en la copa nacional",
+   "category": "Copa",
+   "status": "failed",
+   "event": "ev-c230ba0e9c",
+   "season": "2018/19",
+   "note": "Eliminados de la Copa de Rusia en primera ronda ante FC Tom Tomsk",
+   "at": "2026-12-17T23:22:10.658647+00:00"
+  },
+  {
    "objective": "Terminar en la mitad alta de Liga Premier de Rusia",
    "category": "Éxito nacional",
    "status": "done",
@@ -13952,6 +17824,209 @@
   }
  ],
  "history": [
+  {
+   "at": "2026-12-19T02:25:08.408066+00:00",
+   "text": "Agente · El entorno de A. Scherbakov: «Hablar de una renovación con mejora» (Vestuario +2, Promesa abierta: Renovar a A. Scherbakov)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-19T02:24:56.659646+00:00",
+   "text": "Afición · A. Scherbakov enloquece a la grada: ««A. Scherbakov demuestra que la cantera funciona»» (Vestuario -3, Afición +3 (ya estaba muy alto: cuesta más), Junta +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-19T02:24:40.512635+00:00",
+   "text": "Suceso: Gran actuación + Gol decisivo + Hombre del partido: A. Scherbakov",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-18T18:50:09.190518+00:00",
+   "text": "Presidente · Revisión de octubre: balance antes del mercado de invierno: «Seguir con la plantilla actual y revisar en el próximo mercado» (Junta +2, Afición -1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-18T18:48:14.709021+00:00",
+   "text": "Capitán · Lo que dijo tras perder ante PFC CSKA Moscow: «Lo dicho, dicho está. Quiero ver reacción, no quejas.» (Vestuario -5, Junta +2, Afición +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-18T18:46:09.280130+00:00",
+   "text": "Afición · Derrota dolorosa ante PFC CSKA Moscow: «No voy a señalar a nadie: el grupo compitió. El próximo derbi será nuestro.» (Afición -8 (ya estaba muy alto: cuesta más), Junta -2, Vestuario +1 (ya estaba muy alto: cuesta más), Promesa de palabra: Ganar el próximo partido ante PFC CSKA Moscow)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-18T18:45:40.121328+00:00",
+   "text": "Suceso: Derbi ante PFC CSKA Moscow: derrota 2-1 (Liga Premier de Rusia, inicio de liga)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-17T23:23:34.128963+00:00",
+   "text": "Presidente · La junta, decepcionada tras la Copa de Rusia: «No voy a dramatizar una eliminatoria. Necesito tiempo y confianza, presidente.» (Junta -4)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T23:22:33.079597+00:00",
+   "text": "Prensa · Rueda de prensa tras caer ante FC Tom Tomsk: «No voy a esconderlo: el arbitraje nos ha condenado ante FC Tom Tomsk y todos lo han visto.» (Junta -13, Afición -2, Prensa volverá a escribirte)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T23:22:10.660809+00:00",
+   "text": "Suceso: Eliminados de la Copa de Rusia en primera ronda ante FC Tom Tomsk",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-17T22:48:25.840616+00:00",
+   "text": "Agente · El entorno de Artem Kravchuk: «Darle continuidad tras el debut» (Vestuario +1 (ya estaba muy alto: cuesta más), Afición +1, Promesa abierta: Dar continuidad a Artem Kravchuk)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T22:47:57.606226+00:00",
+   "text": "Afición · Artem Kravchuk desata a la grada: ««Artem Kravchuk es muy joven: con calma»» (Vestuario +6, Afición +4 (ya estaba muy alto: cuesta más), Junta +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T22:47:41.256798+00:00",
+   "text": "Suceso: Debut con el primer equipo + Primer gol + Gran actuación + Gol decisivo: Artem Kravchuk",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-17T21:51:17.453076+00:00",
+   "text": "Capitán · El vestuario tras ganar a Zenit St. Petersburg: «Que disfruten esta noche. Se lo han ganado.» (Junta -5, Vestuario +3)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T21:49:08.272749+00:00",
+   "text": "Afición · ¡Derbi ganado a Zenit St. Petersburg!: «Contento, claro, pero ganar a Zenit St. Petersburg no cambia nuestros objetivos.» (Afición +3 (ya estaba muy alto: cuesta más), Vestuario +4, Junta +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T21:48:46.430466+00:00",
+   "text": "Suceso: Derbi ante Zenit St. Petersburg: victoria 2-1 (Liga Premier de Rusia, inicio de liga)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
+   "at": "2026-12-17T21:45:36.042336+00:00",
+   "text": "Presidente · Promesa cumplida: Ceder a Vadim Artamonov: «Hacerlo público en rueda de prensa» (Junta -3, Afición +1 (ya estaba muy alto: cuesta más), Vestuario -1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T20:29:43.907529+00:00",
+   "text": "Promesa cumplida (cerrada a mano): Ceder a Vadim Artamonov (Junta +2)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "promise"
+  },
+  {
+   "at": "2026-12-17T20:29:38.052110+00:00",
+   "text": "Capitán · Vadim Artamonov sube al primer equipo: «Lo mejor para Vadim Artamonov quizá sea una cesión. Lo decidiremos pronto.» (Vestuario -3, Junta +1, Promesa abierta: Ceder a Vadim Artamonov)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T18:37:56.369889+00:00",
+   "text": "Capitán · El vestuario y la llegada de P. Yakovlev: «La competencia nos hace mejores. Quien quiera jugar, que lo demuestre.» (Vestuario -3, Junta +2)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T18:37:34.756680+00:00",
+   "text": "Prensa · Presentación de P. Yakovlev: «Viene a competir por su sitio. La plantilla gana con él, y eso es lo que buscaba.» (Vestuario +2, Junta +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T18:37:16.560347+00:00",
+   "text": "Presidente · Superas el límite: Traspaso más caro: «No es mi prioridad ahora» (Junta -4, Afición +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T18:37:09.675033+00:00",
+   "text": "Presidente · Cerca de incumplir: Jugadores en plantilla (máximo): «Lo vigilaré en cada movimiento» (Junta +2)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T18:37:03.074076+00:00",
+   "text": "Presidente · Cerca de incumplir: Masa salarial (€/sem): «Aún hay margen, puedo apurarlo» (Junta -1, Afición +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T18:36:51.252611+00:00",
+   "text": "Presidente · Superas el límite: Masa salarial (€/sem): «Es algo temporal, se arreglará solo» (Junta -2, Vestuario +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T13:26:03.926510+00:00",
+   "text": "Presidente · Promesa cumplida: Vender a G. Zhukov: «Hacerlo público en rueda de prensa» (Junta -3, Afición +1 (ya estaba muy alto: cuesta más), Vestuario -1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T13:25:47.462148+00:00",
+   "text": "Promesa cumplida (cerrada a mano): Vender a G. Zhukov (Junta +3)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "promise"
+  },
+  {
+   "at": "2026-12-17T13:25:40.286687+00:00",
+   "text": "Capitán · El vestuario tras la salida de G. Zhukov: «Les contaré por qué se fue. Merecen saberlo por mí.» (Afición +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-17T13:25:28.633017+00:00",
+   "text": "Afición · La grada pregunta por G. Zhukov: «No voy a entrar en detalles de la operación.» (Afición -7 (ya estaba muy alto: cuesta más), Vestuario -2)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
   {
    "at": "2026-12-17T00:55:36.468330+00:00",
    "text": "Capitán · El vestuario tras la salida de C. Lungu: «Página pasada. El que se lo gane, jugará.» (Vestuario -3, Junta +2)",
@@ -14910,7 +18985,29 @@
   "move:signing:fict-ac898fc8a9:2:summer",
   "moves:minor:2:summer:3",
   "move:sale:209911:2:summer",
-  "mv:68547bcb0568:f0"
+  "mv:68547bcb0568:f0",
+  "move:sale:210870:2:summer",
+  "mv:1f8b9ba16506:f0",
+  "follow:pr-c7ade08a6b",
+  "move:signing:193895:2:summer",
+  "limit:rule:estrella:Traspaso más caro:1",
+  "limit:rule:plantilla:Jugadores en plantilla (máximo):1",
+  "limit:rule:mix-deuda-masa-salarial:Masa salarial (€/sem):1",
+  "limit:board:Finanzas:Masa salarial (€/sem):1",
+  "mv:f201dc7cc257:f0",
+  "move:youth:youth-420cfcc52f:2:summer",
+  "follow:pr-3f17750897",
+  "ev:ev-806c725dea:derby",
+  "ev:ev-806c725dea:f0",
+  "ev:ev-8fffa0ee25:fans",
+  "ev:ev-8fffa0ee25:agent",
+  "ev:ev-c230ba0e9c:press",
+  "ev:ev-c230ba0e9c:board",
+  "ev:ev-59ce7d54c1:derby",
+  "ev:ev-59ce7d54c1:f0",
+  "review:2:oct",
+  "ev:ev-66007c398e:fans",
+  "ev:ev-66007c398e:agent"
  ],
  "seenMids": [
   "6793998424ee",
@@ -14933,7 +19030,10 @@
   "147019a7d759",
   "c63da41830f2",
   "54db2c6d6a50",
-  "68547bcb0568"
+  "68547bcb0568",
+  "1f8b9ba16506",
+  "f201dc7cc257",
+  "12c65fdd5330"
  ],
  "snapshot": {
   "209911": {
@@ -14950,7 +19050,7 @@
    "name": "M. Kanunnikov",
    "overall": 76,
    "role": "Crucial",
-   "value": 5500000,
+   "value": 5000000,
    "age": 27,
    "potential": 76,
    "positions": "RM, LM, RW, ST",
@@ -14964,13 +19064,13 @@
    "age": 22,
    "potential": 80,
    "positions": "CDM",
-   "wage": 10000
+   "wage": 10500
   },
   "232432": {
    "name": "L. Jović",
-   "overall": 76,
+   "overall": 77,
    "role": "Crucial",
-   "value": 8000000,
+   "value": 10000000,
    "age": 20,
    "potential": 85,
    "positions": "ST",
@@ -14978,9 +19078,9 @@
   },
   "193783": {
    "name": "P. Fontanello",
-   "overall": 73,
+   "overall": 71,
    "role": "Importante",
-   "value": 1800000,
+   "value": 900000,
    "age": 33,
    "potential": 73,
    "positions": "CB",
@@ -14988,9 +19088,9 @@
   },
   "187528": {
    "name": "K. Kombarov",
-   "overall": 71,
-   "role": "Importante",
-   "value": 1300000,
+   "overall": 70,
+   "role": "Rotación",
+   "value": 1100000,
    "age": 31,
    "potential": 71,
    "positions": "RB, RM",
@@ -15018,9 +19118,9 @@
   },
   "234812": {
    "name": "D. Dinga",
-   "overall": 70,
-   "role": "Promesa",
-   "value": 1700000,
+   "overall": 71,
+   "role": "Importante",
+   "value": 2000000,
    "age": 20,
    "potential": 80,
    "positions": "CB",
@@ -15028,9 +19128,9 @@
   },
   "222510": {
    "name": "I. Pomazun",
-   "overall": 67,
+   "overall": 68,
    "role": "Rotación",
-   "value": 825000,
+   "value": 950000,
    "age": 21,
    "potential": 72,
    "positions": "GK",
@@ -15068,9 +19168,9 @@
   },
   "202475": {
    "name": "G. Chanturia",
-   "overall": 72,
+   "overall": 73,
    "role": "Rotación",
-   "value": 2600000,
+   "value": 3400000,
    "age": 25,
    "potential": 75,
    "positions": "RM",
@@ -15078,9 +19178,9 @@
   },
   "147537": {
    "name": "A. Dantsev",
-   "overall": 67,
-   "role": "Rotación",
-   "value": 400000,
+   "overall": 66,
+   "role": "Suplente",
+   "value": 250000,
    "age": 33,
    "potential": 67,
    "positions": "LB",
@@ -15098,9 +19198,9 @@
   },
   "229170": {
    "name": "M. Merkulov",
-   "overall": 67,
+   "overall": 68,
    "role": "Rotación",
-   "value": 875000,
+   "value": 1000000,
    "age": 24,
    "potential": 75,
    "positions": "LB, RB",
@@ -15108,9 +19208,9 @@
   },
   "147557": {
    "name": "A. Novikov",
-   "overall": 62,
+   "overall": 61,
    "role": "Transferible",
-   "value": 170000,
+   "value": 120000,
    "age": 33,
    "potential": 62,
    "positions": "CB, RB",
@@ -15118,9 +19218,9 @@
   },
   "youth-a8a7a02a40": {
    "name": "Laurence Friend",
-   "overall": 71,
-   "role": "Promesa",
-   "value": 2400000,
+   "overall": 73,
+   "role": "Rotación",
+   "value": 3900000,
    "age": 20,
    "potential": 79,
    "positions": "CM, CDM",
@@ -15128,9 +19228,9 @@
   },
   "228923": {
    "name": "A. Scherbakov",
-   "overall": 69,
+   "overall": 70,
    "role": "Promesa",
-   "value": 1800000,
+   "value": 2200000,
    "age": 20,
    "potential": 80,
    "positions": "CAM, ST",
@@ -15138,9 +19238,9 @@
   },
   "228763": {
    "name": "G. Melkadze",
-   "overall": 69,
-   "role": "Promesa",
-   "value": 1600000,
+   "overall": 71,
+   "role": "Rotación",
+   "value": 2400000,
    "age": 21,
    "potential": 78,
    "positions": "CM, CDM, CAM",
@@ -15148,9 +19248,9 @@
   },
   "228045": {
    "name": "S. Serchenkov",
-   "overall": 67,
+   "overall": 68,
    "role": "Promesa",
-   "value": 1100000,
+   "value": 1300000,
    "age": 21,
    "potential": 77,
    "positions": "RM, LM",
@@ -15178,19 +19278,19 @@
   },
   "youth-b0b8bd9822": {
    "name": "Alexei Zharkov",
-   "overall": 67,
-   "role": "Promesa",
-   "value": 2200000,
+   "overall": 71,
+   "role": "Rotación",
+   "value": 3500000,
    "age": 17,
    "potential": 87,
    "positions": "LW, RM",
-   "wage": 500
+   "wage": 650
   },
   "youth-cbea29fae9": {
    "name": "Sergei Yevtushenko",
-   "overall": 64,
+   "overall": 67,
    "role": "Promesa",
-   "value": 750000,
+   "value": 1100000,
    "age": 18,
    "potential": 78,
    "positions": "RB",
@@ -15198,9 +19298,9 @@
   },
   "189576": {
    "name": "Ramalho",
-   "overall": 72,
+   "overall": 73,
    "role": "Crucial",
-   "value": 1808000,
+   "value": 3100000,
    "age": 25,
    "potential": 75,
    "positions": "CB, RB",
@@ -15220,7 +19320,7 @@
    "name": "F. Chalov",
    "overall": 66,
    "role": "Rotación",
-   "value": 925000,
+   "value": 850000,
    "age": 20,
    "potential": 74,
    "positions": "ST",
@@ -15228,9 +19328,9 @@
   },
   "youth-94c3763204": {
    "name": "Oleg Markov",
-   "overall": 69,
+   "overall": 70,
    "role": "Promesa",
-   "value": 1300000,
+   "value": 1500000,
    "age": 16,
    "potential": 80,
    "positions": "GK",
@@ -15238,9 +19338,9 @@
   },
   "youth-05124c3adf": {
    "name": "Artem Kravchuk",
-   "overall": 64,
+   "overall": 67,
    "role": "Promesa",
-   "value": 1100000,
+   "value": 1500000,
    "age": 17,
    "potential": 88,
    "positions": "LW",
@@ -15248,9 +19348,9 @@
   },
   "fict-ac898fc8a9": {
    "name": "Georgiy Makhatadze",
-   "overall": 64,
+   "overall": 65,
    "role": "Rotación",
-   "value": 1270880,
+   "value": 675000,
    "age": 20,
    "potential": 75,
    "positions": "CDM",
@@ -15258,13 +19358,33 @@
   },
   "fict-5974a59ab6": {
    "name": "Andrey Mogilevets",
-   "overall": 66,
+   "overall": 67,
    "role": "Promesa",
-   "value": 2015520,
+   "value": 1200000,
    "age": 20,
    "potential": 82,
    "positions": "CB",
    "wage": 8000
+  },
+  "193895": {
+   "name": "P. Yakovlev",
+   "overall": 74,
+   "role": "Crucial",
+   "value": 3700000,
+   "age": 27,
+   "potential": 74,
+   "positions": "LM, RM, CAM",
+   "wage": 40000
+  },
+  "youth-420cfcc52f": {
+   "name": "Vadim Artamonov",
+   "overall": 53,
+   "role": "Promesa",
+   "value": 110000,
+   "age": 17,
+   "potential": 82,
+   "positions": "CDM",
+   "wage": 500
   }
  },
  "riskSnapshot": {
@@ -15282,15 +19402,15 @@
   },
   "2": {
    "failing": [
+    "estrella",
     "rival"
    ],
    "atRisk": [
     "ventanas",
     "plantilla",
-    "mix-deuda-masa-salarial",
-    "mix-nacional-base-nacional"
+    "mix-deuda-masa-salarial"
    ],
-   "at": "2026-12-17T10:14:40.665434+00:00"
+   "at": "2026-12-22T12:29:29.638973+00:00"
   }
  },
  "budgetRef": 2260791,
@@ -15399,9 +19519,9 @@
   }
  },
  "profile": {
-  "ambitious": 20,
-  "controversial": 6,
-  "calm": 16
+  "ambitious": 26,
+  "controversial": 8,
+  "calm": 21
  },
  "scheduled": [
   {
@@ -15645,9 +19765,98 @@
     "seasonOffset": 2,
     "window": "summer"
    }
+  },
+  {
+   "id": "ch-56de62e4cb",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "msg": {
+    "sender": "press",
+    "subject": "¿Mantiene lo que dijo del árbitro ante FC Tom Tomsk?",
+    "body": "Tras caer en primera ronda ante FC Tom Tomsk culpó al arbitraje. Ha pasado un tiempo y la federación ha pedido explicaciones. ¿Mantiene sus palabras?",
+    "facts": [
+     "Declaración anterior: culpó al arbitraje de la eliminación ante FC Tom Tomsk."
+    ],
+    "options": [
+     {
+      "id": "mantengo",
+      "label": "«Lo mantengo, palabra por palabra»",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "fans",
+        "d": 2,
+        "label": "Afición +2",
+        "tone": "up"
+       },
+       {
+        "t": "meter",
+        "m": "board",
+        "d": -3,
+        "label": "Junta -3",
+        "tone": "down"
+       }
+      ],
+      "stance": "mantener la polémica",
+      "profile": "controversial"
+     },
+     {
+      "id": "rectifico",
+      "label": "Rectificar: «Me dejé llevar»",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "board",
+        "d": 2,
+        "label": "Junta +2",
+        "tone": "up"
+       },
+       {
+        "t": "meter",
+        "m": "fans",
+        "d": -1,
+        "label": "Afición -1",
+        "tone": "down"
+       }
+      ],
+      "stance": "rectificar con calma",
+      "profile": "calm"
+     },
+     {
+      "id": "futbol",
+      "label": "«Prefiero hablar de fútbol»",
+      "effects": [
+       {
+        "t": "meter",
+        "m": "dressing",
+        "d": 1,
+        "label": "Vestuario +1",
+        "tone": "up"
+       },
+       {
+        "t": "meter",
+        "m": "board",
+        "d": 1,
+        "label": "Junta +1",
+        "tone": "up"
+       }
+      ],
+      "stance": "pasar página"
+     }
+    ]
+   },
+   "createdAt": "2026-12-17T23:22:33.079197+00:00",
+   "source": {
+    "message": "msg-d92e71899f",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   }
   }
  ],
- "updatedAt": "2026-12-17T10:14:40.666995+00:00",
+ "updatedAt": "2026-12-22T12:29:29.639425+00:00",
  "rivals": {
   "clubs": [
    "FC Ufa",
@@ -15686,7 +19895,7 @@
  },
  "voiceUse": {
   "speaker.president": [
-   3
+   4
   ],
   "title.president.q": [
    0,
@@ -15709,9 +19918,9 @@
    0
   ],
   "speaker.captain": [
-   5,
-   4,
-   4
+   6,
+   6,
+   6
   ],
   "title.captain.q": [
    0,
@@ -15749,9 +19958,9 @@
    1
   ],
   "speaker.fans": [
-   3,
-   3,
-   4
+   5,
+   5,
+   5
   ],
   "prefix.captain": [
    1,
@@ -15799,9 +20008,9 @@
    1
   ],
   "speaker.press": [
+   3,
    2,
-   2,
-   2,
+   3,
    2
   ],
   "position.captain.f0.q.x": [
@@ -15812,55 +20021,55 @@
   "move.youth.captain.q": [
    1,
    2,
-   1
+   2
   ],
   "move.youth.captain.a.minutos": [
    1,
-   1,
+   2,
    2
   ],
   "move.youth.captain.a.paciencia": [
    1,
-   1,
+   2,
    2
   ],
   "move.youth.captain.a.ceder": [
    2,
-   1,
+   2,
    1
   ],
   "move.signing.press.q": [
-   0,
+   1,
    1,
    0
   ],
   "move.signing.press.a.titular": [
-   0,
+   1,
    1,
    0
   ],
   "move.signing.press.a.competir": [
    0,
    1,
-   0
+   1
   ],
   "move.signing.press.a.proyecto": [
-   0,
+   1,
    1,
    0
   ],
   "move.signing.press.f0.calma": [
    0,
-   0,
+   1,
    1
   ],
   "move.signing.press.f0.exigir": [
    1,
-   0,
+   1,
    0
   ],
   "move.signing.press.f0.integrar": [
-   0,
+   1,
    1,
    0
   ],
@@ -15890,7 +20099,7 @@
    1
   ],
   "move.signing.press.f0.q.calm": [
-   0,
+   1,
    1,
    0
   ],
@@ -15935,47 +20144,47 @@
    0
   ],
   "speaker.agent": [
-   8
+   10
   ],
   "prefix.agent": [
    2,
    2,
-   1
+   3
   ],
   "move.sale.fans.q": [
-   0,
+   1,
    1,
    1
   ],
   "move.sale.fans.a.explicar": [
    1,
    1,
-   0
+   1
   ],
   "move.sale.fans.a.reinvertir": [
    1,
    1,
-   0
+   1
   ],
   "move.sale.fans.a.silencio": [
-   0,
+   1,
    1,
    1
   ],
   "move.sale.fans.f0.lider": [
-   0,
+   1,
    1,
    1
   ],
   "move.sale.fans.f0.pagina": [
    1,
    1,
-   0
+   1
   ],
   "move.sale.fans.f0.explicar": [
    1,
    1,
-   0
+   1
   ],
   "move.sale.fans.f0.q.calm": [
    1,
@@ -15990,42 +20199,132 @@
   "derby.Victoria.fans.q": [
    1,
    0,
-   0
+   1
   ],
   "derby.Victoria.fans.a.celebrar": [
-   0,
+   1,
    0,
    1
   ],
   "derby.Victoria.fans.a.humildad": [
    0,
    1,
-   0
+   1
   ],
   "derby.Victoria.fans.a.vuelta": [
    1,
-   0,
+   1,
    0
   ],
   "derby.Victoria.fans.f0.disfrutar": [
-   0,
+   1,
    1,
    0
   ],
   "derby.Victoria.fans.f0.foco": [
-   0,
+   1,
    0,
    1
   ],
   "derby.Victoria.fans.f0.premio": [
    0,
    1,
-   0
+   1
   ],
   "derby.Victoria.fans.f0.q.ambitious": [
    1,
+   1,
+   0
+  ],
+  "move.sale.fans.f0.q.controversial": [
+   0,
+   1,
+   0
+  ],
+  "cup_out.press.q": [
+   1,
    0,
    0
+  ],
+  "cup_out.press.a.culpa": [
+   1,
+   0,
+   0
+  ],
+  "cup_out.press.a.liga": [
+   0,
+   0,
+   1
+  ],
+  "cup_out.press.a.arbitro": [
+   1,
+   0,
+   0
+  ],
+  "cup_out.president.q": [
+   0,
+   1,
+   0
+  ],
+  "cup_out.president.a.liga": [
+   0,
+   0,
+   1
+  ],
+  "cup_out.president.a.paciencia": [
+   0,
+   1,
+   0
+  ],
+  "cup_out.president.a.refuerzo": [
+   1,
+   0,
+   0
+  ],
+  "prefix.president": [
+   0,
+   1,
+   0
+  ],
+  "derby.Derrota.fans.q": [
+   0,
+   0,
+   1
+  ],
+  "derby.Derrota.fans.a.perdon": [
+   0,
+   1,
+   0
+  ],
+  "derby.Derrota.fans.a.defender": [
+   0,
+   1,
+   0
+  ],
+  "derby.Derrota.fans.a.castigo": [
+   0,
+   0,
+   1
+  ],
+  "derby.Derrota.fans.f0.disculpa": [
+   0,
+   0,
+   1
+  ],
+  "derby.Derrota.fans.f0.mantener": [
+   0,
+   0,
+   1
+  ],
+  "derby.Derrota.fans.f0.pasar": [
+   0,
+   1,
+   0
+  ],
+  "derby.Derrota.fans.f0.q.ambitious": [
+   0,
+   0,
+   1
   ]
  },
  "limitStates": {
@@ -16042,8 +20341,8 @@
    "n": 0
   },
   "rule:estrella:Traspaso más caro": {
-   "s": "ok",
-   "n": 0
+   "s": "broken",
+   "n": 1
   },
   "rule:plantilla:Jugadores en plantilla (mínimo)": {
    "s": "ok",
@@ -16051,7 +20350,7 @@
   },
   "rule:plantilla:Jugadores en plantilla (máximo)": {
    "s": "near",
-   "n": 0
+   "n": 1
   },
   "rule:plantilla:Mayores de 30": {
    "s": "ok",
@@ -16071,7 +20370,7 @@
   },
   "rule:mix-deuda-masa-salarial:Masa salarial (€/sem)": {
    "s": "near",
-   "n": 0
+   "n": 1
   },
   "rule:mix-millonario-sin-ahorro:Gasto neto": {
    "s": "ok",
@@ -16082,12 +20381,12 @@
    "n": 0
   },
   "rule:mix-nacional-base-nacional:Jugadores de Russia": {
-   "s": "near",
+   "s": "ok",
    "n": 0
   },
   "board:Finanzas:Masa salarial (€/sem)": {
-   "s": "near",
-   "n": 0
+   "s": "broken",
+   "n": 1
   }
  }
 }

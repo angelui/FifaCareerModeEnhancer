@@ -520,3 +520,15 @@ Cada medidor va por su cuenta. Solo cambian los efectos directos de las respuest
   - Los 36 mensajes nuevos tenían al menos una respuesta con coste real.
 - Partidas existentes: los mensajes ya pendientes no se reequilibran, pero los rendimientos decrecientes se aplican desde ya al responderlos.
 - Archivos: `backend/app/inbox.py` (`scaled_meter`, `_balance_options`, `_trigger_expectations` y `_with_real_effects`), `frontend/src/views/inbox.js` (efecto nominal tachado) y los tests `test_medidores_altos_cuestan_mas` y `test_ninguna_carta_sale_gratis`.
+
+## Guardar y cargar la partida
+
+- Dos botones nuevos al pie de la barra lateral:
+  - **«Guardar partida»** crea una copia completa (plantilla, reglas, Bandeja, diario, objetivos, IA…). Si no hay cambios desde la última, no la duplica.
+  - **«Cargar partida»** enseña las 3 copias más nuevas con su fecha y cómo estaba la partida: temporada y mercado, jugadores y media, dinero para fichar, Junta, Vestuario y Afición, y el último movimiento. Ejemplo: «Hoy, 12:15 · Tras la revisión de octubre · 2018/19 · 28 jugadores (media 69,4)».
+- La descripción tiene en cuenta la revisión entre ventanas: después de hacerla dice «Tras la revisión de octubre» (o «de marzo»), no «Mercado de verano». Lo mismo en la barra de la ruta (también la fecha), la etiqueta del Editor, el saldo por temporada, la regla de ventanas y el chat (`overlay.moment_label`). Los fichajes siguen contando en la ventana de verano o invierno, como antes.
+- Cargar pide una segunda pulsación y antes guarda sola la partida actual. Esa copia sale aparte, como «Antes de la última carga», con el botón «Recuperar». Si la carga falla a medias, la partida se queda como estaba.
+- Las copias van a `_backups/partidas/<edición>/<club>/<perfil>/`, fuera de git. Se conservan las 3 más nuevas de cada partida y la última «Antes de la última carga»; al guardar o cargar bien, las demás se borran.
+- Partidas antiguas: siguen valiendo, no cambia su formato. Las copias hechas a mano antes de esto en `_backups/` no salen en la lista.
+- Archivos: `backend/app/save_copies.py` (nuevo), `backend/app/main.py`, `frontend/src/ui/save-copies.js` (nuevo), `frontend/src/router.js`, `frontend/src/api.js`, `frontend/src/career-data.js` (`forgetLocalCareerData`), `frontend/src/ui.js` (iconos), `frontend/src/panels.css` y el test `backend/tests/test_save_copies.py`.
+- API: `GET /api/save-copies` {edition, team, profileId} → {copies, undo}; `POST /api/save-copies` con `action` «save» o «load» (`copyId`).

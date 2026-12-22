@@ -5,7 +5,10 @@
    - Panel lateral: «Qué toca ahora» por urgencia, ánimo (junta, vestuario, afición) y ficha del lugar.
    Si un dato falla, ese lugar se pinta sin cifra: el mapa nunca se rompe. */
 import { clubInitials, escapeHtml } from "../ui.js";
-import { fetchCareerSaveState, fetchSquadEditor } from "../api.js";
+import { fetchCareerSaveState, fetchSquadEditor, fetchFixtureHints } from "../api.js";
+import { renderLoadComplete, renderLoadingPanel, startLoadTimer } from "../ui/loading.js";
+import { bindSectionNav, renderSectionNav } from "../ui/section-nav.js";
+import { bindSummary, renderSummaryContent } from "./summary.js";
 import "../map-menu.css";
 
 const HOME = { id: "home", label: "Inicio", description: "Panel principal de tu partida: junta, eventos y roles del vestuario." };
@@ -15,8 +18,8 @@ const PLACES = {
   home: { x: 12, y: 12, zone: "desk", sub: "Puerta principal" },
   inbox: { x: 25, y: 31, zone: "desk", sub: "Correo del club" },
   summary: { x: 12, y: 50, zone: "desk", sub: "Cifras de la temporada" },
-  journal: { x: 15, y: 68, zone: "desk", sub: "Prensa y relatos" },
-  "ai-lab": { x: 15, y: 88, zone: "desk", sub: "Asesores con IA" },
+  journal: { x: 14, y: 52, zone: "desk", sub: "Prensa y relatos" },
+  "ai-lab": { x: 14, y: 78, zone: "desk", sub: "Asesores con IA" },
   "squad-info": { x: 50, y: 11, zone: "club", sub: "Ciudad deportiva" },
   "club-context": { x: 50, y: 42, zone: "club", sub: "La sede", hub: true },
   "squad-editor": { x: 39, y: 71, zone: "club", sub: "El taller" },
@@ -61,11 +64,58 @@ const eur = (n) => {
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 function href(id) {
+  if (id === "summary") return "#/map?tab=resumen";
   return id === "home" ? "#/home" : `#/section?id=${encodeURIComponent(id)}`;
 }
 
 function mapSections(config) {
   return [HOME, ...(config.sections ?? [])].filter((s) => PLACES[s.id]);
+}
+
+/* ---------- Fondo: contorno del país, centrado en la ciudad del club ---------- */
+
+const LAND_W = 1000;
+const LAND_H = 640;
+const LAND_SCALE = 15; // píxeles por grado de latitud
+
+let outlinePromise = null;
+function loadOutline() {
+  outlinePromise ??= import("../data/world-outline.json").then((m) => m.default ?? m);
+  return outlinePromise;
+}
+
+async function landLayer(own) {
+  if (!Number.isFinite(own?.lat) || !Number.isFinite(own?.lon)) return "";
+  const rings = await loadOutline();
+  const hub = PLACES["club-context"];
+  const k = Math.cos((own.lat * Math.PI) / 180) || 1;
+  const cx = (hub.x / 100) * LAND_W;
+  const cy = (hub.y / 100) * LAND_H;
+  const project = (lon, lat) => [cx + (lon - own.lon) * k * LAND_SCALE, cy - (lat - own.lat) * LAND_SCALE];
+  const halfLon = (LAND_W / 2 + 200) / (k * LAND_SCALE);
+  const halfLat = (LAND_H / 2 + 200) / LAND_SCALE;
+  let d = "";
+  for (const ring of rings) {
+    let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    for (let i = 0; i < ring.length; i += 2) {
+      minLon = Math.min(minLon, ring[i]);
+      maxLon = Math.max(maxLon, ring[i]);
+      minLat = Math.min(minLat, ring[i + 1]);
+      maxLat = Math.max(maxLat, ring[i + 1]);
+    }
+    if (maxLon < own.lon - halfLon || minLon > own.lon + halfLon || maxLat < own.lat - halfLat || minLat > own.lat + halfLat) continue;
+    for (let i = 0; i < ring.length; i += 2) {
+      const [x, y] = project(ring[i], ring[i + 1]);
+      d += `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
+    }
+    d += "Z";
+  }
+  if (!d) return "";
+  const city = own.city ? `<text class="mm-land-city" x="${cx}" y="${cy + 112}" text-anchor="middle">${escapeHtml(String(own.city).toUpperCase())}</text>` : "";
+  return `<svg class="mm-land" viewBox="0 0 ${LAND_W} ${LAND_H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path class="mm-land-shape" d="${d}" />
+    <circle class="mm-land-halo" cx="${cx}" cy="${cy}" r="46" /><circle class="mm-land-halo is-far" cx="${cx}" cy="${cy}" r="92" />
+    ${city}</svg>`;
 }
 
 /* ---------- Datos ---------- */
@@ -127,6 +177,7 @@ async function loadFacts(career) {
         avg: best11Average(players),
         young: players.filter((p) => Number(p.age) > 0 && Number(p.age) <= 21).length,
         window: squad.windowLabel ?? null,
+        review: squad.marketReview ?? null,
         season: squad.season ?? null,
         maxTransfer: squad.budget?.maxTransfer ?? null,
         maxWage: squad.budget?.maxWage ?? null,
@@ -226,6 +277,12 @@ function todoList(f) {
   if (pending > 0) items.push({ tone: "warn", id: "objectives-matches", text: plural(pending, "objetivo pendiente de la junta", "objetivos pendientes de la junta"), hint: `${f.obj.done}/${f.obj.total} cumplidos esta temporada` });
   if (f.closure) items.push({ tone: "info", id: "squad-editor", text: `Próximo cierre: ${f.closure}`, hint: "Antes del cierre se revisan promesas y objetivos" });
   if (f.match.next) items.push({ tone: "info", id: "game-context", text: `Siguiente rival: ${f.match.next.opponent}`, hint: "Prepara el partido" });
+  if (s?.review)
+    items.push(
+      s.review.done
+        ? { tone: "info", id: "roster-tools", text: `${s.review.label} hecha: fuera de ventana, solo agentes libres`, hint: `Próximo mercado: ${s.review.nextWindowLabel}` }
+        : { tone: "info", id: "squad-editor", text: `${s.review.label} pendiente (hacia el ${s.review.date})`, hint: "Avisos de mitad de periodo; no abre ventana ni cambia medias" },
+    );
   if (s?.window) items.push({ tone: "info", id: "roster-tools", text: `Ventana de fichajes: ${s.window}`, hint: s.maxTransfer != null ? `Hasta ${eur(s.maxTransfer)} en fichajes` : "Mira el mercado" });
   if (s?.young) items.push({ tone: "ok", id: "academy", text: `${s.young} sub-21 en la plantilla`, hint: "Útil para el objetivo de dar minutos a jóvenes" });
   if (!items.length) items.push({ tone: "ok", id: "summary", text: "Todo al día", hint: "Mira el resumen de la temporada" });
@@ -322,7 +379,7 @@ function moodPanel(f) {
   return `<section class="map-panel"><h2>Ánimo del club</h2>${rows}</section>`;
 }
 
-export async function renderMapMenu({ config, career }) {
+async function buildMap({ config, career }) {
   const sections = mapSections(config);
   const facts = await loadFacts(career);
   const initials = clubInitials(career.team);
@@ -332,11 +389,6 @@ export async function renderMapMenu({ config, career }) {
     .map((z) => `<span class="mm-zone-label" style="left:${z.cx}%;top:${Math.max(1.5, z.cy - z.ry - 0.5)}%">${z.label}</span>`)
     .join("");
   return `
-    <div class="view map-view">
-      <header class="map-head">
-        <h1>Mapa del club</h1>
-        <p class="muted">${escapeHtml(career.team)} · cada lugar muestra su estado; pulsa para entrar.</p>
-      </header>
       ${strip ? `<div class="mm-kpis">${strip}</div>` : ""}
       <div class="map-layout">
         <div class="map-canvas" role="group" aria-label="Mapa del club">
@@ -363,11 +415,111 @@ export async function renderMapMenu({ config, career }) {
           </section>
           <p class="muted small map-legend"><span><i class="mm-key tone-ok"></i>Bien</span><span><i class="mm-key tone-warn"></i>Pendiente</span><span><i class="mm-key tone-bad"></i>Urgente</span><span><i class="mm-key tone-info"></i>Informativo</span></p>
         </aside>
-      </div>
+      </div>`;
+}
+
+/* Ubicación del club: consulta ligera y, una vez conocida, se guarda en el navegador (el fondo sale al instante). */
+const LOC_KEY = "fifa-cm-club-location";
+
+function cachedLocation(club) {
+  try {
+    return JSON.parse(localStorage.getItem(LOC_KEY) || "{}")[club] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberLocation(club, own) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LOC_KEY) || "{}");
+    all[club] = { city: own.city ?? null, lat: own.lat, lon: own.lon };
+    localStorage.setItem(LOC_KEY, JSON.stringify(all));
+  } catch {
+    /* sin almacenamiento: se pedirá cada vez */
+  }
+}
+
+async function fetchOwnLocation(career) {
+  const cached = cachedLocation(career.team);
+  if (cached) return cached;
+  let own = null;
+  try {
+    const res = await fetch(`/api/club-location?club=${encodeURIComponent(career.team)}`);
+    if (res.ok) own = await res.json();
+  } catch {
+    own = null;
+  }
+  // Servidor sin la consulta ligera (aún no reiniciado): se usa la antigua, más lenta.
+  if (!own) own = (await settled(fetchFixtureHints(career.edition, career.team, 1), 30000))?.own ?? null;
+  if (Number.isFinite(own?.lat) && Number.isFinite(own?.lon)) rememberLocation(career.team, own);
+  return own;
+}
+
+/* Fondo del país: va aparte del mapa y se cuela detrás sin retrasarlo. */
+async function addLand(career) {
+  try {
+    const svg = await landLayer(await fetchOwnLocation(career));
+    const canvas = document.querySelector(".map-canvas");
+    if (!svg || !canvas || canvas.querySelector(".mm-land")) return;
+    canvas.insertAdjacentHTML("afterbegin", svg);
+  } catch {
+    /* sin fondo: el mapa sigue siendo válido */
+  }
+}
+
+/* El Mapa del club tiene dos pestañas: «Mapa global» (el mapa) y «Resumen» (lo que era la página Resumen).
+   El router pinta esto al instante (con la pantalla de carga en el mapa) y bindMapMenu rellena cada pestaña. */
+export async function renderMapMenu({ career, params = {} }) {
+  const tab = params.tab === "resumen" ? "resumen" : "global";
+  const panes = [
+    {
+      id: "global",
+      label: "Mapa global",
+      content: `<div id="map-global">${renderLoadingPanel("Preparando el mapa del club…", { detail: "Leyendo plantilla, bandeja, objetivos y la ubicación del club.", step: "Esto suele tardar un par de segundos." })}</div>`,
+    },
+    { id: "resumen", label: "Resumen", content: renderSummaryContent() },
+  ];
+  return `
+    <div class="view map-view" id="map-root">
+      <header class="map-head">
+        <h1>Mapa del club</h1>
+        <p class="muted">${escapeHtml(career.team)}</p>
+      </header>
+      ${renderSectionNav(panes, tab, "map-nav")}
     </div>`;
 }
 
-export function bindMapMenu({ config }) {
+export async function bindMapMenu(ctx) {
+  const root = document.getElementById("map-global");
+  if (!root) return;
+  const tab = ctx.params?.tab === "resumen" ? "resumen" : "global";
+
+  // El Resumen carga sus datos solo la primera vez que se abre su pestaña.
+  bindSectionNav("map-nav", {
+    defaultPane: tab,
+    onActivate: (id) => {
+      if (id === "resumen") bindSummary(ctx);
+      const wanted = id === "resumen" ? "#/map?tab=resumen" : "#/map";
+      if (window.location.hash !== wanted) history.replaceState(null, "", wanted);
+    },
+  });
+
+  const timer = startLoadTimer(root);
+  try {
+    const html = await buildMap(ctx);
+    timer.stop();
+    // Si mientras tanto has cambiado de pantalla, no pisamos la nueva.
+    if (!root.isConnected) return;
+    root.innerHTML = html;
+    wireHover(ctx);
+    addLand(ctx.career); // el fondo llega aparte para no retrasar el mapa
+  } catch (error) {
+    timer.stop();
+    if (root.isConnected) root.innerHTML = renderLoadComplete(error?.message || "No se pudo cargar el mapa.", { variant: "error" });
+  }
+}
+
+function wireHover({ config }) {
   const caption = document.getElementById("map-caption");
   if (!caption) return;
   const byId = Object.fromEntries(mapSections(config).map((s) => [s.id, s]));

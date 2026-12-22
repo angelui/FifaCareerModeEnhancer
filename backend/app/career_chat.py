@@ -184,7 +184,8 @@ def snapshot(edition: int, team: str, profile: str) -> dict:
             "salidasPrevistas": [f"{p['name']}: {'; '.join(p['reasons'])}" for p in (ctx or {}).get("squadChanges", {}).get("upcoming") or []],
             "gastado": money(moves.get("spent")),
             "ingresado": money(moves.get("earned")),
-            "mercadoAbierto": "invierno" if moves.get("window") == "winter" else "verano",
+            "mercadoAbierto": "ninguno, solo agentes libres" if moves.get("outsideWindow") else "invierno" if moves.get("window") == "winter" else "verano",
+            "momento": moves.get("momentLabel"),
         },
         # Contexto de la partida (el mismo que ve la sección «Contexto de la partida»): clasificación
         # en cada cierre, cambios en la plantilla, goleadores, progresión, masa salarial y retos en peligro.

@@ -133,6 +133,14 @@ export async function saveCareerData(career, data) {
   }
 }
 
+/** Olvida la copia local: tras cargar una partida guardada, no debe volver a colarse en el backend. */
+export function forgetLocalCareerData(career) {
+  const store = loadStore();
+  delete store[careerKey(career)];
+  delete store[legacyCareerKey(career)];
+  saveStore(store);
+}
+
 export async function updateCareerData(career, updater) {
   const current = await loadCareerData(career);
   const next = typeof updater === "function" ? updater(current) : { ...current, ...updater };

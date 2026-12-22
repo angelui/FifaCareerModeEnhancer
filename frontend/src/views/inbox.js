@@ -121,7 +121,8 @@ function renderSide(view) {
   const open = view.promises.filter((p) => p.status === "open");
   const closed = view.promises.filter((p) => p.status !== "open").slice(0, 12);
   const promiseRow = (p) => `<li>${statusPill(p.status, PROMISE_STATUS)}<div><strong>${escapeHtml(p.text)}</strong>${p.kind === "word" ? ` <span class="ib-word-tag" title="No se puede comprobar con los datos: al vencer te preguntarán si la cumpliste (o se cierra sola si apuntas el suceso)">De palabra</span>` : ""}
-      <span class="muted small">${p.status === "open" ? `Se revisa en el ${escapeHtml(p.dueLabel ?? closureText(p.due))}` : escapeHtml(p.note ?? "")}</span>
+      <span class="muted small">${p.status === "open" ? `${p.pendingUntil ? `${escapeHtml(p.pendingUntil)} · ` : ""}Se revisa en el ${escapeHtml(p.dueLabel ?? closureText(p.due))}` : escapeHtml(p.note ?? "")}</span>
+      ${p.status === "open" && p.nearDue ? `<span class="ib-fx ib-fx-down">${escapeHtml(p.nearText || "Vence en el próximo mercado")}</span>` : ""}
       ${p.status === "open" && (p.onKept?.length || p.onBroken?.length) ? `<span class="ib-fx-row">${(p.onKept ?? []).map((e) => `<span class="ib-fx ib-fx-up">Si cumples: ${escapeHtml(e.label)}</span>`).join("")}${(p.onBroken ?? []).map((e) => `<span class="ib-fx ib-fx-down">Si no: ${escapeHtml(e.label)}</span>`).join("")}</span>` : ""}
       ${(p.applied ?? []).length ? `<span class="muted small">${escapeHtml(p.applied.join(" · "))}</span>` : ""}</div>
       ${["open", "asking", "unknown"].includes(p.status) ? `<span class="ib-close-row" role="group" aria-label="Cerrar la promesa">

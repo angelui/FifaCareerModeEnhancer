@@ -2951,3 +2951,7 @@ tr.st-retire .ed-status { color: #ff8a8a; }
 .dc-reason { margin: 0; flex: 1; color: var(--text); }
 .dc-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; }
 .ai-paper .form-actions { margin-top: 0.4rem; }
+
+/* Revisión de mercado entre ventanas: Antes / Ahora de la preselección */
+.review-change { color: var(--info, #5aa9ff); }
+.ed-review h3 { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }

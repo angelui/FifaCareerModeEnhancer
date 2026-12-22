@@ -55,6 +55,12 @@ const MOVED = {
 };
 
 export async function renderSection(ctx) {
+  // Resumen ya no es una sección del menú: vive como pestaña del Mapa del club.
+  if (ctx.params.id === "summary") {
+    history.replaceState(null, "", "#/map?tab=resumen");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    return { html: "" };
+  }
   if (MOVED[ctx.params.id]) {
     const params = MOVED[ctx.params.id](ctx.params);
     Object.assign(ctx.params, params);

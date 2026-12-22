@@ -46,12 +46,12 @@ function statusIcon(m) {
   return "";
 }
 
-/** Fecha del periodo: verano = 1 de agosto del año en que empieza la temporada, invierno = 1 de enero del siguiente. */
+/** Fecha del periodo (con la revisión hecha, la de la revisión): verano = 1 de agosto del año en que empieza la temporada, invierno = 1 de enero del siguiente. */
 function phaseDate(s) {
   const start = parseInt(String(s.season ?? ""), 10);
   if (!Number.isFinite(start)) return "";
-  if (s.phase === "summer") return `1 de agosto de ${start}`;
-  if (s.phase === "winter") return `1 de enero de ${start + 1}`;
+  if (s.phase === "summer") return s.facts?.review ? `15 de octubre de ${start}` : `1 de agosto de ${start}`;
+  if (s.phase === "winter") return s.facts?.review ? `15 de marzo de ${start + 1}` : `1 de enero de ${start + 1}`;
   return "";
 }
 

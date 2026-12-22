@@ -1,4 +1,6 @@
 import {
+  fetchAiBackground,
+  fetchTransferReports,
   fetchClubArchive,
   fetchClubNarrative,
   fetchClubRealism,
@@ -9,7 +11,6 @@ import {
 import { loadCareerData } from "../career-data.js";
 import { getNarrativeVariant } from "../career-prefs.js";
 import { escapeHtml, icon, ratingBadge, stars, positionTags } from "../ui.js";
-import { getAiBackground, refreshAiBackground } from "../ui/ai-background.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { errorState } from "../ui/components.js";
 import { renderBoardList, roleTag } from "./home.js";
@@ -18,8 +19,8 @@ import { formatMoney, renderSectionShell } from "./section-shell.js";
 /*
  * Resumen: una vista con lo esencial de todas las secciones de la partida.
  * Usa los mismos datos (endpoints) que cada sección y que la hoja resumen .xlsx, así que
- * las cifras coinciden. Si la IA tiene generaciones guardadas, se resumen también, con su
- * aviso de «desactualizada» igual que en el Despacho IA.
+ * las cifras coinciden. La IA ya no tiene tarjeta aquí: vive en Mercado (Ojeador, Director
+ * deportivo e Informe de fichaje).
  */
 
 const CARDS = [
@@ -29,20 +30,13 @@ const CARDS = [
   { id: "editor", title: "Editor de plantilla y ventana", icon: "edit", goto: "squad-editor" },
   { id: "diario", title: "Diario de fichajes", icon: "swap", goto: "squad-info" },
   { id: "mercado", title: "Mercado", icon: "users", goto: "roster-tools" },
+  { id: "director", title: "Director deportivo", icon: "spark", goto: "roster-tools:ai-director" },
+  { id: "informe", title: "Informes de fichaje", icon: "table", goto: "roster-tools:ai-informe" },
   { id: "junta", title: "Junta y rivales", icon: "target", goto: "objectives-matches" },
   { id: "reglas", title: "Reglas", icon: "scale", goto: "realism" },
   { id: "historias", title: "Historia de la carrera", icon: "book", goto: "journal" },
   { id: "archivo", title: "Archivo de clubes", icon: "archive", goto: "club-archive" },
 ];
-
-const AI_ORDER = ["temporada", "ojeador", "director", "prensa", "junta"];
-const AI_LABELS = {
-  temporada: "Narrador",
-  ojeador: "Ojeador",
-  director: "Director deportivo",
-  prensa: "Sala de prensa",
-  junta: "Presidente",
-};
 
 const TX_LABELS = { signing: "Fichaje", loan_in: "Cedido (llega)", loan_out: "Cedido (sale)", exit: "Salida" };
 const MOVE_LABELS = { signing: "Fichaje", free_in: "Libre", loan_in: "Cesión (llega)", sale: "Venta", release: "Rescisión", loan_out: "Cesión (sale)", retire: "Retirada", youth: "Sube de la cantera" };
@@ -71,20 +65,19 @@ function paint(id, html) {
   if (body) body.innerHTML = html;
 }
 
+/* Contenido del Resumen sin marco de sección: se usa dentro de la pestaña «Resumen» del Mapa del club. */
+export function renderSummaryContent() {
+  return `
+    <p class="muted view-description">Lo esencial de todas las secciones de tu partida en una sola vista. Pulsa «Abrir» para ir al detalle.</p>
+    <div class="sum-grid">${CARDS.map(cardShell).join("")}</div>`;
+}
+
 export async function renderSummary({ career }) {
   return renderSectionShell({
     career,
     title: "Resumen",
     description: "Lo esencial de todas las secciones de tu partida en una sola vista. Pulsa «Abrir» para ir al detalle.",
-    content: `
-      <div class="sum-grid">${CARDS.map(cardShell).join("")}</div>
-      <section class="card sum-card sum-ai" id="sum-ia">
-        <header class="card-head">
-          <h2>${icon("spark", "icon-inline")} Despacho IA</h2>
-          <button type="button" class="link-btn" data-goto="ai-lab">Abrir</button>
-        </header>
-        <div class="sum-body"><div class="skeleton skeleton-block"></div></div>
-      </section>`,
+    content: renderSummaryContent(),
   });
 }
 
@@ -177,6 +170,9 @@ function paintEditor(view) {
       })()),
       fact("Reglas rotas", text(rules.violations?.length ?? 0)),
       fact("Recorte de la junta si fallas", rules.board?.cut != null ? `${Math.round(rules.board.cut * 100)}%` : "—"),
+      view.marketReview
+        ? fact(view.marketReview.label, view.marketReview.done ? `Hecha · ${escapeHtml(view.marketReview.advice)}` : `Pendiente (hacia el ${escapeHtml(view.marketReview.date)})`)
+        : "",
     ])}
     <h3 class="sum-sub">Últimos movimientos</h3>
     ${miniList(
@@ -348,39 +344,40 @@ function aiDigest(tool, r) {
   }
 }
 
-function paintAi(status) {
-  if (!status) {
-    paint("ia", `<p class="muted small">Comprobando la IA…</p>`);
+
+/* Director deportivo e Informes de fichaje: viven en Mercado, pero su última generación se resume aquí con su fecha. */
+function paintDirector(status) {
+  const result = status?.results?.director;
+  if (!result) {
+    paint("director", `<p class="muted small">Todavía no has ejecutado el Director deportivo en esta partida. Puedes hacerlo en Mercado.</p>`);
     return;
   }
-  const results = status.results ?? {};
-  const meta = status.meta ?? {};
-  const labels = { ...AI_LABELS, ...(status.labels ?? {}) };
-  const generated = AI_ORDER.filter((tool) => results[tool]);
-  if (!generated.length) {
-    paint("ia", `<p class="muted small">Todavía no has ejecutado la IA en esta partida. Cuando generes alguna parte en el Despacho IA, su resumen aparecerá aquí.</p>`);
-    return;
-  }
-  const pending = AI_ORDER.filter((tool) => !results[tool]).map((tool) => labels[tool]);
-  const banner = status.stale
-    ? `<p class="ai-stale-note">Has cambiado datos de la partida desde la última ejecución de: ${escapeHtml((status.staleTools ?? []).map((t) => labels[t] ?? t).join(", "))}. Se muestra lo último que se generó.</p>`
-    : `<p class="ai-gen-note">Todas las generaciones están al día.</p>`;
+  const info = status.meta?.director ?? {};
+  const when = fmtDate(info.generatedAt);
   paint(
-    "ia",
-    `${banner}
-    <div class="sum-ai-grid">${generated
-      .map((tool) => {
-        const info = meta[tool] ?? {};
-        const when = fmtDate(info.generatedAt);
-        return `
-          <article class="sum-ai-item${info.stale ? " is-stale" : ""}">
-            <header><strong>${escapeHtml(labels[tool] ?? tool)}</strong>
-              <span class="${info.stale ? "ai-stale-note" : "ai-gen-note"}">${info.stale ? "Desactualizada" : "Al día"}${when ? ` · ${escapeHtml(when)}` : ""}</span></header>
-            ${aiDigest(tool, results[tool])}
-          </article>`;
-      })
-      .join("")}</div>
-    ${pending.length ? `<p class="muted small">Sin ejecutar: ${escapeHtml(pending.join(", "))}.</p>` : ""}`,
+    "director",
+    `<p class="${info.stale ? "ai-stale-note" : "ai-gen-note"}">${info.stale ? "Desactualizado: has cambiado datos desde que se generó" : "Al día"}${when ? ` · Última actualización: ${escapeHtml(when)}` : ""}</p>
+    ${aiDigest("director", result)}`,
+  );
+}
+
+function paintInformes(payload) {
+  const reports = [...(payload?.reports ?? [])].sort((a, b) => String(b.updatedAt ?? "").localeCompare(String(a.updatedAt ?? "")));
+  if (!reports.length) {
+    paint("informe", `<p class="muted small">Todavía no has creado ningún informe de fichaje. Puedes crearlos en Mercado.</p>`);
+    return;
+  }
+  const last = fmtDate(reports[0].updatedAt);
+  paint(
+    "informe",
+    `<p class="ai-gen-note">${reports.length} ${reports.length === 1 ? "informe" : "informes"}${last ? ` · Última actualización: ${escapeHtml(last)}` : ""}</p>
+    ${miniList(
+      reports.slice(0, 4).map((r) => {
+        const n = (r.players ?? []).length;
+        const when = fmtDate(r.updatedAt);
+        return `<strong>${escapeHtml(r.title ?? "Informe")}</strong> <span class="muted small">${n} ${n === 1 ? "jugador" : "jugadores"}${when ? ` · ${escapeHtml(when)}` : ""}</span> <span class="${r.stale ? "ai-stale-note" : "ai-gen-note"}">${r.stale ? "Desactualizado" : "Al día"}</span>`;
+      }),
+    )}`,
   );
 }
 
@@ -394,8 +391,8 @@ export function bindSummary({ career, scope }) {
   root.closest(".view")?.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-goto]");
     if (!btn || !scope.isActive()) return;
-    const target = btn.getAttribute("data-goto");
-    window.location.hash = target === "home" ? "/home" : `/section?id=${encodeURIComponent(target)}`;
+    const [target, pane] = btn.getAttribute("data-goto").split(":");
+    window.location.hash = target === "home" ? "/home" : `/section?id=${encodeURIComponent(target)}${pane ? `&pane=${encodeURIComponent(pane)}` : ""}`;
   });
 
   const guard = (fn) => (value) => scope.isActive() && fn(value);
@@ -449,15 +446,11 @@ export function bindSummary({ career, scope }) {
     )
     .catch(fail(["mercado"]));
 
-  // IA: resumen de las generaciones guardadas (si hay), con su aviso de desactualizada.
-  const onAi = (event) => {
-    if (!scope.isActive()) {
-      window.removeEventListener("ai-background-status", onAi);
-      return;
-    }
-    paintAi(event.detail);
-  };
-  window.addEventListener("ai-background-status", onAi);
-  paintAi(getAiBackground());
-  refreshAiBackground();
+  // Director deportivo e Informes de fichaje: lo último generado y cuándo.
+  fetchAiBackground(career)
+    .then(guard(paintDirector))
+    .catch(fail(["director"]));
+  fetchTransferReports(career)
+    .then(guard(paintInformes))
+    .catch(fail(["informe"]));
 }

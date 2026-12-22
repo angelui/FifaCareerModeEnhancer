@@ -4,8 +4,8 @@
  "profile": "aur",
  "seasonOffset": 2,
  "budget": {
-  "maxTransfer": 6150000,
-  "maxWage": 21000
+  "maxTransfer": 5125000,
+  "maxWage": 500
  },
  "players": [
   {
@@ -13,9 +13,9 @@
    "name": "P. Fontanello",
    "fullName": "Pablo Ezequiel Fontanello",
    "club": "FC Ural Yekaterinburg",
-   "overall": 73,
+   "overall": 71,
    "potential": 73,
-   "value": 1800000,
+   "value": 900000,
    "wage": 29500,
    "positions": "CB",
    "nationality": "Argentina",
@@ -31,9 +31,9 @@
    "name": "G. Chanturia",
    "fullName": "Giorgi  Chanturia",
    "club": "FC Ural Yekaterinburg",
-   "overall": 72,
+   "overall": 73,
    "potential": 75,
-   "value": 2600000,
+   "value": 3400000,
    "wage": 20000,
    "positions": "RM",
    "nationality": "Georgia",
@@ -48,9 +48,9 @@
    "name": "A. Dantsev",
    "fullName": "Alexander Dantsev",
    "club": "FC Ural Yekaterinburg",
-   "overall": 67,
+   "overall": 66,
    "potential": 67,
-   "value": 400000,
+   "value": 250000,
    "wage": 17500,
    "positions": "LB",
    "nationality": "Russia",
@@ -62,31 +62,13 @@
    "squadStatus": "retire"
   },
   {
-   "id": "210870",
-   "name": "G. Zhukov",
-   "fullName": "Georgiy Zhukov",
-   "club": "FC Ural Yekaterinburg",
-   "overall": 74,
-   "potential": 77,
-   "value": 4100000,
-   "wage": 20000,
-   "positions": "CAM, RW",
-   "nationality": "Kazakhstan",
-   "age": 23,
-   "contract": "2019",
-   "reputation": 1,
-   "releaseClause": 0,
-   "dob": "1994-11-19",
-   "squadStatus": "transfer"
-  },
-  {
    "id": "147557",
    "name": "A. Novikov",
    "fullName": "Aleksandr Novikov",
    "club": "FC Ural Yekaterinburg",
-   "overall": 62,
+   "overall": 61,
    "potential": 62,
-   "value": 170000,
+   "value": 120000,
    "wage": 8500,
    "positions": "CB, RB",
    "nationality": "Russia",
@@ -119,9 +101,9 @@
    "name": "D. Dinga",
    "fullName": "Dominik Dinga",
    "club": "FC Ural Yekaterinburg",
-   "overall": 70,
+   "overall": 71,
    "potential": 80,
-   "value": 1700000,
+   "value": 2000000,
    "wage": 6000,
    "positions": "CB",
    "nationality": "Serbia",
@@ -136,9 +118,9 @@
    "name": "M. Merkulov",
    "fullName": "Mikhail Merkulov",
    "club": "FC Ural Yekaterinburg",
-   "overall": 67,
+   "overall": 68,
    "potential": 75,
-   "value": 875000,
+   "value": 1000000,
    "wage": 9000,
    "positions": "LB, RB",
    "nationality": "Russia",
@@ -153,9 +135,9 @@
    "name": "S. Serchenkov",
    "fullName": "Sergey Serchenkov",
    "club": "FC Ural Yekaterinburg",
-   "overall": 67,
+   "overall": 68,
    "potential": 77,
-   "value": 1100000,
+   "value": 1300000,
    "wage": 9000,
    "positions": "RM, LM",
    "nationality": "Russia",
@@ -171,9 +153,9 @@
    "name": "A. Scherbakov",
    "fullName": "Alexandr Scherbakov",
    "club": "FC Ural Yekaterinburg",
-   "overall": 69,
+   "overall": 70,
    "potential": 80,
-   "value": 1800000,
+   "value": 2200000,
    "wage": 3500,
    "positions": "CAM, ST",
    "nationality": "Russia",
@@ -188,9 +170,9 @@
    "name": "K. Kombarov",
    "fullName": "Kirill Kombarov",
    "club": "FC Ural Yekaterinburg",
-   "overall": 71,
+   "overall": 70,
    "potential": 71,
-   "value": 1300000,
+   "value": 1100000,
    "wage": 30000,
    "positions": "RB, RM",
    "nationality": "Russia",
@@ -207,9 +189,9 @@
    "name": "L. Jović",
    "fullName": "Luka Jović",
    "club": "FC Ural Yekaterinburg",
-   "overall": 76,
+   "overall": 77,
    "potential": 85,
-   "value": 8000000,
+   "value": 10000000,
    "wage": 8700,
    "positions": "ST",
    "nationality": "Serbia",
@@ -229,12 +211,12 @@
    "fullName": "Laurence Friend",
    "positions": "CM, CDM",
    "age": 20,
-   "overall": 71,
+   "overall": 73,
    "potential": 79,
    "nationality": "England",
    "wage": 10000,
    "contract": "2021",
-   "value": 2400000,
+   "value": 3900000,
    "reputation": 1,
    "club": "FC Ural Yekaterinburg",
    "joinedAs": "youth",
@@ -268,7 +250,7 @@
    "overall": 75,
    "potential": 80,
    "value": 4700000,
-   "wage": 10000,
+   "wage": 10500,
    "positions": "CDM",
    "nationality": "Brazil",
    "age": 22,
@@ -285,9 +267,9 @@
    "name": "G. Melkadze",
    "fullName": "Georgiy Melkadze",
    "club": "FC Ural Yekaterinburg",
-   "overall": 69,
+   "overall": 71,
    "potential": 78,
-   "value": 1600000,
+   "value": 2400000,
    "wage": 20000,
    "positions": "CM, CDM, CAM",
    "nationality": "Russia",
@@ -304,9 +286,9 @@
    "name": "I. Pomazun",
    "fullName": "Ilya Pomazun",
    "club": "FC Ural Yekaterinburg",
-   "overall": 67,
+   "overall": 68,
    "potential": 72,
-   "value": 825000,
+   "value": 950000,
    "wage": 15000,
    "positions": "GK",
    "nationality": "Russia",
@@ -325,7 +307,7 @@
    "club": "FC Ural Yekaterinburg",
    "overall": 76,
    "potential": 76,
-   "value": 5500000,
+   "value": 5000000,
    "wage": 40000,
    "positions": "RM, LM, RW, ST",
    "nationality": "Russia",
@@ -343,12 +325,12 @@
    "fullName": "Sergei Yevtushenko",
    "positions": "RB",
    "age": 18,
-   "overall": 64,
+   "overall": 67,
    "potential": 78,
    "nationality": "Russia",
    "wage": 500,
    "contract": "2021",
-   "value": 750000,
+   "value": 1100000,
    "reputation": 1,
    "club": "FC Ural Yekaterinburg",
    "joinedAs": "youth",
@@ -362,17 +344,17 @@
    "fullName": "Alexei Zharkov",
    "positions": "LW, RM",
    "age": 17,
-   "overall": 67,
+   "overall": 71,
    "potential": 87,
    "nationality": "Russia",
-   "wage": 500,
-   "contract": "2020",
-   "value": 2200000,
+   "wage": 650,
+   "contract": "2022",
+   "value": 3500000,
    "reputation": 1,
    "club": "FC Ural Yekaterinburg",
    "joinedAs": "youth",
    "fromAcademy": true,
-   "squadRole": "Promesa",
+   "squadRole": "Rotación",
    "promotionFee": 25000,
    "ageManual": true
   },
@@ -381,9 +363,9 @@
    "name": "Ramalho",
    "fullName": "Jonás  Ramalho Chimeno",
    "club": "FC Ural Yekaterinburg",
-   "overall": 72,
+   "overall": 73,
    "potential": 75,
-   "value": 1808000,
+   "value": 3100000,
    "wage": 10000,
    "positions": "CB, RB",
    "nationality": "Spain",
@@ -422,12 +404,12 @@
    "fullName": "Artem Kravchuk",
    "positions": "LW",
    "age": 17,
-   "overall": 64,
+   "overall": 67,
    "potential": 88,
    "nationality": "Russia",
    "wage": 500,
    "contract": "2021",
-   "value": 1100000,
+   "value": 1500000,
    "reputation": 1,
    "club": "FC Ural Yekaterinburg",
    "joinedAs": "youth",
@@ -441,12 +423,12 @@
    "fullName": "Oleg Markov",
    "positions": "GK",
    "age": 16,
-   "overall": 69,
+   "overall": 70,
    "potential": 80,
    "nationality": "Russia",
    "wage": 500,
    "contract": "2021",
-   "value": 1300000,
+   "value": 1500000,
    "reputation": 1,
    "club": "FC Ural Yekaterinburg",
    "joinedAs": "youth",
@@ -461,7 +443,7 @@
    "club": "FC Ural Yekaterinburg",
    "overall": 66,
    "potential": 74,
-   "value": 925000,
+   "value": 850000,
    "wage": 15000,
    "positions": "ST",
    "nationality": "Russia",
@@ -480,11 +462,11 @@
    "fullName": "Andrey Mogilevets",
    "positions": "CB",
    "age": 20,
-   "overall": 66,
+   "overall": 67,
    "potential": 82,
    "nationality": "Russia",
    "wage": 8000,
-   "value": 2015520,
+   "value": 1200000,
    "reputation": 1,
    "club": "FC Ural Yekaterinburg",
    "joinedFrom": "Rubin Kazan",
@@ -498,11 +480,11 @@
    "fullName": "Georgiy Makhatadze",
    "positions": "CDM",
    "age": 20,
-   "overall": 64,
+   "overall": 65,
    "potential": 75,
    "nationality": "Russia",
    "wage": 8000,
-   "value": 1270880,
+   "value": 675000,
    "reputation": 1,
    "club": "FC Ural Yekaterinburg",
    "joinedFrom": "Rubin Kazan",
@@ -510,6 +492,46 @@
    "fictional": true,
    "contract": "2021",
    "squadRole": "Rotación"
+  },
+  {
+   "id": "193895",
+   "name": "P. Yakovlev",
+   "fullName": "Pavel Yakovlev",
+   "club": "FC Ural Yekaterinburg",
+   "overall": 74,
+   "potential": 74,
+   "value": 3700000,
+   "wage": 40000,
+   "positions": "LM, RM, CAM",
+   "nationality": "Russia",
+   "age": 27,
+   "contract": "2021",
+   "reputation": 1,
+   "releaseClause": 0,
+   "joinedFrom": "FC Anzhi Makhachkala",
+   "joinedAs": "signing",
+   "squadRole": "Crucial",
+   "dob": "1991-04-07"
+  },
+  {
+   "id": "youth-420cfcc52f",
+   "name": "Vadim Artamonov",
+   "fullName": "Vadim Artamonov",
+   "positions": "CDM",
+   "age": 17,
+   "overall": 53,
+   "potential": 82,
+   "nationality": "Russia",
+   "wage": 500,
+   "contract": "2021",
+   "value": 110000,
+   "reputation": 1,
+   "club": "FC Ural Yekaterinburg",
+   "joinedAs": "youth",
+   "fromAcademy": true,
+   "squadRole": "Promesa",
+   "promotionFee": 25000,
+   "squadStatus": "loan"
   }
  ],
  "seasonStart": {
@@ -567,9 +589,225 @@
   "174425",
   "232717",
   "234776",
-  "209911"
+  "209911",
+  "210870"
  ],
  "log": [
+  {
+   "at": "2026-12-19T02:38:00.380049+00:00",
+   "season": 2,
+   "text": "Cantera: corriges media de Artem Galerkin"
+  },
+  {
+   "at": "2026-12-19T02:37:56.193523+00:00",
+   "season": 2,
+   "text": "Cantera: corriges media de Kirill Ivanov"
+  },
+  {
+   "at": "2026-12-19T02:37:10.589516+00:00",
+   "season": 2,
+   "text": "Editado Oleg Markov: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:35:35.657022+00:00",
+   "season": 2,
+   "text": "Editado P. Fontanello: overall"
+  },
+  {
+   "at": "2026-12-19T02:34:29.729100+00:00",
+   "season": 2,
+   "text": "Editado A. Scherbakov: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:33:54.405752+00:00",
+   "season": 2,
+   "text": "Editado A. Dantsev: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:33:32.061148+00:00",
+   "season": 2,
+   "text": "Editado Alexei Zharkov: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:33:02.459824+00:00",
+   "season": 2,
+   "text": "Editado M. Merkulov: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:32:32.243204+00:00",
+   "season": 2,
+   "text": "Editado I. Pomazun: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:32:16.209920+00:00",
+   "season": 2,
+   "text": "Editado S. Serchenkov: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:31:55.560857+00:00",
+   "season": 2,
+   "text": "Editado Andrey Mogilevets: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:31:32.526994+00:00",
+   "season": 2,
+   "text": "Editado F. Chalov: value"
+  },
+  {
+   "at": "2026-12-19T02:31:19.662839+00:00",
+   "season": 2,
+   "text": "Editado Artem Kravchuk: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:31:06.461500+00:00",
+   "season": 2,
+   "text": "Editado Georgiy Makhatadze: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:30:50.911356+00:00",
+   "season": 2,
+   "text": "Editado Sergei Yevtushenko: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:30:34.182588+00:00",
+   "season": 2,
+   "text": "Editado A. Novikov: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:30:20.113199+00:00",
+   "season": 2,
+   "text": "Editado Vadim Artamonov: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:29:52.362121+00:00",
+   "season": 2,
+   "text": "Editado G. Melkadze: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:29:18.462954+00:00",
+   "season": 2,
+   "text": "Editado D. Dinga: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:29:01.180543+00:00",
+   "season": 2,
+   "text": "Editado K. Kombarov: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:28:49.097517+00:00",
+   "season": 2,
+   "text": "Editado Laurence Friend: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:28:26.997290+00:00",
+   "season": 2,
+   "text": "Editado G. Chanturia: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:28:08.380451+00:00",
+   "season": 2,
+   "text": "Editado Ramalho: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:27:35.632178+00:00",
+   "season": 2,
+   "text": "Editado P. Fontanello: overall, value"
+  },
+  {
+   "at": "2026-12-19T02:27:11.314753+00:00",
+   "season": 2,
+   "text": "Editado Bruno Paulista: wage"
+  },
+  {
+   "at": "2026-12-19T02:26:55.515367+00:00",
+   "season": 2,
+   "text": "Editado M. Kanunnikov: value"
+  },
+  {
+   "at": "2026-12-19T02:26:44.364810+00:00",
+   "season": 2,
+   "text": "Editado L. Jović: value"
+  },
+  {
+   "at": "2026-12-19T02:26:23.321865+00:00",
+   "season": 2,
+   "text": "Editado L. Jović: overall"
+  },
+  {
+   "at": "2026-12-18T18:49:16.056104+00:00",
+   "season": 2,
+   "text": "Revisión de octubre (actualizada): 6 llegadas y 4 salidas hasta ahora"
+  },
+  {
+   "at": "2026-12-18T18:49:08.804305+00:00",
+   "season": 2,
+   "text": "Revisión de octubre: 6 llegadas y 4 salidas hasta ahora"
+  },
+  {
+   "at": "2026-12-18T18:49:05.977627+00:00",
+   "season": 2,
+   "text": "Progresión automática de medias: activada"
+  },
+  {
+   "at": "2026-12-18T18:48:59.630915+00:00",
+   "season": 2,
+   "text": "Progresión automática de medias: desactivada"
+  },
+  {
+   "at": "2026-12-18T18:48:36.093244+00:00",
+   "season": 2,
+   "text": "Progresión automática de medias: activada"
+  },
+  {
+   "at": "2026-12-18T18:48:34.983382+00:00",
+   "season": 2,
+   "text": "Progresión automática de medias: desactivada"
+  },
+  {
+   "at": "2026-12-17T20:29:30.694855+00:00",
+   "season": 2,
+   "text": "Editado Vadim Artamonov: value"
+  },
+  {
+   "at": "2026-12-17T20:29:20.981934+00:00",
+   "season": 2,
+   "text": "Editado Vadim Artamonov: en lista de cesiones"
+  },
+  {
+   "at": "2026-12-17T20:28:56.284493+00:00",
+   "season": 2,
+   "text": "Cantera: sube Vadim Artamonov (CDM, 17 años, 51/82)"
+  },
+  {
+   "at": "2026-12-17T19:18:47.808937+00:00",
+   "season": 2,
+   "text": "Editado Alexei Zharkov: contract"
+  },
+  {
+   "at": "2026-12-17T19:18:43.935056+00:00",
+   "season": 2,
+   "text": "Editado Alexei Zharkov: rol Rotación"
+  },
+  {
+   "at": "2026-12-17T19:18:37.984444+00:00",
+   "season": 2,
+   "text": "Editado Alexei Zharkov: wage"
+  },
+  {
+   "at": "2026-12-17T18:45:13.683031+00:00",
+   "season": 2,
+   "text": "Editado P. Yakovlev: value, contract"
+  },
+  {
+   "at": "2026-12-17T18:35:22.460880+00:00",
+   "season": 2,
+   "text": "Fichaje: llega P. Yakovlev desde FC Anzhi Makhachkala por 3.900.000 €"
+  },
+  {
+   "at": "2026-12-17T13:24:52.996514+00:00",
+   "season": 2,
+   "text": "Venta: G. Zhukov por 2.900.000 €"
+  },
   {
    "at": "2026-12-17T00:48:28.216352+00:00",
    "season": 2,
@@ -1354,224 +1592,9 @@
    "at": "2026-12-11T16:24:09.714459+00:00",
    "season": 1,
    "text": "Editado K. Kombarov: contract"
-  },
-  {
-   "at": "2026-12-11T16:23:50.221803+00:00",
-   "season": 1,
-   "text": "Editado K. Kombarov: wage, contract"
-  },
-  {
-   "at": "2026-12-11T16:22:30.390636+00:00",
-   "season": 1,
-   "text": "Fichaje: llega K. Kombarov desde FC Tom Tomsk por 1.800.000 €"
-  },
-  {
-   "at": "2026-12-11T13:53:52.789376+00:00",
-   "season": 1,
-   "text": "Editado A. Stavpets: en lista de traspasos"
-  },
-  {
-   "at": "2026-12-11T13:53:49.721720+00:00",
-   "season": 1,
-   "text": "Editado D. Arapov: en lista de traspasos"
-  },
-  {
-   "at": "2026-12-11T13:53:36.648197+00:00",
-   "season": 1,
-   "text": "Editado A. Guliev: en lista de traspasos"
-  },
-  {
-   "at": "2026-12-11T13:53:31.820356+00:00",
-   "season": 1,
-   "text": "Editado R. Gavtadze: en lista de traspasos"
-  },
-  {
-   "at": "2026-12-11T13:53:25.618569+00:00",
-   "season": 1,
-   "text": "Editado A. Shubin: en lista de traspasos"
-  },
-  {
-   "at": "2026-12-11T13:53:21.684528+00:00",
-   "season": 1,
-   "text": "Editado S. Podoksenov: en lista de traspasos"
-  },
-  {
-   "at": "2026-12-11T13:53:17.326622+00:00",
-   "season": 1,
-   "text": "Editado D. Chernov: en lista de traspasos"
-  },
-  {
-   "at": "2026-12-11T13:26:49.293557+00:00",
-   "season": 1,
-   "text": "Presupuesto actualizado"
-  },
-  {
-   "at": "2026-12-11T13:23:53.091665+00:00",
-   "season": 1,
-   "text": "Editado A. Stavpets: contract"
-  },
-  {
-   "at": "2026-12-11T13:23:26.057562+00:00",
-   "season": 1,
-   "text": "Editado R. Pavlyuchenko: se retira al acabar la temporada"
-  },
-  {
-   "at": "2026-12-11T13:23:12.822927+00:00",
-   "season": 1,
-   "text": "Editado A. Fidler: se retira al acabar la temporada"
-  },
-  {
-   "at": "2026-12-11T13:22:58.278385+00:00",
-   "season": 1,
-   "text": "Editado A. Dantsev: contract"
-  },
-  {
-   "at": "2026-12-11T13:22:50.761389+00:00",
-   "season": 1,
-   "text": "Editado D. Kulakov: contract"
-  },
-  {
-   "at": "2026-12-11T13:22:37.776283+00:00",
-   "season": 1,
-   "text": "Editado R. Emelyanov: contract"
-  },
-  {
-   "at": "2026-12-11T13:22:01.301122+00:00",
-   "season": 1,
-   "text": "Editado C. Lungu: contract"
-  },
-  {
-   "at": "2026-12-11T13:01:44.496852+00:00",
-   "season": 1,
-   "text": "Presupuesto actualizado"
-  },
-  {
-   "at": "2026-12-11T13:01:36.505893+00:00",
-   "season": 1,
-   "text": "Presupuesto actualizado"
-  },
-  {
-   "at": "2026-12-11T12:59:09.603731+00:00",
-   "season": 1,
-   "text": "Editado S. Podoksenov: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:58:48.759608+00:00",
-   "season": 1,
-   "text": "Editado D. Chernov: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:58:05.183672+00:00",
-   "season": 1,
-   "text": "Editado A. Shubin: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:57:37.289512+00:00",
-   "season": 1,
-   "text": "Editado A. Guliev: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:57:20.664033+00:00",
-   "season": 1,
-   "text": "Editado R. Gavtadze: age"
-  },
-  {
-   "at": "2026-12-11T12:57:04.655749+00:00",
-   "season": 1,
-   "text": "Editado A. Scherbakov: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:56:43.448823+00:00",
-   "season": 1,
-   "text": "Editado R. Gavtadze: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:56:11.756408+00:00",
-   "season": 1,
-   "text": "Editado S. Serchenkov: value, wage"
-  },
-  {
-   "at": "2026-12-11T12:55:39.592351+00:00",
-   "season": 1,
-   "text": "Editado A. Novikov: overall, potential, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:55:06.320299+00:00",
-   "season": 1,
-   "text": "Editado J. Bougouhi: overall, wage"
-  },
-  {
-   "at": "2026-12-11T12:54:42.290582+00:00",
-   "season": 1,
-   "text": "Editado D. Korobov: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:54:00.755743+00:00",
-   "season": 1,
-   "text": "Editado M. Merkulov: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:53:34.696337+00:00",
-   "season": 1,
-   "text": "Editado D. Arapov: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:52:51.422023+00:00",
-   "season": 1,
-   "text": "Editado A. Stavpets: value, wage"
-  },
-  {
-   "at": "2026-12-11T12:52:11.870164+00:00",
-   "season": 1,
-   "text": "Editado R. Pankov: age, overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:51:40.275673+00:00",
-   "season": 1,
-   "text": "Editado N. Zabolotnyy: value, wage"
-  },
-  {
-   "at": "2026-12-11T12:51:00.444783+00:00",
-   "season": 1,
-   "text": "Editado A. Dantsev: overall, potential, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:50:30.865169+00:00",
-   "season": 1,
-   "text": "Editado A. Fidler: age, overall, potential, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:50:03.621556+00:00",
-   "season": 1,
-   "text": "Editado D. Kulakov: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:49:40.811665+00:00",
-   "season": 1,
-   "text": "Editado D. Dinga: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:49:23.578465+00:00",
-   "season": 1,
-   "text": "Editado A. Pavlenko: overall, potential, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:48:55.626291+00:00",
-   "season": 1,
-   "text": "Editado R. Pavlyuchenko: overall, value, wage"
-  },
-  {
-   "at": "2026-12-11T12:48:21.507320+00:00",
-   "season": 1,
-   "text": "Editado R. Emelyanov: overall"
-  },
-  {
-   "at": "2026-12-11T12:48:15.943672+00:00",
-   "season": 1,
-   "text": "Editado R. Emelyanov: value, wage"
   }
  ],
- "updatedAt": "2026-12-17T00:48:28.217005+00:00",
+ "updatedAt": "2026-12-19T02:38:00.380491+00:00",
  "loanedOut": [],
  "lastAdvance": {
   "season": "2018/19",
@@ -1696,6 +1719,45 @@
   ]
  },
  "movements": [
+  {
+   "mid": "12c65fdd5330",
+   "season": 2,
+   "window": "summer",
+   "kind": "youth",
+   "id": "youth-420cfcc52f",
+   "name": "Vadim Artamonov",
+   "fee": 25000,
+   "wage": 500,
+   "budgetFee": -25000,
+   "budgetWage": -500
+  },
+  {
+   "mid": "f201dc7cc257",
+   "season": 2,
+   "window": "summer",
+   "kind": "signing",
+   "id": "193895",
+   "name": "P. Yakovlev",
+   "fee": 3900000,
+   "verdict": "Viable",
+   "estimatedFee": 1887000,
+   "wage": 40000,
+   "budgetFee": -3900000,
+   "budgetWage": -40000
+  },
+  {
+   "mid": "1f8b9ba16506",
+   "season": 2,
+   "window": "summer",
+   "kind": "sale",
+   "id": "210870",
+   "name": "G. Zhukov",
+   "fee": 2900000,
+   "wage": 20000,
+   "extraSlot": true,
+   "budgetFee": 2900000,
+   "budgetWage": 20000
+  },
   {
    "mid": "68547bcb0568",
    "season": 2,
@@ -2248,21 +2310,11 @@
  },
  "academy": [
   {
-   "id": "academy-a6ab2605d7",
-   "name": "Vadim Artamonov",
-   "positions": "CDM",
-   "age": 17,
-   "overall": 51,
-   "potential": 82,
-   "nationality": "Russia",
-   "addedSeason": 2
-  },
-  {
    "id": "academy-c9c2d086ab",
    "name": "Kirill Ivanov",
    "positions": "LW",
    "age": 17,
-   "overall": 53,
+   "overall": 56,
    "potential": 78,
    "nationality": "Russia",
    "addedSeason": 2
@@ -2272,7 +2324,7 @@
    "name": "Artem Galerkin",
    "positions": "GK",
    "age": 17,
-   "overall": 53,
+   "overall": 56,
    "potential": 83,
    "nationality": "Russia",
    "addedSeason": 2
@@ -2287,5 +2339,45 @@
    "nationality": "Russia",
    "addedSeason": 2
   }
- ]
+ ],
+ "autoProgression": true,
+ "reviews": {
+  "2:oct": {
+   "key": "2:oct",
+   "slot": "oct",
+   "window": "summer",
+   "at": "2026-12-18T18:49:08.804256+00:00",
+   "refreshedAt": "2026-12-18T18:49:16.056062+00:00",
+   "runs": 2,
+   "arrivals": 6,
+   "departures": 4,
+   "shortlistChanges": [],
+   "risk": {
+    "failing": [
+     {
+      "id": "estrella",
+      "title": "Un solo fichaje estrella"
+     },
+     {
+      "id": "rival",
+      "title": "No se ficha al rival"
+     }
+    ],
+    "atRisk": [
+     {
+      "id": "ventanas",
+      "title": "Ventanas de fichajes"
+     },
+     {
+      "id": "plantilla",
+      "title": "Tamaño y edad de la plantilla"
+     },
+     {
+      "id": "mix-deuda-masa-salarial",
+      "title": "Masa salarial congelada"
+     }
+    ]
+   }
+  }
+ }
 }

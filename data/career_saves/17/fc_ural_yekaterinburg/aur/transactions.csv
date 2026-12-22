@@ -1,4 +1,7 @@
 id,playerName,type,details,fee,wage,season,movementId
+tx-7fded657d9,Vadim Artamonov,signing,Sube de la cantera al primer equipo,25.000 €,500 €,3,12c65fdd5330
+tx-cb056d18c8,P. Yakovlev,signing,Llega desde FC Anzhi Makhachkala,3.900.000 €,40.000 €,3,f201dc7cc257
+tx-64affb1c8e,G. Zhukov,exit,Vendido,2.900.000 €,20.000 €,3,1f8b9ba16506
 tx-42e2d998da,C. Lungu,exit,Vendido,5.500.000 €,32.500 €,3,68547bcb0568
 tx-c14ccec17d,Georgiy Makhatadze,signing,Llega desde Rubin Kazan,690.000 €,8.000 €,3,54db2c6d6a50
 tx-acba9fb59d,Andrey Mogilevets,signing,Llega desde Rubin Kazan,1.050.000 €,8.000 €,3,c63da41830f2

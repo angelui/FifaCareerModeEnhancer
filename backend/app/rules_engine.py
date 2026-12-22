@@ -813,7 +813,8 @@ def _check(rule_id: str, level: str, limit: Any, info: dict, env: dict) -> dict:
             w = windows[key]
             label = "Verano" if key == "summer" else "Invierno"
             extra_txt = f" (+{w['extra']} extra)" if w["extra"] else ""
-            state = " · abierta" if key == open_window else (" · cerrada" if key == "summer" else " · aún no abre")
+            outside = (env.get("movements") or {}).get("outsideWindow")
+            state = (" · fuera de ventana" if outside else " · abierta") if key == open_window else (" · cerrada" if key == "summer" else " · aún no abre")
             details.append(f"{label}: {w['count']} de {w['limit']}{extra_txt}{state}")
             if w["count"] > w["limit"]:
                 over.append(f"{label.lower()} ({w['count']} de {w['limit']})")

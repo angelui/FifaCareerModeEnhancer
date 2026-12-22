@@ -680,3 +680,12 @@ select.form-control option { background: var(--bg-elevated); color: var(--text);
 .rival-map-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; margin: 0; padding: 0.5rem 0.9rem; background: var(--bg-soft); }
 .rival-map-empty { padding: 0.8rem; margin: 0; }
 .rm-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.3rem; }
+
+/* ---------- Copias de la partida («Cargar partida») ---------- */
+.app-dialog.save-copies { width: min(100%, 38rem); max-height: calc(100vh - 3rem); overflow-y: auto; }
+.cp-list { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.cp-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.35rem 1rem; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-soft); }
+.cp-item p { margin: 0.2rem 0 0; }
+.cp-list + .cp-list { margin-top: 0.7rem; }
+.cp-undo { border-style: dashed; background: transparent; }
+@media (max-width: 560px) { .cp-item { grid-template-columns: 1fr; } }

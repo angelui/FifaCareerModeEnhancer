@@ -10,6 +10,7 @@ import { initAiBackground } from "./ui/ai-background.js";
 import { initCareerChat } from "./ui/career-chat.js";
 import { initInboxBadge } from "./ui/inbox-badge.js";
 import { checkSeasonReview } from "./ui/season-review.js";
+import { initSaveCopies } from "./ui/save-copies.js";
 import { initSeasonPath } from "./ui/season-path.js";
 import "./season-path.css";
 
@@ -88,6 +89,12 @@ function renderAppShell(config, career) {
         </nav>
 
         <div class="app-sidebar-footer">
+          <button type="button" class="nav-item nav-item-ghost" id="save-game">
+            ${icon("save", "nav-icon")}<span>Guardar partida</span>
+          </button>
+          <button type="button" class="nav-item nav-item-ghost" id="load-game">
+            ${icon("history", "nav-icon")}<span>Cargar partida</span>
+          </button>
           <button type="button" class="nav-item nav-item-ghost" id="change-career">
             ${icon("swap", "nav-icon")}<span>Cambiar de club</span>
           </button>
@@ -151,6 +158,7 @@ async function render() {
       shell = document.getElementById("app-shell");
       bindNavHandlers(shell);
       document.getElementById("change-career")?.addEventListener("click", () => navigate("setup"));
+      initSaveCopies(career);
     }
     initAiBackground(career);
     initCareerChat(career);

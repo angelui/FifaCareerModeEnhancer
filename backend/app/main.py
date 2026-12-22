@@ -15,6 +15,8 @@ from . import career_story
 from . import competitions
 from . import season_path
 from . import season_goals
+from . import market_review
+from . import save_copies
 from urllib.parse import parse_qs
 from .saves import CareerSaveState, list_all_saves, list_profiles, load_state, save_state
 
@@ -238,6 +240,17 @@ def signing_suggestions(
         raise HTTPException(status_code=500, detail=str(error)) from error
 
 
+@app.get("/api/club-location")
+def club_location(club: str = Query(min_length=1)) -> dict:
+    """Ciudad y coordenadas del club (ligero: sin calcular rivales). Lo usa el fondo del Mapa del club."""
+    from .club_relations import infer_club_city, load_city_coords
+
+    name = club.strip()
+    city = infer_club_city(name)
+    coords = load_city_coords().get(city.casefold()) if city else None
+    return {"club": name, "city": city, "lat": coords[0] if coords else None, "lon": coords[1] if coords else None}
+
+
 @app.get("/api/editions/{edition}/fixture-hints")
 def fixture_hints(
     edition: int,
@@ -409,6 +422,33 @@ def career_save_write(payload: CareerSaveStatePayload = Body(...)) -> dict:
     return {"ok": True}
 
 
+class SaveCopyPayload(BaseModel):
+    edition: int
+    team: str
+    profileId: str | None = None
+    action: str  # save | load
+    copyId: str | None = None
+
+
+@app.get("/api/save-copies")
+def save_copies_get(edition: int, team: str = Query(min_length=1), profileId: str = Query("default")) -> dict:
+    """Las 3 copias más nuevas de la partida y la automática de la última carga."""
+    return save_copies.listing(*_save_key(edition, team, profileId))
+
+
+@app.post("/api/save-copies")
+def save_copies_post(payload: SaveCopyPayload = Body(...)) -> dict:
+    key = _save_key(payload.edition, payload.team, payload.profileId)
+    try:
+        if payload.action == "save":
+            return save_copies.save(*key)
+        if payload.action == "load":
+            return save_copies.load(*key, payload.copyId or "")
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    raise HTTPException(status_code=400, detail="Acción no válida (save o load).")
+
+
 @app.get("/api/editions/{edition}/all-players")
 def list_all_players(edition: int) -> list[dict]:
     _ensure_edition(edition)
@@ -554,6 +594,10 @@ class SquadEditorPayload(BaseModel):
     marketEvolution: bool | None = None
     # Vista previa de invierno corregida a mano: {id: {overall, value}}.
     playerValues: dict | None = None
+    # Revisión de mercado entre ventanas: «repeat» refresca una revisión ya hecha (sin sucesos nuevos).
+    repeat: bool = False
+    # «Progresión automática» de medias al llegar a cada mercado (acción «progression»).
+    autoProgression: bool | None = None
 
 
 def _rules_summary(edition: int, team: str) -> dict:
@@ -640,6 +684,9 @@ def _squad_editor_view(edition: int, team: str, profile: str) -> dict:
             "competitions": competitions.for_club(edition, team, start),
             "risk": risk,
             "wageBill": wage,
+            # Revisión de mercado entre ventanas (octubre y marzo) y progresión automática de medias.
+            "marketReview": market_review.review_view(edited, start, risk),
+            "autoProgression": overlay.auto_progression(edited),
         }
     finally:
         overlay.reset_active(token)
@@ -838,6 +885,36 @@ def _record_transaction(edition: int, team: str, profile: str, action: str, payl
         pass
 
 
+def _run_market_review(edition: int, team: str, profile: str, current: dict, repeat: bool) -> dict:
+    """Marca la revisión del periodo con el contexto de la partida activo y devuelve su resumen."""
+    token = overlay.set_active((edition, team, profile))
+    try:
+        try:
+            players = transfer_report.shortlist(edition, team, profile)["players"]
+        except Exception:
+            players = []
+        changes = market_review.shortlist_changes(current, players)
+        try:
+            risk = (data.club_realism(edition, team).get("rules") or {}).get("risk") or {}
+        except Exception:
+            risk = {}
+    finally:
+        overlay.reset_active(token)
+    extra = {
+        # Antes / Ahora de la preselección desde el último cambio de mercado (solo lo que cambió).
+        "shortlistChanges": [
+            {"id": c["id"], "name": c.get("name"), "since": c.get("since"),
+             "fields": [{"label": f["label"], "before": f["before"], "now": f["now"]} for f in c["fields"]]}
+            for c in changes
+        ],
+        "risk": {
+            "failing": [{"id": r.get("id"), "title": r.get("title")} for r in risk.get("failing") or []],
+            "atRisk": [{"id": r.get("id"), "title": r.get("title")} for r in risk.get("atRisk") or []],
+        },
+    }
+    return overlay.run_review(current, extra, repeat=repeat)
+
+
 @app.post("/api/squad-editor")
 def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
     edition = int(payload.edition)
@@ -933,6 +1010,7 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
 
                 start = realism.season_start_year(edition)
                 squad_now = data.players_for_club(edition, team)
+                market_review.capture_ref(edition, team, profile, current, "Antes del mercado de invierno")
             finally:
                 overlay.reset_active(token)
             entry = season_log.clean(payload.checkpoint, team, squad_now, competitions.for_club(edition, team, start))
@@ -959,6 +1037,12 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
             return {"ok": True, "preview": overlay.winter_preview(current, start, data._estimate_value)}
         elif action == "market":
             overlay.set_market_evolution(current, bool(payload.marketEvolution))
+        elif action == "progression":
+            overlay.set_auto_progression(current, True if payload.autoProgression is None else payload.autoProgression)
+        elif action == "review":
+            # Revisión de mediados de periodo (octubre / marzo): solo deja una marca. No cambia la ventana,
+            # las medias ni los contadores de temporada, y no bloquea ningún movimiento.
+            result["review"] = _run_market_review(edition, team, profile, current, bool(payload.repeat))
         elif action == "checkpoint":
             # Guardar (o corregir) el cierre de la ventana abierta sin cambiar de ventana.
             token = overlay.set_active((edition, team, profile))
@@ -987,6 +1071,7 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
 
                 ending = realism.season_start_year(edition)
                 squad_now = data.players_for_club(edition, team)
+                market_review.capture_ref(edition, team, profile, current, "Antes del mercado de verano")
             finally:
                 overlay.reset_active(token)
             entry = season_log.clean(payload.checkpoint, team, squad_now, competitions.for_club(edition, team, ending))
@@ -1034,6 +1119,12 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
+    # Fuera de ventana (ya hecha la revisión del periodo) solo se avisa: nunca se bloquea, porque la app no
+    # puede saber si hay agentes libres. Fichajes, ventas y cesiones se registran igual.
+    if action in ("add", "fictional", "remove") and overlay.outside_window(current):
+        move_kind = payload.kind or ("signing" if action in ("add", "fictional") else "exit")
+        if move_kind in ("signing", "loan_in", "sale", "loan_out"):
+            result["warning"] = "Fuera de ventana: solo agentes libres"
     fee_delta = wage_delta = 0
     if action in ("add", "remove", "fictional") and payload.fee and payload.adjustBudget:
         fee_delta = -int(payload.fee) if action in ("add", "fictional") else int(payload.fee)
@@ -1066,7 +1157,7 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
             result["boardGoals"] = season_goals.renew_for_save(edition, team, profile)
         except Exception:  # nunca impide pasar de temporada
             result["boardGoals"] = None
-    if action in ("winter", "advance", "checkpoint", "remove", "add", "fictional", "update", "budget"):
+    if action in ("winter", "advance", "checkpoint", "remove", "add", "fictional", "update", "budget", "review"):
         # Bandeja del despacho: revisa cierres, promesas y ventas en segundo plano.
         _inbox_sync_later(edition, team, profile)
     if action.startswith("academy_"):
@@ -1468,6 +1559,7 @@ def _season_path_view(edition: int, team: str, profile: str, data: dict | None =
         "checkpoint_winter": any(e.get("moment") == "winter" for e in checkpoints),
         "checkpoint_end": any(e.get("moment") == "end" for e in checkpoints),
         "inbox_clear": pending == 0,
+        "review": overlay.review_done(edited),
         "inboxPending": pending,
         "summerArrivals": len(moves["summer"]["arrivals"]),
         "summerDepartures": len(moves["summer"]["departures"]),

@@ -1,7 +1,7 @@
 import { fetchClubArchive, fetchClubRealism, fetchNationalities, fetchPlayerSearch, fetchShortlist, fetchSigningSuggestions, postMarketSim, postSquadEditor, updateShortlist } from "../api.js";
 import { loadStoryState, storyNoticeParts } from "../ui/story-notices.js";
 import { bindAiLab, renderAiLabBody } from "./ai-lab.js";
-import { emptyState, errorState, notice, panel, setViewNotice } from "../ui/components.js";
+import { emptyState, errorState, notice, panel, setViewNotice, toast } from "../ui/components.js";
 import { escapeHtml, foldText, icon, ratingBadge, positionTags } from "../ui.js";
 import { nextSort, orderRows, sortButton } from "../ui/table-sort.js";
 import { bindPositionFilter, renderPositionFilter } from "../ui/position-filter.js";
@@ -257,6 +257,22 @@ function shortlistButton(player, ids, scope) {
 }
 
 /** Fila de un jugador que ya es tuyo (aparece en «Buscar jugador»): no tiene sentido valorar su fichaje. */
+// «Antes / Ahora» de la preselección: precio o situación que cambió desde el último cambio de mercado.
+const CHANGE_MONEY = new Set(["value", "wage", "releaseClause"]);
+function changeValue(field, value) {
+  if (typeof value === "boolean") return value ? "Sí" : "No";
+  if (value === "" || value == null) return "—";
+  return CHANGE_MONEY.has(field.key) ? formatMoney(value) : String(value);
+}
+function renderChange(player) {
+  const fields = player.change?.fields ?? [];
+  if (!fields.length) return "";
+  const since = player.change.since ? ` Desde: ${player.change.since}.` : "";
+  return `<span class="table-sub review-change" title="Lo que ha cambiado desde el último cambio de mercado.${escapeHtml(since)}"><strong>Antes / Ahora</strong> · ${fields
+    .map((f) => `${escapeHtml(f.label)}: ${escapeHtml(changeValue(f, f.before))} → <strong>${escapeHtml(changeValue(f, f.now))}</strong>`)
+    .join(" · ")}</span>`;
+}
+
 function renderOwnPlayerRow(player, { shortlistIds = null, scope = "" } = {}) {
   const inShortlist = scope === "shortlist" || shortlistIds?.has(String(player.id));
   return `
@@ -346,6 +362,7 @@ function renderSuggestionTable(
           <td class="cell-player">
             ${playerLink(player)}
             <span class="table-sub">${escapeHtml(source)}</span>
+            ${renderChange(player)}
             <span class="row-actions"><span class="signed-slot"><button type="button" class="signed-btn" data-signed="${escapeHtml(player.id)}" data-fee="${escapeHtml(String(player.isFreeAgent ? 0 : feas.estimatedFee ?? player.value ?? 0))}" data-free="${player.isFreeAgent ? "1" : ""}" data-wage="${escapeHtml(String(player.wage ?? 0))}" data-name="${escapeHtml(player.name ?? "")}" title="Apúntalo en tu plantilla (Editor) y descuenta el traspaso del presupuesto y el sueldo del salario disponible">+ Ya lo he fichado</button></span>${shortlistButton(player, shortlistIds, scope)}</span>
           </td>
           <td>${escapeHtml(player.nationality || "—")}</td>
@@ -751,6 +768,7 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
         .then((result) => {
           const view = result.view ?? {};
           const budget = view.budget ?? {};
+          if (result.warning) toast(escapeHtml(result.warning), "info");
           fetchClubRealism(career.edition, career.team)
             .then((r) => {
               market = r.rules?.market ?? market;
