@@ -57,6 +57,9 @@ yarn-error.log*
 *.orig
 _tmp_*
 
+# Modelo de IA elegido en este ordenador
+data/ai_settings.json
+
 # Copias de seguridad locales
 _backups/
 _backup_antes_rediseno/

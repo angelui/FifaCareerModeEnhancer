@@ -5,6 +5,7 @@ import { renderObjectivesMatches, bindObjectivesMatches } from "./objectives-mat
 import { renderJournal, bindJournal } from "./journal.js";
 import { renderRosterTools, bindRosterTools } from "./roster-tools.fixed.js";
 import { renderAiLab, bindAiLab } from "./ai-lab.js";
+import { renderAiTools, bindAiTools } from "./ai-tools.js";
 import { renderSquadInfo, bindSquadInfo } from "./squad-info.js";
 import { renderRealism, bindRealism } from "./realism.js";
 import { renderSquadEditor, bindSquadEditor } from "./squad-editor.js";
@@ -21,6 +22,7 @@ const sectionRenderers = {
   "squad-info": renderSquadInfo,
   journal: renderJournal,
   "ai-lab": renderAiLab,
+  "ai-tools": renderAiTools,
   realism: renderRealism,
   "squad-editor": renderSquadEditor,
   summary: renderSummary,
@@ -37,6 +39,7 @@ const sectionBinders = {
   "squad-info": bindSquadInfo,
   journal: bindJournal,
   "ai-lab": bindAiLab,
+  "ai-tools": bindAiTools,
   realism: bindRealism,
   "squad-editor": bindSquadEditor,
   summary: bindSummary,

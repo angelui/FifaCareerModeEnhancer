@@ -47,7 +47,37 @@ def _clean_setting(value: Any) -> str:
     return str(value or "").strip().strip("\"'").strip()
 
 
+# Modelo elegido en «Herramientas de IA». Es un ajuste del ordenador (depende de lo que haya instalado
+# en Ollama), no de la partida, así que no entra en las copias de «Guardar partida».
+SETTINGS_PATH = config.DATA_DIR / "ai_settings.json"
+
+
+def _chosen_model() -> str:
+    try:
+        return _clean_setting(json.loads(SETTINGS_PATH.read_text(encoding="utf-8")).get("model"))
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def set_model(name: str) -> dict:
+    """Guarda el modelo que usarán todas las funciones de IA. Solo admite uno instalado en Ollama."""
+    name = _clean_setting(name)
+    status = check_status()
+    if not status["available"]:
+        raise ConnectionError(status["hint"])
+    if name not in status["models"]:
+        raise ValueError(f"El modelo {name or '(vacío)'} no está instalado en Ollama.")
+    tmp = SETTINGS_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"model": name}, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(SETTINGS_PATH)
+    return check_status()
+
+
 def _configured_model() -> str:
+    """Orden: elegido en la app, OLLAMA_MODEL, app.json y, si no hay nada, DEFAULT_MODEL."""
+    chosen = _chosen_model()
+    if chosen:
+        return chosen
     env_model = _clean_setting(os.environ.get("OLLAMA_MODEL"))
     if env_model:
         return env_model
@@ -102,12 +132,18 @@ def check_status() -> dict:
             "available": False,
             "model": model,
             "baseUrl": base,
+            "modelReady": False,
+            "models": [],
             "hint": f"Ollama no está arrancado. Ábrelo y ejecuta: ollama pull {model}",
         }
 
     models: list[str] = []
     for entry in payload.get("models") or []:
         name = entry.get("name") or entry.get("model") or ""
+        # Los modelos de «embeddings» no escriben texto: no sirven para ninguna función.
+        family = str((entry.get("details") or {}).get("family") or "").lower()
+        if "embed" in name.lower() or "bert" in family:
+            continue
         if name and name not in models:
             models.append(name)
     resolved = _match_installed(model, models)
@@ -122,7 +158,7 @@ def check_status() -> dict:
         "configuredModel": model,
         "baseUrl": base,
         "modelReady": resolved is not None,
-        "models": models[:12],
+        "models": models,
         "hint": None if resolved else f"Falta el modelo {model}. Ejecuta: ollama pull {model}.{installed_hint}",
     }
 

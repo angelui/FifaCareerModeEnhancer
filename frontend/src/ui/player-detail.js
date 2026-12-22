@@ -59,6 +59,25 @@ function contractYear(value) {
   return Number.isFinite(year) && year > 1900 ? year : null;
 }
 
+/** Aviso de la ficha: los atributos son los iniciales del juego y cuánto ha cambiado la media en la partida. */
+function baseNotice(detail, known, edition) {
+  const base = Number(detail.overall);
+  if (!base) return "";
+  const now = Number(known?.overall);
+  const diff = now ? now - base : 0;
+  const change = diff
+    ? `<span>Ahora ${ratingBadge(now)}</span><strong class="${diff > 0 ? "pd-up" : "pd-down"}">${diff > 0 ? "▲ Ha subido" : "▼ Ha bajado"} ${Math.abs(diff)} ${Math.abs(diff) === 1 ? "punto" : "puntos"}</strong>`
+    : now
+      ? `<span>Sigue igual en tu partida</span>`
+      : "";
+  const why = diff ? `No incluyen lo que ha ${diff > 0 ? "mejorado" : "empeorado"} en tu partida.` : "No incluyen la progresión de tu partida.";
+  return `
+    <div class="pd-base" role="note">
+      <p><strong>Atributos base de FIFA ${escapeHtml(String(edition))}.</strong> ${why}</p>
+      <div class="pd-base-row"><span>Media inicial ${ratingBadge(base)}</span>${change}</div>
+    </div>`;
+}
+
 function renderDetail(detail, known, edition) {
   // Lo que ya muestra la vista (partida editada) manda sobre el CSV original.
   const p = { ...detail };
@@ -69,10 +88,6 @@ function renderDetail(detail, known, edition) {
     if (known.isFreeAgent) p.club = "Agente libre";
   }
   const positions = Array.isArray(p.positions) ? p.positions : String(known?.positions ?? "").split(",").map((v) => v.trim()).filter(Boolean);
-  const editedNote =
-    known && detail.overall && known.overall && Number(known.overall) !== Number(detail.overall)
-      ? `<p class="form-hint">La media de tu partida (${escapeHtml(String(known.overall))}) es distinta a la del juego original (${detail.overall}); los atributos son los de FIFA ${edition}.</p>`
-      : "";
   const ratings = Object.entries(detail.positionRatings ?? {});
   const bestRatings = ratings.sort((a, b) => b[1] - a[1]).slice(0, 8);
 
@@ -91,12 +106,12 @@ function renderDetail(detail, known, edition) {
       <button type="button" class="btn btn-ghost btn-xs pd-close" data-pd-close aria-label="Cerrar">✕</button>
     </header>
 
-    <div class="pd-main-stats">
+    ${baseNotice(detail, known, edition)}
+    <div class="pd-main-stats${detail.isGoalkeeper ? " is-goalkeeper" : ""}">
       ${(detail.mainStats ?? [])
         .map((s) => `<div class="pd-main-stat"><span class="${s.value != null ? ratingClass(s.value) : ""}">${s.value ?? "—"}</span><small>${escapeHtml(s.label)}</small></div>`)
         .join("")}
     </div>
-    ${editedNote}
 
     <div class="pd-columns">
       <section class="pd-block">
@@ -125,9 +140,10 @@ function renderDetail(detail, known, edition) {
       </section>
     </div>
 
-    <h4 class="pd-section-title">Atributos</h4>
+    <h4 class="pd-section-title">Atributos base</h4>
     <div class="pd-groups">
-      ${(detail.attributeGroups ?? [])
+      ${[...(detail.attributeGroups ?? [])]
+        .sort((a, b) => (detail.isGoalkeeper ? (b.label === "Portero") - (a.label === "Portero") : 0)) // en un portero, lo suyo primero
         .filter((g) => !(g.label === "Portero" && !detail.isGoalkeeper) || g.attributes.some((a) => a.value >= 40))
         .map((g) => `<section class="pd-block pd-group"><h5>${escapeHtml(g.label)}</h5>${g.attributes.map((a) => attrBar(a.label, a.value)).join("")}</section>`)
         .join("")}
@@ -135,7 +151,7 @@ function renderDetail(detail, known, edition) {
 
     ${
       bestRatings.length
-        ? `<h4 class="pd-section-title">Media por posición</h4>
+        ? `<h4 class="pd-section-title">Media base por posición</h4>
            <div class="pd-pos-ratings">${bestRatings.map(([pos, val]) => `<span class="pd-chip">${positionTag(pos)} ${ratingBadge(val)}</span>`).join("")}</div>`
         : ""
     }
@@ -173,6 +189,7 @@ function renderFallback(known, message) {
 function close() {
   document.getElementById("player-detail-overlay")?.remove();
   document.body.classList.remove("app-dialog-open");
+  document.documentElement.classList.remove("sheet-docked");
   document.removeEventListener("keydown", onKey);
 }
 
@@ -190,12 +207,14 @@ export async function openPlayerDetail(playerId) {
   const overlay = document.createElement("div");
   overlay.id = "player-detail-overlay";
   overlay.className = "app-dialog-overlay";
-  overlay.innerHTML = `<div class="app-dialog player-detail" role="dialog" aria-modal="true" aria-labelledby="pd-title"><div class="pd-body"><p class="form-hint">Cargando ficha de ${escapeHtml(known?.name ?? "jugador")}…</p></div></div>`;
+  overlay.innerHTML = `<div class="app-dialog player-detail" role="dialog" aria-modal="${window.matchMedia("(min-width: 1000px)").matches ? "false" : "true"}" aria-labelledby="pd-title"><div class="pd-body"><p class="form-hint">Cargando ficha de ${escapeHtml(known?.name ?? "jugador")}…</p></div></div>`;
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay || event.target.closest("[data-pd-close]")) close();
   });
   document.body.appendChild(overlay);
   document.body.classList.add("app-dialog-open");
+  // En escritorio la ficha va acoplada a la derecha y se puede seguir usando la pantalla (everyday-tools.css).
+  document.documentElement.classList.add("sheet-docked");
   document.addEventListener("keydown", onKey);
 
   const body = overlay.querySelector(".pd-body");
@@ -209,7 +228,8 @@ export async function openPlayerDetail(playerId) {
     body.innerHTML = renderDetail(detail, known, edition);
   } catch (error) {
     if (seq !== openSeq) return;
-    body.innerHTML = renderFallback(known, `No hay atributos de este jugador en FIFA ${edition} (${error.message}).`);
+    const created = /^(youth|fict)-/.test(String(playerId));
+    body.innerHTML = renderFallback(known, created ? `Sin atributos base: se creó en tu partida y no existe en FIFA ${edition}.` : `No hay atributos de este jugador en FIFA ${edition} (${error.message}).`);
   }
 }
 

@@ -14,8 +14,8 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Any
 
-from . import competitions, data, game_context, genai
-from .saves import load_state, save_dir
+from . import competitions, data, game_context, genai, season_goals
+from .saves import save_dir
 
 MAX_STORED = 40
 HISTORY_TURNS = 6
@@ -108,7 +108,7 @@ def snapshot(edition: int, team: str, profile: str) -> dict:
     except Exception:
         ctx = None
     rules_block = real.get("rules") or {}
-    state = load_state(edition, team, profile)
+    state = season_goals.load_live_state(edition, team, profile, real.get("boardObjectives") or [])
     moves = real.get("seasonMovements") or {"arrivals": [], "departures": [], "spent": 0, "earned": 0}
     market = rules_block.get("market") or {}
     profile_data = (data.club_narrative(edition, team).get("profile") or {})

@@ -363,7 +363,7 @@ def career_save_state(
     profileId: str = Query(min_length=1),
 ) -> dict:
     _ensure_edition(edition)
-    state = load_state(edition, team.strip(), profileId.strip())
+    state = season_goals.load_live_state(edition, team.strip(), profileId.strip())
     return {
         "edition": edition,
         "team": team.strip(),
@@ -485,6 +485,17 @@ def random_player(edition: int) -> dict:
 @app.get("/api/genai/status")
 def genai_status() -> dict:
     return genai.check_status()
+
+
+@app.post("/api/genai/model")
+def genai_model(payload: dict = Body(...)) -> dict:
+    """Cambia el modelo de Ollama que usan todas las funciones de IA y devuelve el estado nuevo."""
+    try:
+        return genai.set_model(str(payload.get("model") or ""))
+    except ConnectionError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 class GenAiEnhancePayload(BaseModel):
@@ -1089,6 +1100,10 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
                 overlay.reset_active(token)
             settings = rules_engine.load_settings(edition, team, profile)
             # Foto de la temporada que se cierra (para el pop-up de cierre), antes de tocar la plantilla.
+            try:
+                season_goals.freeze_for_save(edition, team, profile)
+            except Exception:  # nunca impide pasar de temporada
+                pass
             closing = season_review.capture_closing(edition, team, profile, current)
             result["summary"] = overlay.advance_season(
                 current, start, data._estimate_value, {str(i) for i in payload.renewIds or []},

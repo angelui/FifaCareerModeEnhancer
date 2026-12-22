@@ -274,8 +274,8 @@ function renderSummary() {
   let status = "";
   if (run?.state === "running") status = `<p class="muted small">La IA está resumiendo tus retos…</p>`;
   else if (run?.state === "error") status = `<p class="rules-banner is-warn">No se pudo generar el resumen: ${escapeHtml(run.message)}</p>`;
-  else if (!s) status = `<p class="muted small">Activa tus retos y pulsa «Actualizar datos»: la IA te resume qué tipo de reto vas a jugar.</p>`;
-  else if (data.stale) status = `<p class="muted small">Has cambiado los retos: pulsa «Actualizar datos» para un resumen nuevo.</p>`;
+  else if (!s) status = `<p class="muted small">Activa tus retos y pulsa «Generar ahora»: la IA te resume qué tipo de reto vas a jugar.</p>`;
+  else if (data.stale) status = `<p class="muted small">Has cambiado los retos: pulsa «Regenerar» para un resumen nuevo.</p>`;
   return `
     <div class="challenge-summary ${data?.stale && s ? "is-stale" : ""}">
       <div class="challenge-summary-head">

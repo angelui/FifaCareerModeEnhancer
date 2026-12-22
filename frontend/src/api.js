@@ -278,6 +278,11 @@ export async function fetchGenAiStatus() {
   return apiFetch("/genai/status", {}, { timeoutMs: 10000 });
 }
 
+/** Elige el modelo de Ollama para todas las funciones de IA. Devuelve el estado nuevo. */
+export async function saveGenAiModel(model) {
+  return apiFetch("/genai/model", {}, { method: "POST", timeoutMs: 15000, body: { model } });
+}
+
 export async function fetchGenAiEnhance({
   edition,
   team,

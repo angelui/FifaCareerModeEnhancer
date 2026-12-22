@@ -222,6 +222,11 @@ function renderLimitBar(real, before = null, simInfo = null) {
     <ul class="gauges">${tiles.join("")}</ul>`;
 }
 
+/** Cuántas limitaciones se incumplen: el mismo recuento que enseña la franja del Mercado. */
+export function countBrokenLimits(real) {
+  return (renderLimitBar(real).match(/class="gauge gauge-bad/g) ?? []).length;
+}
+
 /**
  * Avisos (no excluyen) si el jugador supera el dinero disponible o el tope de sueldo.
  * Solo avisan: el precio y el sueldo de la base pueden no ser exactos.
@@ -936,6 +941,12 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
       simView = {
         after: asReal(result.after),
         before: asReal(result.before),
+        figures: {
+          budget: result.after.budget,
+          market: result.after.market,
+          wageBill: result.after.squad?.wageBill,
+          broken: countBrokenLimits(asReal(result.after)),
+        },
         info: { names: (result.players ?? []).map((p) => p.name).join(", ") },
       };
       paintLimitBar();
@@ -1078,6 +1089,8 @@ export function bindRosterTools({ config, career, scope, params = {} }) {
     limitBar.classList.toggle("is-sim", Boolean(simView));
     limitBar.innerHTML = simView ? renderLimitBar(simView.after, simView.before, simView.info) : renderLimitBar(currentReal);
     limitBar.hidden = !limitBar.innerHTML.trim();
+    // La barra de cifras de arriba enseña también la simulación (null = ya no hay).
+    window.dispatchEvent(new CustomEvent("market-sim", { detail: simView?.figures ?? null }));
   };
   limitBar.addEventListener("click", (event) => {
     if (!event.target.closest("[data-sim-clear]")) return;

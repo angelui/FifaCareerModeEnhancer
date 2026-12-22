@@ -65,5 +65,6 @@ Recarga sin caché con Ctrl+Shift+R. Suele pasar después de actualizar el códi
 
 1. Comprueba que Ollama está abierto.
 2. Comprueba que el modelo está descargado: ollama list
-3. El modelo que usa la app se elige en frontend/public/config/app.json ("ollamaModel").
-   La variable de entorno OLLAMA_MODEL, si existe, tiene prioridad.
+3. En la app, abre «Herramientas de IA» en el menú: ahí ves si hay conexión y eliges el modelo.
+   Mientras no elijas uno, se usa OLLAMA_MODEL o, si no existe, "ollamaModel" de
+   frontend/public/config/app.json.

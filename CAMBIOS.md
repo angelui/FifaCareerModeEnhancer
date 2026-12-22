@@ -532,3 +532,83 @@ Cada medidor va por su cuenta. Solo cambian los efectos directos de las respuest
 - Partidas antiguas: siguen valiendo, no cambia su formato. Las copias hechas a mano antes de esto en `_backups/` no salen en la lista.
 - Archivos: `backend/app/save_copies.py` (nuevo), `backend/app/main.py`, `frontend/src/ui/save-copies.js` (nuevo), `frontend/src/router.js`, `frontend/src/api.js`, `frontend/src/career-data.js` (`forgetLocalCareerData`), `frontend/src/ui.js` (iconos), `frontend/src/panels.css` y el test `backend/tests/test_save_copies.py`.
 - API: `GET /api/save-copies` {edition, team, profileId} → {copies, undo}; `POST /api/save-copies` con `action` «save» o «load» (`copyId`).
+
+## Límite salarial de la junta: una sola cifra
+
+- Fallo: el mismo objetivo salía con dos límites: 376.915 € en «Objetivos de la junta» y 376.200 € en «Mis objetivos».
+- Causa: el límite es la masa salarial de inicio de temporada +10 % y se recalcula si corriges sueldos en el Editor. «Mis objetivos» guardaba el texto con la cifra del día en que se añadió y no se actualizaba.
+- Arreglo: los objetivos de la junta apuntados en la temporada actual muestran siempre el límite vigente, el mismo con el que se comprueba si se cumple. Vale para «Mis objetivos», las preguntas de cierre y el chat. Tampoco se duplica el objetivo por tener otra cifra.
+- Al pasar de temporada se guarda la última cifra vigente y queda fija en el historial. Las temporadas ya cerradas no cambian.
+- Partidas antiguas: siguen valiendo. Leer no escribe nada; el texto nuevo se guarda la próxima vez que cambies «Mis objetivos» o pases de temporada.
+- Archivos: `backend/app/season_goals.py` (`align_board_goals`, `load_live_state`, `freeze_for_save`), `backend/app/main.py`, `backend/app/season_close.py`, `backend/app/career_chat.py` y el test `test_align_board_goals`.
+- API: sin cambios de formato.
+
+## Diseño más fácil de usar (22 de diciembre de 2026)
+
+Mismos colores y mismo menú, con ayudas para encontrar y comparar antes. Las partidas antiguas siguen valiendo: no se guarda ningún dato nuevo en la partida.
+
+- **Buscador**: «Buscar función o jugador» en el menú, o Ctrl + K. Lleva a cualquier función y la señala un momento, y busca jugadores en toda la base. Ejemplo: escribe «simular» y abre Mercado, Preselección, en el simulador.
+- **Barra de cifras** bajo la ruta de la temporada: presupuesto total y usable, salario total y disponible, fichajes de la ventana actual, plantilla, límites rotos, formación y medias. Pulsa una cifra para ir a donde se cambia. Al simular un fichaje enseña también cómo quedaría («sim.»).
+- **«Límites rotos»** usa el mismo recuento que la franja del Mercado (reglas y objetivo salarial de la junta). En la muestra aparecían dos números distintos.
+- **Medias**: «Equipo» es la media de la plantilla y «Once» la de los titulares del campo de Plantilla completa. «Once» cambia al mover jugadores o elegir otra formación. No es el «Once ideal», que usa los 11 mejores sin mirar la posición.
+- **Tablas largas**: filtro por nombre, puesto o país, cabecera y primera columna fijas. El formulario de «Quitar» o «Ya lo he fichado» se mantiene a la vista aunque haya un filtro.
+- **Ficha del jugador**: en escritorio se abre a la derecha sin tapar la pantalla. Pulsa una fila para abrirla y usa ↑/↓ para pasar al siguiente. También se abre desde el Editor de plantilla.
+- **Atributos base**: la ficha avisa de que los atributos son los de la edición de FIFA, sin progresión, y compara la media inicial con la de tu partida. Ejemplo: Jović, 71 y 77, «Ha subido 6 puntos». Canteranos y ficticios no tienen atributos base y la ficha lo dice.
+- **«Plegar»** en la cabecera de los paneles, hasta que recargues la app.
+- **Menú y móvil**: «Preguntar» va al pie del menú y ya no tapa botones. En pantallas estrechas salen «Guardar partida», «Cargar partida» y «Cambiar de club».
+
+Si mueves o añades una función, actualiza su línea en `FEATURES` (`ui/feature-finder.js`).
+
+Copia de lo anterior: `_backups/antes_diseno_facil/`.
+
+Archivos: nuevos `everyday-tools.css`, `ui/feature-finder.js`, `ui/key-figures.js`, `ui/table-tools.js`; cambian `main.js`, `router.js`, `career-prefs.js`, `ui/player-detail.js`, `ui/story-notices.js`, `views/roster-tools.fixed.js`, `views/section-shell.js`, `views/squad-editor.js`, `views/squad-pitch.js`.
+
+API: sin cambios.
+
+### Ficha de los porteros
+
+- Fallo: en la ficha acoplada de un portero había que desplazarse de lado para verla entera.
+- Causa: sus seis atributos principales tienen nombres largos («Colocación», «Velocidad») y no cabían en una fila.
+- Arreglo: salen en dos filas de tres. Además, el grupo «Portero» aparece el primero en «Atributos base», no el último.
+- Archivos: `ui/player-detail.js`, `everyday-tools.css`.
+
+## Textos de la IA al día (22 de diciembre de 2026)
+
+- **Bandeja del despacho**: la descripción ya no dice que la IA redacta los mensajes, porque salen de los datos de la partida.
+- **Reglas**, «Tu tipo de reto · IA»: pide pulsar «Generar ahora» o «Regenerar», no «Actualizar datos», que ya no aparece en el menú.
+- Archivos: `views/inbox.js`, `views/realism.js`. API y partidas: sin cambios.
+
+## Herramientas de IA en el menú (22 de diciembre de 2026)
+
+Un solo sitio para todo lo que hace la IA. Las partidas antiguas siguen valiendo: no se guarda ningún dato nuevo en la partida.
+
+- **Seis accesos**: Ojeador, Director deportivo, Informe de fichaje, Resumen de tu reto, Narrar capítulo y Preguntar. Cada uno abre su pantalla en el sitio exacto, sin lanzar la IA, y enseña su estado. Ejemplo: «Desactualizado · 17 dic».
+- **Conexión con Ollama**: conectado, sin conexión o sin modelos, con el botón «Comprobar».
+- **Modelo**: se elige entre los instalados en Ollama y vale para todas las funciones de IA. Los de «embeddings» no salen porque no escriben texto. La elección es de este ordenador, no de la partida, y manda sobre `OLLAMA_MODEL` y `app.json`.
+- **Buscador (Ctrl + K)**: grupo «Herramientas de IA» con los seis accesos, el modelo y la conexión.
+- **Mapa del club**: «Herramientas de IA» ocupa el lugar de «Despacho IA».
+- `router.js` ya no pinta el indicador antiguo «IA al día» con «Actualizar datos», que estaba oculto y habría reaparecido con el apartado nuevo.
+
+Copia de lo anterior: `_backups/antes_herramientas_ia/`.
+
+Archivos: nuevo `views/ai-tools.js`; cambian `genai.py`, `main.py`, `api.js`, `router.js`, `views/section.js`, `views/map-menu.js`, `ui/feature-finder.js`, `everyday-tools.css`, `app.json`, `.gitignore`, `README.md`, `commands.txt`. El modelo elegido se guarda en `data/ai_settings.json`.
+
+API: nuevo `POST /api/genai/model` {model}. `GET /api/genai/status` devuelve siempre `modelReady` y `models`.
+
+## Barra de carga por sección (22 de diciembre de 2026)
+
+Al abrir la partida, debajo de las cifras de presupuesto, sale una fila con una barra de carga para cada sección del menú. Cuando está todo cargado, desaparece. Las partidas antiguas siguen valiendo.
+
+- **Progreso real**: cada barra avanza con los datos de esa sección que ya han llegado. Ejemplo: «Club 4/5». Al terminar sale «✓».
+- **Carga por adelantado**: la app pide los datos de todas las secciones al abrir la partida, primero los de la sección abierta. Junta, Club y Mercado, las más lentas, ya no hacen sus cálculos pesados al abrirlas.
+- **Si algo falla**: la barra se queda y esa sección muestra «Reintentar».
+- No vuelve a salir al navegar ni después de fichar o editar: movería la pantalla mientras trabajas. Tras un cambio, cada sección carga lo suyo al abrirla, como antes.
+- La carga solo lee: no crea mensajes en la Bandeja ni lanza la IA.
+
+Si añades una sección o cambias lo que pide al abrirse, actualiza `SECTIONS` y `REQUESTS` (`ui/section-progress.js`).
+
+Copia de lo anterior: `_backups/antes_barra_carga/`.
+
+Archivos: nuevo `ui/section-progress.js`; cambian `router.js` y `everyday-tools.css`.
+
+API: sin cambios.

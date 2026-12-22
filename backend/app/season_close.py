@@ -70,8 +70,7 @@ def _labels(effects: list[dict] | None) -> list[str]:
 
 def questions(edition: int, team: str, profile: str) -> dict:
     """Lo que hay que contestar antes de pasar de temporada (en orden de los pop-ups)."""
-    from . import game_context, inbox, overlay
-    from .saves import load_state
+    from . import game_context, inbox, overlay, season_goals
 
     edited = overlay.load(edition, team, profile) or {}
     offset = int(edited.get("seasonOffset") or 0)
@@ -127,7 +126,7 @@ def questions(edition: int, team: str, profile: str) -> dict:
             "partial": False,
         })
     try:
-        save_state = load_state(edition, team, profile)
+        save_state = season_goals.load_live_state(edition, team, profile)
         for o in save_state.objectives:
             if str(o.get("season")) != str(save_state.season) or str(o.get("done")).lower() in ("1", "true", "yes"):
                 continue
@@ -149,8 +148,8 @@ def questions(edition: int, team: str, profile: str) -> dict:
 
 def answer(edition: int, team: str, profile: str, key: str, verdict: str) -> dict:
     """Aplica una respuesta (yes | partial | no) con sus consecuencias. Solo una vez por pregunta."""
-    from . import game_context, inbox, overlay
-    from .saves import list_profiles, load_state, save_state, CareerSaveState
+    from . import game_context, inbox, overlay, season_goals
+    from .saves import list_profiles, save_state, CareerSaveState
 
     if verdict not in VERDICTS:
         raise ValueError("Respuesta no válida")
@@ -211,7 +210,7 @@ def answer(edition: int, team: str, profile: str, key: str, verdict: str) -> dic
                 applied = [f"Junta {'+' if verdict == 'yes' else '-'}{BOARD_POINTS} al cerrar la temporada"]
             note = f"Objetivo de la junta «{text}»: {VERDICTS[verdict].lower()} según tú"
         elif kind == "own":
-            st = load_state(edition, team, profile)
+            st = season_goals.load_live_state(edition, team, profile)
             objs = [dict(o) for o in st.objectives]
             hit = next((o for o in objs if str(o.get("id")) == ident), None)
             if not hit:

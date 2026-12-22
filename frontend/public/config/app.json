@@ -117,6 +117,13 @@
       "group": "club"
     },
     {
+      "id": "ai-tools",
+      "label": "Herramientas de IA",
+      "description": "Todo lo que puedes hacer con la IA local, el estado de Ollama y el modelo que se usa.",
+      "icon": "spark",
+      "group": "ai"
+    },
+    {
       "id": "ai-lab",
       "label": "Despacho IA",
       "description": "Ojeador, director deportivo e informe de fichajes con IA local (Ollama). Ahora son secciones de Mercado; este enlace lleva allí.",

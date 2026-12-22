@@ -8,8 +8,8 @@ import { renderSectionShell, renderStatus } from "./section-shell.js";
 
 /*
  * Bandeja del despacho: mensajes que llegan solos cuando pasa algo en la partida, con 2-3
- * respuestas cuyo efecto se ve ANTES de elegir. El motor decide los efectos; la IA local solo
- * redacta el texto (si no está, se usa texto de plantilla). Debajo: medidores, promesas,
+ * respuestas cuyo efecto se ve ANTES de elegir. El motor decide los efectos y
+ * los textos son de plantilla: la IA no los redacta. Debajo: medidores, promesas,
  * reglas temporales, objetivos extra, sucesos manuales y capítulos (memoria de la partida).
  */
 
@@ -219,7 +219,7 @@ export async function renderInbox({ career }) {
     career,
     title: "Bandeja del despacho",
     description:
-      "Presidente, prensa, agentes, capitán y afición te escriben cuando pasa algo en la partida. Cada respuesta tiene efectos reales (medidores, presupuesto, promesas, reglas) que ves antes de elegir. El motor decide qué pasa; la IA local solo redacta el texto.",
+      "Presidente, prensa, agentes, capitán y afición te escriben cuando pasa algo en la partida. Cada respuesta tiene efectos reales (medidores, presupuesto, promesas, reglas) que ves antes de elegir. Los mensajes salen de los datos de tu partida; no los redacta la IA.",
     actions: `<button type="button" class="btn btn-primary" data-add-event>${icon("edit", "icon-inline")} Añadir suceso</button>`,
     content: `<div id="inbox-root"><div class="skeleton skeleton-block"></div></div>`,
   });

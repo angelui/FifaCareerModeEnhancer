@@ -45,10 +45,11 @@ export function renderSectionShell({
   `;
 }
 
-export function formatMoney(value) {
+/** «1,5 M€», «250 mil €». `decimals` solo afecta a los millones. */
+export function formatMoney(value, decimals = 1) {
   const amount = Number(value);
   if (!Number.isFinite(amount) || amount <= 0) return "—";
-  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(1).replace(".", ",")} M€`;
+  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(decimals).replace(".", ",")} M€`;
   if (amount >= 1_000) return `${Math.round(amount / 1_000)} mil €`;
   return `${amount} €`;
 }

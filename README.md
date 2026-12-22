@@ -44,7 +44,7 @@ En Git Bash, el entorno se activa con `source .venv/Scripts/activate`.
    ollama pull qwen2.5:3b
    ```
 
-Para usar otro modelo, cambia `ai.ollamaModel` en `frontend/public/config/app.json` o define la variable de entorno `OLLAMA_MODEL`, que tiene prioridad. Si Ollama está en otra dirección, usa `OLLAMA_BASE_URL` (por defecto, `http://127.0.0.1:11434`).
+Para usar otro modelo instalado, elígelo en «Herramientas de IA», en el menú. Mientras no elijas uno, se usa la variable de entorno `OLLAMA_MODEL` o, si no existe, `ai.ollamaModel` de `frontend/public/config/app.json`. Si Ollama está en otra dirección, usa `OLLAMA_BASE_URL` (por defecto, `http://127.0.0.1:11434`).
 
 Sin Ollama la app funciona igual: la Bandeja, el chat y el Informe de fichaje usan textos o cálculos propios con los datos de tu partida.
 

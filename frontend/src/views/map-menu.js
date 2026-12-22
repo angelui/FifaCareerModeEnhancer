@@ -19,7 +19,7 @@ const PLACES = {
   inbox: { x: 25, y: 31, zone: "desk", sub: "Correo del club" },
   summary: { x: 12, y: 50, zone: "desk", sub: "Cifras de la temporada" },
   journal: { x: 14, y: 52, zone: "desk", sub: "Prensa y relatos" },
-  "ai-lab": { x: 14, y: 78, zone: "desk", sub: "Asesores con IA" },
+  "ai-tools": { x: 14, y: 78, zone: "desk", sub: "Asesores con IA" },
   "squad-info": { x: 50, y: 11, zone: "club", sub: "Ciudad deportiva" },
   "club-context": { x: 50, y: 42, zone: "club", sub: "La sede", hub: true },
   "squad-editor": { x: 39, y: 71, zone: "club", sub: "El taller" },
@@ -42,7 +42,7 @@ const GLYPHS = {
   inbox: "M3 6h18v12H3zM3 7l9 7 9-7",
   summary: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   journal: "M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM9 8h6M9 12h6",
-  "ai-lab": "M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z",
+  "ai-tools": "M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z",
   "squad-info": "M4 5h16v14H4zM4 10h16M10 10v9",
   "squad-editor": "M4 20l4-1 11-11-3-3L5 16zM14 7l3 3",
   academy: "M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5",
@@ -215,8 +215,8 @@ function describe(id, f) {
       return { chip: s?.avg ?? null, tone: "info", meta: s?.avg ? "Media del once ideal" : "Resumen de temporada" };
     case "journal":
       return { meta: "Eventos y relatos" };
-    case "ai-lab":
-      return { meta: "Ojeador, prensa y junta" };
+    case "ai-tools":
+      return { meta: "Informes, planes y chat" };
     case "squad-info":
       return { chip: s?.count ?? null, tone: "ok", meta: s ? `jugadores · once ${s.avg ?? "—"}` : "Plantilla" };
     case "club-context":

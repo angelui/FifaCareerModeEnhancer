@@ -56,7 +56,8 @@ function paintMoods(root, moods) {
   });
   root.querySelectorAll("[data-player-detail]").forEach((link) => {
     const m = moods.get(String(link.dataset.playerDetail));
-    if (!m || link.nextElementSibling?.matches?.("[data-mood-tag]")) return;
+    // En el Editor la etiqueta ya va tras el nombre (bucle de arriba).
+    if (!m || link.closest("[data-player-row]") || link.nextElementSibling?.matches?.("[data-mood-tag]")) return;
     link.insertAdjacentHTML("afterend", moodTagHtml(m));
   });
 }

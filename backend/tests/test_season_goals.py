@@ -6,7 +6,7 @@ Uso: python -m backend.tests.test_season_goals
 from __future__ import annotations
 
 from backend.app.inbox import renew_rivals
-from backend.app.season_goals import BOARD_SOURCE, renew_board_goals
+from backend.app.season_goals import BOARD_SOURCE, align_board_goals, renew_board_goals
 
 
 def test_renew_board_goals() -> None:
@@ -29,6 +29,24 @@ def test_renew_board_goals() -> None:
     assert [o["text"] for o in added3] == ["Terminar en la mitad alta de la liga"]
 
 
+def test_align_board_goals() -> None:
+    wage = "Mantener la masa salarial semanal por debajo de {} €"
+    saved = [
+        {"id": "a", "text": wage.format("376.200"), "done": True, "season": 3},
+        {"id": "b", "text": wage.format("345.510"), "done": False, "season": 2},
+        {"id": "c", "text": "Consigue un beneficio de 3M por traspasos", "done": False, "season": 3},
+        {"id": "d", "text": "Fichar a 2 jugadores", "done": False, "season": 3},
+    ]
+    board = [{"text": wage.format("376.915")}, {"text": "Fichar a 3 jugadores"}]
+    out = align_board_goals(saved, board, 3)
+    assert out[0] == {**saved[0], "text": wage.format("376.915")}  # misma cifra que la junta; conserva la marca
+    assert out[1:] == saved[1:]  # historial, objetivos propios y textos sin € no cambian
+    assert saved[0]["text"] == wage.format("376.200")  # no modifica lo recibido
+    assert align_board_goals(saved, [], 3) == saved  # la junta ya no lo pide: se queda como estaba
+    _, added = renew_board_goals(out, board[:1], 3)
+    assert added == []  # no se duplica
+
+
 def test_renew_rivals() -> None:
     state = {"rivals": {"clubs": ["PFC CSKA Moscow"], "season": "2017/18", "seasonOffset": 1}}
     assert renew_rivals(state, "2018/19", 2) is True
@@ -41,5 +59,6 @@ def test_renew_rivals() -> None:
 
 if __name__ == "__main__":
     test_renew_board_goals()
+    test_align_board_goals()
     test_renew_rivals()
     print("test_season_goals: ok")

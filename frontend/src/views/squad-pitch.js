@@ -212,6 +212,29 @@ export function movePlayer(lists, playerId, toSlot, beforeId = null) {
   return out;
 }
 
+/**
+ * Medias de la plantilla y de los once titulares (el primero de cada casilla), con la formación en uso.
+ * `pitch` = lo guardado en career-prefs; sin nada guardado, el reparto automático de siempre.
+ */
+export function teamRatings(players, pitch = null) {
+  const formation = FORMATION_NAMES.includes(pitch?.formation) ? pitch.formation : DEFAULT_FORMATION;
+  const lists = reconcile(players, layoutFormation(formation), pitch?.formation === formation ? pitch.slots : null);
+  const byId = new Map(players.map((p) => [String(p.id), p]));
+  const average = (list) => {
+    const values = list.map(ovr).filter(Boolean);
+    return values.length ? Math.round(values.reduce((sum, v) => sum + v, 0) / values.length) : null;
+  };
+  return { formation, team: average(players), starters: average(lists.map((ids) => byId.get(ids[0])).filter(Boolean)) };
+}
+
+/** «Equipo 69 · Once 73» con los colores de las medias. */
+export function renderTeamRatings({ team, starters }) {
+  return `<span class="team-ratings">
+    <span title="Media de toda la plantilla">Equipo ${ratingBadge(team)}</span>
+    <span title="Media de los once titulares del campo">Once ${ratingBadge(starters)}</span>
+  </span>`;
+}
+
 const VISIBLE = 3;
 
 function renderSlot(slot, index, ids, byId, expanded, playerLabel) {
@@ -243,6 +266,7 @@ export function renderPitch({ players, formation, lists, expanded = new Set(), p
   return `
     <div class="pt-toolbar">
       <label class="field pt-formation"><span>Formación</span><select class="form-control" data-pt-formation>${options}</select></label>
+      ${renderTeamRatings(teamRatings(players, { formation, slots: lists }))}
       <button type="button" class="btn btn-ghost btn-xs" data-pt-auto title="Vuelve a colocar a todos según su posición y su media">Colocar automáticamente</button>
       <span class="muted small">${players.length} jugadores · arrastra la casilla de un jugador para cambiarlo de posición</span>
     </div>

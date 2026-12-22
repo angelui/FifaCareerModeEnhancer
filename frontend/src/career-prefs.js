@@ -49,6 +49,7 @@ export function getPitch(career) {
 
 export function setPitch(career, pitch) {
   write(career, { pitch: pitch ?? null });
+  window.dispatchEvent(new CustomEvent("lineup-changed"));
 }
 
 export function getActiveChallenges(career) {

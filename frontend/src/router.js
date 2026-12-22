@@ -12,6 +12,10 @@ import { initInboxBadge } from "./ui/inbox-badge.js";
 import { checkSeasonReview } from "./ui/season-review.js";
 import { initSaveCopies } from "./ui/save-copies.js";
 import { initSeasonPath } from "./ui/season-path.js";
+import { openFeatureFinder } from "./ui/feature-finder.js";
+import { initKeyFigures } from "./ui/key-figures.js";
+import { initSectionProgress } from "./ui/section-progress.js";
+import { initTableTools } from "./ui/table-tools.js";
 import "./season-path.css";
 
 const routes = {
@@ -79,13 +83,14 @@ function renderAppShell(config, career) {
           </div>
         </div>
 
+        <button type="button" class="finder-open" id="open-finder" title="Ctrl + K">Buscar función o jugador</button>
+
         <nav class="app-nav" aria-label="Secciones">
           ${renderNavItem({ id: "home", label: "Inicio", iconName: "home", route: "home" })}
           ${renderNavItem({ id: "map", label: "Mapa del club", iconName: "map", route: "map" })}
           ${clubItems.map((s) => renderNavItem({ id: s.id, label: s.label, iconName: s.icon, route: "section" })).join("")}
           ${aiItems.length ? `<p class="nav-group-label">Inteligencia artificial</p>` : ""}
           ${aiItems.map((s) => renderNavItem({ id: s.id, label: s.label, iconName: s.icon, route: "section" })).join("")}
-          ${aiItems.length ? `<div id="ai-bg-indicator" class="ai-bg"></div>` : ""}
         </nav>
 
         <div class="app-sidebar-footer">
@@ -103,6 +108,8 @@ function renderAppShell(config, career) {
 
       <div class="app-column">
         <div id="season-path" class="sp-bar" hidden></div>
+        <div id="key-figures" class="kf-bar" role="group" aria-label="Cifras de la partida" hidden></div>
+        <div id="section-progress" class="ld-bar" role="group" aria-label="Carga de las secciones" hidden></div>
         <main id="app-main" class="app-main" tabindex="-1"></main>
       </div>
     </div>
@@ -158,6 +165,8 @@ async function render() {
       shell = document.getElementById("app-shell");
       bindNavHandlers(shell);
       document.getElementById("change-career")?.addEventListener("click", () => navigate("setup"));
+      document.getElementById("open-finder")?.addEventListener("click", openFeatureFinder);
+      initTableTools(document.getElementById("app-main"));
       initSaveCopies(career);
     }
     initAiBackground(career);
@@ -165,6 +174,8 @@ async function render() {
     initInboxBadge(career);
     checkSeasonReview(career);
     initSeasonPath(career, { route: routeName, section: routeName === "section" ? params.id : undefined });
+    initKeyFigures(career);
+    initSectionProgress(config, career, routeName === "section" ? params.id : routeName);
     const main = document.getElementById("app-main");
     const renderer = routes[routeName];
     main.classList.add("is-loading");

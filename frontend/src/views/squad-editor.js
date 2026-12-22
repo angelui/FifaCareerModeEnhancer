@@ -7,6 +7,7 @@ import { bindSquadInfo, renderSquadInfoBody } from "./squad-info.js";
 import { renderRiskList } from "./game-context.js";
 import { getCheckpointDraft, setCheckpointDraft } from "../career-prefs.js";
 import { openEventDialog } from "../ui/event-dialog.js";
+import { playerLink } from "../ui/player-detail.js";
 import { checkSeasonReview, openLatestSeasonReview } from "../ui/season-review.js";
 import { runSeasonClose } from "../ui/season-close.js";
 import { loadStoryState, protectedPlayers, storyNoticeParts, watchMoodTags } from "../ui/story-notices.js";
@@ -271,7 +272,7 @@ function renderPlayerRows(view) {
       return `
       <tr data-player-row="${escapeHtml(p.id)}" class="${[status ? `st-${status}` : "", p.onLoan ? "is-on-loan" : ""].join(" ").trim()}">
         <td class="ed-name">
-          <strong>${escapeHtml(p.name)}</strong>${p.onLoan ? `<span class="ed-tag ed-tag-onloan">Cedido</span>` : ""}${p.fromAcademy ? `<span class="ed-tag ed-tag-youth">Cantera</span>` : ""}${statusTag(status)}
+          <strong>${playerLink(p)}</strong>${p.onLoan ? `<span class="ed-tag ed-tag-onloan">Cedido</span>` : ""}${p.fromAcademy ? `<span class="ed-tag ed-tag-youth">Cantera</span>` : ""}${statusTag(status)}
           <span class="table-sub">${escapeHtml(p.nationality || "")}${p.onLoan ? ` · cedido por ${escapeHtml(p.joinedFrom || "?")}${Number(p.loanSeasonsLeft) > 1 ? ` (${escapeHtml(String(p.loanSeasonsLeft))} temporadas)` : ""}` : p.joinedFrom ? ` · llegó de ${escapeHtml(p.joinedFrom)}` : ""}</span>
         </td>
         <td class="ed-pos-cell"><span class="ed-pos-view" data-pos-view tabindex="0" role="button" title="Clic para editar las posiciones (separadas por comas)">${positionTags(p.positions)}</span><input class="ed-input ed-pos" hidden data-field="positions" value="${escapeHtml(p.positions || "")}" aria-label="Posiciones" /></td>
