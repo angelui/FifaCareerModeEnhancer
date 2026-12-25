@@ -414,7 +414,40 @@ def test_sucesos_nuevos_y_extra_de_la_junta() -> None:
     assert rules_engine._check("estrella", "medium", 6_000_000, {}, env)["state"] != "bad"
 
 
+def test_promesas_que_chocan():
+    """Avisa solo cuando no se pueden cumplir las dos: mismo jugador y tiene que irse antes de que venza la otra."""
+    winter, end = {"offset": 2, "moment": "winter"}, {"offset": 2, "moment": "end"}
+
+    def prom(pid, kind, due, player="1", status="open"):
+        return {"id": pid, "kind": kind, "text": f"{kind} {player}", "due": due, "player": {"id": player, "name": player}, "status": status}
+
+    def clash(a, b):
+        found = [bool(inbox._clashes(x, {"promises": [a, b]})) for x in (a, b)]
+        assert found[0] == found[1]  # el aviso sale en las dos
+        return found[0]
+
+    assert clash(prom("a", "loan", winter), prom("b", "minutes", winter))
+    assert clash(prom("a", "sell", winter), prom("b", "renew", end))
+    assert clash(prom("a", "sell", winter), prom("b", "keep", winter))
+    assert not clash(prom("a", "loan", winter), prom("b", "keep", winter))  # un cedido sigue siendo del club
+    assert not clash(prom("a", "loan", end), prom("b", "minutes", winter))  # juega en verano y sale en invierno
+    assert not clash(prom("a", "loan", winter), prom("b", "minutes", winter, player="2"))
+    assert not clash(prom("a", "minutes", winter), prom("b", "renew", winter))
+    assert not inbox._clashes(prom("a", "loan", winter), {"promises": [prom("b", "minutes", winter, status="kept")]})
+    team = {"id": "a", "kind": "position", "text": "x", "due": end, "player": None, "status": "open"}
+    assert not inbox._clashes(team, {"promises": [team, {**team, "id": "b"}]})  # sin jugador no hay choque
+
+    # Regla «No puedes vender a X» y respuestas pendientes.
+    rule = {"id": "r", "kind": "no_sell", "text": "No puedes vender a 1", "until": winter, "player": {"id": "1"}, "status": "active"}
+    assert inbox._clashes(prom("a", "sell", winter), {"promises": [], "rules": [rule]}) == ["No puedes vender a 1"]
+    assert not inbox._clashes(prom("a", "sell", end), {"promises": [], "rules": [rule]})
+    msg = {"status": "pending", "options": [{"id": "x", "effects": [{"t": "promise", **prom(None, "minutes", winter)}]}, {"id": "y", "effects": []}]}
+    out = inbox._with_clashes(msg, {"promises": [prom("a", "loan", winter)]})["options"]
+    assert out[0]["clashes"] == ["loan 1"] and "clashes" not in out[1] and "clashes" not in msg["options"][0]
+
+
 if __name__ == "__main__":
+    test_promesas_que_chocan()
     test_medidores_altos_cuestan_mas()
     test_ninguna_carta_sale_gratis()
     test_preguntas_del_tramo_caducan_al_cerrar()

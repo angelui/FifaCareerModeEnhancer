@@ -4,7 +4,8 @@
  "profile": "default",
  "seasonOffset": 3,
  "budget": {
-  "maxTransfer": 11941458
+  "maxTransfer": 22518458,
+  "maxWage": 24818
  },
  "players": [
   {
@@ -57,23 +58,6 @@
    "reputation": 1,
    "releaseClause": 0,
    "dob": "1993-09-09"
-  },
-  {
-   "id": "208141",
-   "name": "Gabriel",
-   "fullName": "Gabriel Appelt Pires",
-   "club": "CD Leganés",
-   "overall": 81,
-   "potential": 81,
-   "value": 10577000,
-   "wage": 1100,
-   "positions": "CM, CAM, CDM, ST",
-   "nationality": "Brazil",
-   "age": 25,
-   "contract": "2021",
-   "reputation": 1,
-   "releaseClause": 0,
-   "dob": "1993-09-18"
   },
   {
    "id": "202410",
@@ -332,9 +316,15 @@
   "208607",
   "198150",
   "183353",
-  "224869"
+  "224869",
+  "208141"
  ],
  "log": [
+  {
+   "at": "2026-12-25T10:27:12.057743+00:00",
+   "season": 3,
+   "text": "Venta: Gabriel por 10.577.000 €"
+  },
   {
    "at": "2026-12-14T16:34:02.336367+00:00",
    "season": 3,
@@ -376,7 +366,7 @@
    "text": "Se abre el mercado de invierno 2016/17 (progresión de media temporada)"
   }
  ],
- "updatedAt": "2026-12-14T16:34:02.337005+00:00",
+ "updatedAt": "2026-12-25T10:27:12.060261+00:00",
  "window": "summer",
  "lastWinter": {
   "season": "2017/18",
@@ -593,5 +583,20 @@
     "age": 30
    }
   ]
- }
+ },
+ "movements": [
+  {
+   "mid": "fb1883bb23dd",
+   "season": 3,
+   "window": "summer",
+   "kind": "sale",
+   "id": "208141",
+   "name": "Gabriel",
+   "fee": 10577000,
+   "wage": 1100,
+   "extraSlot": true,
+   "budgetFee": 10577000,
+   "budgetWage": 1100
+  }
+ ]
 }

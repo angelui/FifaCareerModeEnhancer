@@ -200,12 +200,18 @@ SQUAD_STATUSES = {
 }
 
 
+FIELD_LABELS = {
+    "overall": "la media", "potential": "el potencial", "age": "la edad",
+    "value": "el valor", "wage": "el sueldo", "contract": "el contrato",
+}
+
+
 def _clamp(field: str, value: Any) -> int:
     low, high = EDITABLE_FIELDS[field]
     try:
         number = int(round(float(value)))
     except (TypeError, ValueError) as error:
-        raise ValueError(f"Valor no válido para {field}: {value!r}") from error
+        raise ValueError(f"{FIELD_LABELS.get(field, field)} tiene que ser un número") from error
     return max(low, min(high, number))
 
 
@@ -235,6 +241,22 @@ def _log(payload: dict, text: str) -> None:
         "text": text,
     })
     payload["log"] = payload["log"][:200]
+
+
+def update_players(payload: dict, updates: dict[str, dict]) -> list[dict]:
+    """«Guardar todo» del Editor: varias filas de una vez. Si una falla lanza el error con el nombre del
+    jugador y quien llama no guarda nada, así que o entran todas o ninguna."""
+    if not updates:
+        raise ValueError("No hay cambios que guardar")
+    payload["log"] = list(payload.get("log") or [])  # sin tocar la lista en caché si algo falla a medias
+    names = {str(p.get("id")): p.get("name") for p in payload["players"]}
+    saved = []
+    for player_id, changes in updates.items():
+        try:
+            saved.append(update_player(payload, player_id, changes))
+        except ValueError as error:
+            raise ValueError(f"{names.get(str(player_id)) or 'Un jugador'}: {error}. No se ha guardado nada") from error
+    return saved
 
 
 def update_player(payload: dict, player_id: str, changes: dict) -> dict:

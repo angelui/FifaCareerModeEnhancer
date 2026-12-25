@@ -412,6 +412,19 @@ export async function saveRulesSettings(career, patch) {
   return result;
 }
 
+/** Retos del club: estatus, deber y temporadas épicas de su historia real. */
+export async function fetchClubChallenges(career) {
+  return apiFetch("/club-challenges", saveBody(career), { timeoutMs: 60000 });
+}
+
+/** patch: { duty: true|false } o { feat: id, active: true|false }. */
+export async function saveClubChallenge(career, patch) {
+  const result = await apiFetch("/club-challenges", {}, { method: "POST", timeoutMs: 60000, body: { ...saveBody(career), ...patch } });
+  clearApiMemo();
+  window.dispatchEvent(new CustomEvent("career-data-changed"));
+  return result;
+}
+
 // ---------------------------------------------------------------------------------------
 // Chat de la carrera
 // ---------------------------------------------------------------------------------------

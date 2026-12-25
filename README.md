@@ -91,7 +91,7 @@ Al abrirla, una pantalla de carga prepara los jugadores de todas las ediciones. 
 | **Cantera** | Juveniles y subida al primer equipo. |
 | **Mercado** | Sugerencias, buscador y preselección, con la viabilidad de cada fichaje según tu club. Incluye Ojeador, Director deportivo e Informe de fichaje. |
 | **Junta y rivales** | Objetivos de la junta, rivales y tabla prevista de tu liga. |
-| **Reglas** | Reglas de mercado y plantilla con dificultad (Baja, Media o Alta), historias como La Fábrica o Moneyball, y cupos de extranjeros por liga. |
+| **Reglas** | Reglas de mercado y plantilla con dificultad (Baja, Media o Alta), historias como La Fábrica o Moneyball, retos propios de tu club según su historia real, y cupos de extranjeros por liga. |
 
 Además, en todas las secciones:
 
@@ -114,7 +114,8 @@ Los datos originales de los jugadores no se modifican.
 
 - **Guardar partida** crea una copia completa. Si no hay cambios desde la última, no la duplica.
 - **Cargar partida** muestra las 3 copias más nuevas. Antes de cargar una, guarda la partida actual como «Antes de la última carga», por si quieres recuperarla.
-- Las copias están en `_backups/partidas/<edición>/<club>/<perfil>/`. Se conservan las 3 más nuevas y la última automática; las anteriores se borran.
+- **Copias automáticas**: la app también guarda sola la partida antes de abrir el invierno, pasar de temporada o restaurar la plantilla. Están en «Cargar partida», con el botón «Recuperar».
+- Las copias están en `_backups/partidas/<edición>/<club>/<perfil>/`. Se conservan las 3 más nuevas y la última automática de cada tipo; las anteriores se borran.
 
 > `_backups/` no entra en git. Si cambias de ordenador, copia esa carpeta a mano.
 
@@ -129,6 +130,7 @@ Los datos originales de los jugadores no se modifican.
 │   │   ├── realism.py        # Prestigio y viabilidad de fichajes
 │   │   ├── rules_engine.py   # Reglas con dificultad
 │   │   ├── stories.py        # Historias de carrera
+│   │   ├── club_challenges.py # Retos del club: deber y temporadas épicas
 │   │   ├── inbox.py          # Bandeja del despacho
 │   │   ├── career_story.py   # Arcos y capítulos
 │   │   ├── genai.py          # IA local (Ollama)

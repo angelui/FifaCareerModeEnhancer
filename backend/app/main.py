@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from .config import editions, load_app_config
-from . import challenge_ai
+from . import challenge_ai, club_challenges
 from . import ai_jobs, bootstrap, career_chat, data, game_context, genai, market_sim, overlay, rules_engine, season_log, transfer_report
 from . import inbox
 from . import ages
@@ -432,7 +432,7 @@ class SaveCopyPayload(BaseModel):
 
 @app.get("/api/save-copies")
 def save_copies_get(edition: int, team: str = Query(min_length=1), profileId: str = Query("default")) -> dict:
-    """Las 3 copias más nuevas de la partida y la automática de la última carga."""
+    """Las 3 copias más nuevas de la partida y las automáticas: la de la última carga y las previas a cada paso."""
     return save_copies.listing(*_save_key(edition, team, profileId))
 
 
@@ -579,6 +579,8 @@ class SquadEditorPayload(BaseModel):
     action: str
     playerId: str | None = None
     changes: dict | None = None
+    # «Guardar todo»: {id del jugador: cambios}.
+    updates: dict[str, dict] | None = None
     reason: str | None = None
     maxTransfer: int | None = None
     maxWage: int | None = None
@@ -934,9 +936,18 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
     profile = (payload.profileId or "default").strip() or "default"
     action = (payload.action or "").strip().lower()
 
+    # Pasos sin vuelta atrás: antes se guarda sola una copia. Si no se puede, no se da el paso.
+    step_copy = None
+    if action in save_copies.STEP_LABEL:
+        try:
+            step_copy = save_copies.before_step(edition, team, profile, action)
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
+
     if action == "reset":
         overlay.delete(edition, team, profile)
-        return {"ok": True, "view": _squad_editor_view(edition, team, profile)}
+        save_copies.step_done(edition, team, profile)
+        return {"ok": True, "stepCopy": bool(step_copy), "view": _squad_editor_view(edition, team, profile)}
 
     current = overlay.load(edition, team, profile)
     if current is None:
@@ -947,6 +958,8 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
     try:
         if action == "update":
             result["player"] = overlay.update_player(current, payload.playerId or "", payload.changes or {})
+        elif action == "update_many":
+            result["players"] = overlay.update_players(current, payload.updates or {})
         elif action == "remove":
             result["player"] = overlay.remove_player(
                 current, payload.playerId or "", payload.reason or "", payload.kind or "exit", int(payload.fee or 0),
@@ -1132,6 +1145,7 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
         else:
             raise ValueError(f"Acción desconocida: {action}")
     except ValueError as error:
+        save_copies.step_failed(edition, team, profile, step_copy)
         raise HTTPException(status_code=400, detail=str(error)) from error
 
     # Fuera de ventana (ya hecha la revisión del periodo) solo se avisa: nunca se bloquea, porque la app no
@@ -1162,17 +1176,25 @@ def squad_editor_post(payload: SquadEditorPayload = Body(...)) -> dict:
         current["movements"][0]["budgetFee"] = fee_delta
         current["movements"][0]["budgetWage"] = wage_delta
     overlay.store(edition, team, profile, current)
+    if step_copy:
+        result["stepCopy"] = True
+        save_copies.step_done(edition, team, profile)
     if action in ("add", "remove", "fictional", "academy_promote"):
         latest = (current.get("movements") or [{}])[0]
         _record_transaction(edition, team, profile, action, payload, result.get("player") or {}, latest.get("mid"))
     if action == "advance":
         _bump_saved_season(edition, team, profile)
+        # Retos del club logrados en la temporada que se cierra (puntos de Junta y Afición, una sola vez).
+        try:
+            result["clubFeats"] = club_challenges.settle(edition, team, profile, int(current.get("seasonOffset") or 0) - 1)
+        except Exception:  # nunca impide pasar de temporada
+            result["clubFeats"] = []
         # Objetivos de la junta de la temporada nueva en «Mis objetivos» (los viejos quedan de historial).
         try:
             result["boardGoals"] = season_goals.renew_for_save(edition, team, profile)
         except Exception:  # nunca impide pasar de temporada
             result["boardGoals"] = None
-    if action in ("winter", "advance", "checkpoint", "remove", "add", "fictional", "update", "budget", "review"):
+    if action in ("winter", "advance", "checkpoint", "remove", "add", "fictional", "update", "update_many", "budget", "review"):
         # Bandeja del despacho: revisa cierres, promesas y ventas en segundo plano.
         _inbox_sync_later(edition, team, profile)
     if action.startswith("academy_"):
@@ -1329,6 +1351,32 @@ def rules_settings_post(payload: dict = Body(...)) -> dict:
     finally:
         overlay.reset_active(token)
     return {"settings": saved, "rules": state}
+
+
+class ClubChallengesPayload(BaseModel):
+    edition: int
+    team: str
+    profileId: str = "default"
+    duty: bool | None = None  # activar o quitar el deber
+    feat: str | None = None  # id de la hazaña
+    active: bool = False
+
+
+@app.get("/api/club-challenges")
+def club_challenges_get(edition: int, team: str = Query(min_length=1), profileId: str = Query("default")) -> dict:
+    """Retos del club: estatus, deber y temporadas épicas según su historia real."""
+    _ensure_edition(edition)
+    return club_challenges.view(*_save_key(edition, team, profileId))
+
+
+@app.post("/api/club-challenges")
+def club_challenges_post(payload: ClubChallengesPayload = Body(...)) -> dict:
+    _ensure_edition(payload.edition)
+    key = _save_key(payload.edition, payload.team, payload.profileId)
+    try:
+        return club_challenges.update(*key, duty_on=payload.duty, feat=payload.feat, active=payload.active)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @app.get("/api/challenge-summary")

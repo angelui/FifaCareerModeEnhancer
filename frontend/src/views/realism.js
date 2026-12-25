@@ -4,6 +4,7 @@ import { getChallengeSummaryRun, runChallengeSummary } from "../ui/ai-background
 import { escapeHtml, stars } from "../ui.js";
 import { assertCareerReady } from "../ui/section-loader.js";
 import { formatMoney, renderSectionShell, renderStatus } from "./section-shell.js";
+import { clubChallengesTab, mountClubChallenges } from "./club-challenges.js";
 
 const LEVELS = [
   { id: "low", label: "Baja", hint: "Límites holgados, solo lo imprescindible." },
@@ -432,6 +433,7 @@ export function bindRealism({ career, scope }) {
             </section>
             ${renderPicker(rulesState)}`,
         },
+        clubChallengesTab(),
         ...ruleTabs(rulesState, Boolean(settings.custom), `
       <section class="card">
         <header class="card-head"><h2>Cómo se calcula la viabilidad de un fichaje</h2></header>
@@ -446,6 +448,7 @@ export function bindRealism({ career, scope }) {
       ])}`;
 
     bindRealismTabs(root);
+    mountClubChallenges(root, career, scope);
     root.querySelectorAll("[data-story]").forEach((btn) =>
       btn.addEventListener("click", () => apply({ story: btn.getAttribute("data-story") || null })),
     );

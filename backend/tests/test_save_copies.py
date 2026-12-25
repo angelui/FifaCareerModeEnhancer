@@ -85,6 +85,27 @@ def main() -> None:
             assert _content(game) == before
             assert len(list(root.iterdir())) == 4  # 3 del usuario y solo la última automática
 
+            # Antes de cada paso sin vuelta atrás: una copia por paso, aparte de las del usuario.
+            step = save_copies.before_step(*KEY, "winter")
+            save_copies.step_done(*KEY)
+            _squad(game, 7777)
+            rejected = save_copies.before_step(*KEY, "winter")
+            save_copies.step_failed(*KEY, rejected)  # el paso se rechazó: sigue la copia buena
+            assert [c["id"] for c in save_copies.listing(*KEY)["steps"]] == [step["id"]]
+            save_copies.before_step(*KEY, "advance")
+            newer = save_copies.before_step(*KEY, "winter")
+            save_copies.step_done(*KEY)
+            view = save_copies.listing(*KEY)
+            assert [c["stepLabel"] for c in view["steps"]] == ["Antes de abrir el invierno", "Antes de pasar de temporada"]
+            assert view["steps"][0]["id"] == newer["id"] and len(view["copies"]) == 3 and view["undo"]
+            assert save_copies.save(*KEY)["unchanged"] is False  # una automática no sustituye a «Guardar partida»
+            assert not (root / step["id"]).exists()  # solo queda la última de cada paso
+            _squad(game, 1)
+            save_copies.load(*KEY, newer["id"])
+            assert json.loads((game / "squad.json").read_text(encoding="utf-8"))["budget"]["maxTransfer"] == 7777
+            first = save_copies.listing(*KEY)["copies"][-1]
+            before = _content(game)
+
             # Si falla a mitad, la partida queda como estaba.
             calls = {"n": 0}
 

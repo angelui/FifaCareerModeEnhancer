@@ -7,11 +7,472 @@
   "season": "2017/18"
  },
  "meters": {
-  "board": 31,
-  "dressing": 72,
-  "fans": 92
+  "board": 32,
+  "dressing": 71,
+  "fans": 95
  },
  "messages": [
+  {
+   "id": "msg-f15498ac08",
+   "key": "ev:ev-8553057cda:agent",
+   "kind": "event_agent",
+   "sender": "agent",
+   "senderLabel": "Agente",
+   "subject": "El entorno de A. Gasilin",
+   "body": "Mi cliente sabe lo que dijo: «A. Gasilin demuestra que la cantera funciona». Represento a A. Gasilin. Después de su gran actuación, su asistencia decisiva, su gol decisivo y su premio de hombre del partido, su familia y yo queremos saber con qué planes cuenta el club para él.",
+   "templateBody": "Mi cliente sabe lo que dijo: «A. Gasilin demuestra que la cantera funciona». Represento a A. Gasilin. Después de su gran actuación, su asistencia decisiva, su gol decisivo y su premio de hombre del partido, su familia y yo queremos saber con qué planes cuenta el club para él.",
+   "facts": [
+    "Quién pregunta: El agente del jugador.",
+    "Antes, a Un representante de la grada de animación, el entrenador respondió: «A. Gasilin demuestra que la cantera funciona».",
+    "Gran actuación + Asistencia decisiva + Gol decisivo + Hombre del partido: A. Gasilin.",
+    "A. Gasilin: ST, LM, 22 años, media 69, potencial 76.",
+    "Exaltación: enorme (4 motivos).",
+    "Situación en los últimos partidos: convocado sin jugar apenas."
+   ],
+   "options": [
+    {
+     "id": "renovar",
+     "label": "Hablar de una renovación con mejora",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "renew",
+       "text": "Renovar a A. Gasilin",
+       "due": {
+        "offset": 2,
+        "moment": "end"
+       },
+       "target": null,
+       "player": {
+        "id": "215510",
+        "name": "A. Gasilin"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 2,
+         "label": "Vestuario +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -4,
+         "label": "Vestuario -4",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Renovar a A. Gasilin",
+       "detail": "Se revisa en el final de temporada 2018/19 (si cumples: Vestuario +3; si no: Vestuario -5)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer una renovación",
+     "profile": "ambitious"
+    },
+    {
+     "id": "ceder",
+     "label": "Cederlo para que sume minutos",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "loan",
+       "text": "Ceder a A. Gasilin",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "215510",
+        "name": "A. Gasilin"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "board",
+         "d": 2,
+         "label": "Junta +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -2,
+         "label": "Vestuario -2",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Ceder a A. Gasilin",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Junta +2; si no: Vestuario -2)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "cederle para que juegue"
+    },
+    {
+     "id": "convocatoria",
+     "label": "Asegurarle un puesto en las convocatorias",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Convocar a A. Gasilin con regularidad",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "215510",
+        "name": "A. Gasilin"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 2,
+         "label": "Vestuario +2",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -3,
+         "label": "Vestuario -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Convocar a A. Gasilin con regularidad",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +2; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "asegurarle la convocatoria"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-22T23:10:39.813119+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "convocatoria",
+    "label": "Asegurarle un puesto en las convocatorias",
+    "at": "2026-12-22T23:10:42.824193+00:00",
+    "applied": [
+     "Vestuario +2",
+     "Promesa abierta: Convocar a A. Gasilin con regularidad"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-8553057cda",
+   "player": {
+    "id": "215510",
+    "name": "A. Gasilin"
+   },
+   "voice": "youth_debut.agent",
+   "voiceData": {
+    "player": "A. Gasilin",
+    "playerName": "A. Gasilin",
+    "kinds": "Gran actuación|Asistencia decisiva|Gol decisivo|Hombre del partido",
+    "kind": "gran actuación",
+    "count": 4,
+    "ageGroup": "joven",
+    "status": "Convocado",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "4",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "El agente del jugador",
+   "sequence": [],
+   "templateOptions": {
+    "renovar": "Hablar de una renovación con mejora",
+    "ceder": "Cederlo para que sume minutos",
+    "convocatoria": "Asegurarle un puesto en las convocatorias"
+   },
+   "balanced": true
+  },
+  {
+   "id": "msg-fca4f8d1e1",
+   "key": "ev:ev-8553057cda:fans",
+   "kind": "event_fans",
+   "sender": "fans",
+   "senderLabel": "Afición",
+   "subject": "A. Gasilin desata a la grada",
+   "body": "Hoy se habla de A. Gasilin: su gran actuación, su asistencia decisiva, su gol decisivo y su premio de hombre del partido. La grada pide verle más. La grada está desatada: es una noche para recordar. ¿Qué papel va a tener a partir de ahora? Últimamente es convocado sin jugar apenas.",
+   "templateBody": "Hoy se habla de A. Gasilin: su gran actuación, su asistencia decisiva, su gol decisivo y su premio de hombre del partido. La grada pide verle más. La grada está desatada: es una noche para recordar. ¿Qué papel va a tener a partir de ahora? Últimamente es convocado sin jugar apenas.",
+   "facts": [
+    "Gran actuación + Asistencia decisiva + Gol decisivo + Hombre del partido: A. Gasilin.",
+    "A. Gasilin: ST, LM, 22 años, media 69, potencial 76.",
+    "Exaltación: enorme (4 motivos).",
+    "Situación en los últimos partidos: convocado sin jugar apenas."
+   ],
+   "options": [
+    {
+     "id": "minutos",
+     "label": "«A. Gasilin tendrá minutos»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 9,
+       "label": "Afición +9",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 2,
+       "label": "Vestuario +2",
+       "tone": "up"
+      },
+      {
+       "t": "promise",
+       "kind": "minutes",
+       "text": "Dar minutos a A. Gasilin",
+       "due": {
+        "offset": 2,
+        "moment": "winter"
+       },
+       "target": null,
+       "player": {
+        "id": "215510",
+        "name": "A. Gasilin"
+       },
+       "onKept": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": 2,
+         "label": "Vestuario +2",
+         "tone": "up"
+        },
+        {
+         "t": "meter",
+         "m": "fans",
+         "d": 2,
+         "label": "Afición +2",
+         "tone": "up"
+        }
+       ],
+       "onBroken": [
+        {
+         "t": "meter",
+         "m": "dressing",
+         "d": -3,
+         "label": "Vestuario -3",
+         "tone": "down"
+        }
+       ],
+       "extra": {},
+       "label": "Promesa: Dar minutos a A. Gasilin",
+       "detail": "Se revisa en el cierre de invierno 2018/19 (si cumples: Vestuario +3, Afición +2; si no: Vestuario -4)",
+       "tone": "promise"
+      }
+     ],
+     "stance": "prometer minutos al joven, ambicioso",
+     "profile": "ambitious"
+    },
+    {
+     "id": "pies",
+     "label": "«A. Gasilin es muy joven: con calma»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 7,
+       "label": "Afición +7",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 4,
+       "label": "Vestuario +4",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "paciencia con el joven, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "cantera",
+     "label": "«A. Gasilin demuestra que la cantera funciona»",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": -3,
+       "label": "Vestuario -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 9,
+       "label": "Afición +9",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "reivindicar la cantera"
+    }
+   ],
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-22T23:10:12.138774+00:00",
+   "status": "answered",
+   "answer": {
+    "optionId": "cantera",
+    "label": "«A. Gasilin demuestra que la cantera funciona»",
+    "at": "2026-12-22T23:10:39.812749+00:00",
+    "applied": [
+     "Vestuario -3",
+     "Afición +3 (ya estaba muy alto: cuesta más)",
+     "Junta +1"
+    ]
+   },
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "event": "ev-8553057cda",
+   "player": {
+    "id": "215510",
+    "name": "A. Gasilin"
+   },
+   "voice": "youth_debut.fans",
+   "voiceData": {
+    "player": "A. Gasilin",
+    "playerName": "A. Gasilin",
+    "kinds": "Gran actuación|Asistencia decisiva|Gol decisivo|Hombre del partido",
+    "kind": "gran actuación",
+    "count": 4,
+    "ageGroup": "joven",
+    "status": "Convocado",
+    "rnd": "",
+    "cup": "la copa",
+    "score_txt": "",
+    "score_or_win": "triunfo",
+    "score_or_loss": "resultado",
+    "count_cap": "4",
+    "months_txt": "",
+    "keyman": "M. Kanunnikov",
+    "pos": "",
+    "target": 9,
+    "early_line": "",
+    "goal_line": "",
+    "gap_line": "",
+    "key_line": "",
+    "serious_line": "",
+    "detail_txt": "",
+    "feat": "",
+    "feat_cap": "",
+    "sub": "",
+    "star": "",
+    "text": ""
+   },
+   "speaker": "Un representante de la grada de animación",
+   "eventBase": [
+    {
+     "m": "fans",
+     "d": 7
+    },
+    {
+     "m": "dressing",
+     "d": 2
+    }
+   ],
+   "templateOptions": {
+    "minutos": "«A. Gasilin tendrá minutos»",
+    "pies": "«A. Gasilin es muy joven: con calma»",
+    "cantera": "«A. Gasilin demuestra que la cantera funciona»"
+   },
+   "balanced": true
+  },
   {
    "id": "msg-5b10890424",
    "key": "ev:ev-66007c398e:agent",
@@ -15894,6 +16355,33 @@
  ],
  "events": [
   {
+   "id": "ev-8553057cda",
+   "type": "youth_debut",
+   "typeLabel": "Debut o brillo de un jugador",
+   "fields": {
+    "player": "215510",
+    "playerName": "A. Gasilin",
+    "kinds": "Gran actuación|Asistencia decisiva|Gol decisivo|Hombre del partido",
+    "kind": "Gran actuación",
+    "count": 4,
+    "ageGroup": "joven",
+    "status": "Convocado"
+   },
+   "summary": "Gran actuación + Asistencia decisiva + Gol decisivo + Hombre del partido: A. Gasilin",
+   "season": "2018/19",
+   "seasonOffset": 2,
+   "window": "summer",
+   "windowLabel": "verano",
+   "at": "2026-12-22T23:10:12.148027+00:00",
+   "applied": [],
+   "boardCheck": null,
+   "messages": [
+    "msg-fca4f8d1e1",
+    "msg-f15498ac08"
+   ],
+   "impactInAnswers": true
+  },
+  {
    "id": "ev-66007c398e",
    "type": "youth_debut",
    "typeLabel": "Debut o brillo de un jugador",
@@ -16564,6 +17052,56 @@
   }
  ],
  "promises": [
+  {
+   "id": "pr-60bfc78aa4",
+   "kind": "minutes",
+   "text": "Convocar a A. Gasilin con regularidad",
+   "due": {
+    "offset": 2,
+    "moment": "winter"
+   },
+   "target": null,
+   "player": {
+    "id": "215510",
+    "name": "A. Gasilin"
+   },
+   "onKept": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": 2,
+     "label": "Vestuario +2",
+     "tone": "up"
+    },
+    {
+     "t": "meter",
+     "m": "fans",
+     "d": 2,
+     "label": "Afición +2",
+     "tone": "up"
+    }
+   ],
+   "onBroken": [
+    {
+     "t": "meter",
+     "m": "dressing",
+     "d": -3,
+     "label": "Vestuario -3",
+     "tone": "down"
+    }
+   ],
+   "extra": {},
+   "status": "open",
+   "createdAt": "2026-12-22T23:10:42.824154+00:00",
+   "source": {
+    "message": "msg-f15498ac08",
+    "season": "2018/19",
+    "seasonOffset": 2,
+    "window": "summer"
+   },
+   "createdSeason": "2018/19",
+   "createdWindow": "summer"
+  },
   {
    "id": "pr-b6b8063376",
    "kind": "renew",
@@ -17825,6 +18363,27 @@
  ],
  "history": [
   {
+   "at": "2026-12-22T23:10:42.824250+00:00",
+   "text": "Agente · El entorno de A. Gasilin: «Asegurarle un puesto en las convocatorias» (Vestuario +2, Promesa abierta: Convocar a A. Gasilin con regularidad)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-22T23:10:39.813325+00:00",
+   "text": "Afición · A. Gasilin desata a la grada: ««A. Gasilin demuestra que la cantera funciona»» (Vestuario -3, Afición +3 (ya estaba muy alto: cuesta más), Junta +1)",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "answer"
+  },
+  {
+   "at": "2026-12-22T23:10:12.148360+00:00",
+   "text": "Suceso: Gran actuación + Asistencia decisiva + Gol decisivo + Hombre del partido: A. Gasilin",
+   "season": "2018/19",
+   "window": "summer",
+   "kind": "event"
+  },
+  {
    "at": "2026-12-19T02:25:08.408066+00:00",
    "text": "Agente · El entorno de A. Scherbakov: «Hablar de una renovación con mejora» (Vestuario +2, Promesa abierta: Renovar a A. Scherbakov)",
    "season": "2018/19",
@@ -19007,7 +19566,9 @@
   "ev:ev-59ce7d54c1:f0",
   "review:2:oct",
   "ev:ev-66007c398e:fans",
-  "ev:ev-66007c398e:agent"
+  "ev:ev-66007c398e:agent",
+  "ev:ev-8553057cda:fans",
+  "ev:ev-8553057cda:agent"
  ],
  "seenMids": [
   "6793998424ee",
@@ -19410,7 +19971,7 @@
     "plantilla",
     "mix-deuda-masa-salarial"
    ],
-   "at": "2026-12-22T21:53:50.182594+00:00"
+   "at": "2026-12-25T10:46:35.452526+00:00"
   }
  },
  "budgetRef": 2260791,
@@ -19856,7 +20417,7 @@
    }
   }
  ],
- "updatedAt": "2026-12-22T21:53:50.184813+00:00",
+ "updatedAt": "2026-12-25T10:46:35.453767+00:00",
  "rivals": {
   "clubs": [
    "FC Ufa",
@@ -19960,7 +20521,7 @@
   "speaker.fans": [
    5,
    5,
-   5
+   6
   ],
   "prefix.captain": [
    1,
@@ -20144,10 +20705,10 @@
    0
   ],
   "speaker.agent": [
-   10
+   11
   ],
   "prefix.agent": [
-   2,
+   3,
    2,
    3
   ],

@@ -186,3 +186,14 @@
 .ld-item button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 @media(max-width:1500px){.ld-bar{padding-left:1.35rem;padding-right:1.35rem;column-gap:.7rem}}
 @media(min-width:1000px){:root.sheet-docked .ld-bar{margin-right:430px}}
+
+/* «Guardar todo» del Editor: a la vista mientras se recorre la tabla (-72px: descuenta el relleno inferior de .app-main) */
+.ed-savebar{position:sticky;bottom:-72px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem .7rem;margin-top:.7rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-elevated);color:var(--text-muted);font-size:.88rem}
+.ed-savebar>span{margin-right:auto}
+.ed-savebar.has-changes{border-color:var(--warn);color:var(--text)}
+.ed-savebar.has-changes>span{font-weight:600}
+@media(max-width:860px){.ed-savebar.has-changes{position:fixed;left:14px;right:14px;bottom:72px;z-index:30;box-shadow:var(--shadow)}}
+
+/* Bandeja: promesas que no se pueden cumplir a la vez */
+.ib-clash{display:block;padding:.35rem .55rem;border-left:3px solid var(--warn);border-radius:4px;background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--text);font-size:.8rem}
+.ib-clash .link-btn{display:block;padding:.15rem 0;font-size:inherit;text-align:left}

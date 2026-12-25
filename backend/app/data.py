@@ -13,6 +13,7 @@ from . import overlay
 from . import rules_engine
 from . import stories
 from . import dataset_extra
+from . import wage_fixes
 from . import market_evolution
 from . import ages
 from .club_relations import build_club_catalog, partition_club_relations, infer_club_country
@@ -53,6 +54,8 @@ def load_players_frame(edition: int) -> pd.DataFrame:
         frame = pd.read_csv(path, low_memory=False)
         # Liga, nivel de liga y valores reales que faltan en la base raíz (FIFA 15 sin valores).
         frame = dataset_extra.enrich_base(frame, edition)
+        # Clubes a los que las dos fuentes ponen sueldos absurdos (Shakhtar, Olympiacos...).
+        frame = wage_fixes.fix_club_wages(frame, edition)
     elif dataset_extra.has_other(edition):
         # Ediciones que solo tiene el dataset secundario (FIFA 21 y 22), ya normalizadas.
         frame = dataset_extra.from_other(edition)
@@ -570,20 +573,70 @@ def infer_league_for_club(edition: int, club_name: str, players: list[dict]) -> 
     return None
 
 
+def squad_highlights(players: list[dict], top_players: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Dos promesas y dos veteranos de una plantilla, sin repetir a los jugadores clave."""
+    # Prospects: age < 23, not in top 3 players, sorted by potential descending, then overall descending
+    top_3_ids = {p["id"] for p in top_players if p.get("id")}
+
+    prospects_pool = [
+        p
+        for p in players
+        if p.get("id") not in top_3_ids
+        and isinstance(p.get("age"), (int, float))
+        and p["age"] < 23
+    ]
+    prospects_pool.sort(
+        key=lambda x: (-int(x.get("potential") or 0), -int(x.get("overall") or 0))
+    )
+    prospects = prospects_pool[:2]
+
+    # Seniors: age >= 30, not in top 3 players, sorted by overall descending
+    seniors_pool = [
+        p
+        for p in players
+        if p.get("id") not in top_3_ids
+        and isinstance(p.get("age"), (int, float))
+        and p["age"] >= 30
+    ]
+    seniors_pool.sort(key=lambda x: -int(x.get("overall") or 0))
+
+    if not seniors_pool:
+        # Fallback to oldest players not in top 3
+        fallback_pool = [
+            p
+            for p in players
+            if p.get("id") not in top_3_ids
+            and isinstance(p.get("age"), (int, float))
+        ]
+        fallback_pool.sort(
+            key=lambda x: (-int(x.get("age") or 0), -int(x.get("overall") or 0))
+        )
+        seniors = fallback_pool[:2]
+    else:
+        seniors = seniors_pool[:2]
+
+    return prospects, seniors
+
+
 def club_archive(club_name: str) -> list[dict]:
+    """El club en cada edición con los datos originales del juego, nunca con los de la partida abierta."""
     timeline: list[dict] = []
     for edition in editions():
         try:
-            players = players_for_club(edition, club_name)
+            players = base_players_for_club(edition, club_name)
         except FileNotFoundError:
             players = []
         league = infer_league_for_club(edition, club_name, players)
+        summary = summarize_squad(players)
+        prospects, seniors = squad_highlights(players, summary["topPlayers"])
 
         timeline.append(
             {
                 "edition": edition,
-                "summary": summarize_squad(players),
+                "summary": summary,
                 "league": league,
+                "prospects": prospects,
+                "seniors": seniors,
             }
         )
     return timeline
@@ -1007,49 +1060,10 @@ def random_club(edition: int) -> dict:
         raise ValueError(f"No clubs found for edition {edition}")
     club_name = random.choice(clubs)
 
-    players = players_for_club(edition, club_name)
+    players = base_players_for_club(edition, club_name)
     summary = summarize_squad(players)
 
-    # Let's extract prospects and seniors
-    # Prospects: age < 23, not in top 3 players, sorted by potential descending, then overall descending
-    top_3_ids = {p["id"] for p in summary["topPlayers"] if p.get("id")}
-
-    prospects_pool = [
-        p
-        for p in players
-        if p.get("id") not in top_3_ids
-        and isinstance(p.get("age"), (int, float))
-        and p["age"] < 23
-    ]
-    prospects_pool.sort(
-        key=lambda x: (-int(x.get("potential") or 0), -int(x.get("overall") or 0))
-    )
-    prospects = prospects_pool[:2]
-
-    # Seniors: age >= 30, not in top 3 players, sorted by overall descending
-    seniors_pool = [
-        p
-        for p in players
-        if p.get("id") not in top_3_ids
-        and isinstance(p.get("age"), (int, float))
-        and p["age"] >= 30
-    ]
-    seniors_pool.sort(key=lambda x: -int(x.get("overall") or 0))
-
-    if not seniors_pool:
-        # Fallback to oldest players not in top 3
-        fallback_pool = [
-            p
-            for p in players
-            if p.get("id") not in top_3_ids
-            and isinstance(p.get("age"), (int, float))
-        ]
-        fallback_pool.sort(
-            key=lambda x: (-int(x.get("age") or 0), -int(x.get("overall") or 0))
-        )
-        seniors = fallback_pool[:2]
-    else:
-        seniors = seniors_pool[:2]
+    prospects, seniors = squad_highlights(players, summary["topPlayers"])
 
     return {
         "club": club_name,
@@ -1357,7 +1371,7 @@ _STORY_REPLACES = {"Finanzas", "Desarrollo de cantera", "Exposición de marca"}
 
 
 def club_realism(edition: int, club_name: str) -> dict:
-    from . import narrative as narrative_module
+    from . import club_challenges, narrative as narrative_module
 
     base = club_baseline(edition, club_name)
     profile = base["profile"]
@@ -1377,6 +1391,7 @@ def club_realism(edition: int, club_name: str) -> dict:
         for index, item in enumerate(objectives, start=1):
             item["id"] = f"board-{index}"
             item["gold"] = item["importance"] in {"Crítico", "Muy alto"}
+    objectives = club_challenges.apply_duty(edition, club_name, objectives)  # «El deber» de los retos del club
     edited = overlay.overlay_for(edition, club_name)
     try:
         # País del club: nacionalidad más común de su plantilla original de la edición.

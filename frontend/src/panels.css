@@ -687,5 +687,6 @@ select.form-control option { background: var(--bg-elevated); color: var(--text);
 .cp-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.35rem 1rem; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-soft); }
 .cp-item p { margin: 0.2rem 0 0; }
 .cp-list + .cp-list { margin-top: 0.7rem; }
+.cp-auto-title { margin: 1.1rem 0 0.6rem; font-size: 0.9rem; }
 .cp-undo { border-style: dashed; background: transparent; }
 @media (max-width: 560px) { .cp-item { grid-template-columns: 1fr; } }

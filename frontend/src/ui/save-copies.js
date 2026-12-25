@@ -6,7 +6,8 @@ import { emptyState, toast } from "./components.js";
 
 /*
  * «Guardar partida» y «Cargar partida» (barra lateral). Guardar crea una copia completa en el PC;
- * cargar enseña las 3 más nuevas con su fecha y cómo estaba la partida. Al cargar se recarga la app
+ * cargar enseña las 3 más nuevas con su fecha y cómo estaba la partida, y las que la app hace sola antes
+ * de abrir el invierno, pasar de temporada o restaurar la plantilla. Al cargar se recarga la app
  * entera: así ninguna sección se queda con datos de la partida que había antes.
  */
 
@@ -33,21 +34,23 @@ function features(copy) {
   return [[squad, money].filter(Boolean).join(" · "), meters, copy.lastMove ? `Último movimiento · ${copy.lastMove}` : ""].filter(Boolean);
 }
 
-function item(copy, { undo = false } = {}) {
-  return `<li class="cp-item${undo ? " cp-undo" : ""}">
+function item(copy, autoLabel = "") {
+  return `<li class="cp-item${autoLabel ? " cp-undo" : ""}">
       <div>
-        <strong>${undo ? "Antes de la última carga · " : ""}${esc(when(copy.createdAt))}</strong>
+        <strong>${autoLabel ? `${esc(autoLabel)} · ` : ""}${esc(when(copy.createdAt))}</strong>
         <p>${esc(copy.moment)} · ${esc(copy.season)}</p>
         ${features(copy).map((line) => `<p class="small muted">${esc(line)}</p>`).join("")}
       </div>
-      <button type="button" class="btn btn-ghost btn-sm" data-copy-load="${esc(copy.id)}">${undo ? "Recuperar" : "Cargar"}</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-copy-load="${esc(copy.id)}">${autoLabel ? "Recuperar" : "Cargar"}</button>
     </li>`;
 }
 
-function list({ copies = [], undo = null }) {
+function list({ copies = [], undo = null, steps = [] }) {
+  // Las automáticas van aparte, de la más nueva a la más antigua (el id empieza por la fecha).
+  const auto = [...(undo ? [{ ...undo, stepLabel: "Antes de la última carga" }] : []), ...steps].sort((a, b) => b.id.localeCompare(a.id));
   return `
     ${copies.length ? `<ul class="cp-list">${copies.map((c) => item(c)).join("")}</ul>` : emptyState("Aún no has guardado ninguna copia. Pulsa «Guardar partida» para crear la primera.")}
-    ${undo ? `<ul class="cp-list">${item(undo, { undo: true })}</ul>` : ""}`;
+    ${auto.length ? `<h4 class="cp-auto-title">Copias automáticas</h4><ul class="cp-list">${auto.map((c) => item(c, c.stepLabel)).join("")}</ul>` : ""}`;
 }
 
 function openLoadDialog(career) {
@@ -59,7 +62,7 @@ function openLoadDialog(career) {
   overlay.innerHTML = `<div class="app-dialog save-copies" role="dialog" aria-modal="true" aria-labelledby="cp-title">
       <div class="app-dialog-header">
         <h3 id="cp-title">Cargar partida</h3>
-        <p class="small muted">Se conservan tus 3 copias más nuevas; al guardar otra, se borra la más antigua. Antes de cargar, la partida actual se guarda sola.</p>
+        <p class="small muted">Se conservan tus 3 copias más nuevas; al guardar otra, se borra la más antigua. La app también guarda sola la partida antes de cargar otra, abrir el invierno, pasar de temporada o restaurar la plantilla.</p>
       </div>
       <div class="app-dialog-body">
         <div data-copy-list><div class="skeleton skeleton-block"></div></div>

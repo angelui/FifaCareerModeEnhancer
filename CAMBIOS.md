@@ -612,3 +612,99 @@ Copia de lo anterior: `_backups/antes_barra_carga/`.
 Archivos: nuevo `ui/section-progress.js`; cambian `router.js` y `everyday-tools.css`.
 
 API: sin cambios.
+
+## Guardar todo, copias automáticas y promesas que chocan (22 de diciembre de 2026)
+
+Las partidas y copias antiguas siguen valiendo.
+
+### «Guardar todo» en el Editor de plantilla
+
+- Barra bajo la tabla con los jugadores que tienen cambios sin guardar y los botones «Guardar todo» y «Descartar». El botón «Guardar» de cada fila sigue igual.
+- O se guardan todas las filas o ninguna. Ejemplo: si dejas vacío un sueldo, dice «Bruno Paulista: el sueldo tiene que ser un número. No se ha guardado nada».
+- Fallo: si tocabas varias filas y guardabas una, se perdía lo que no habías guardado en las demás.
+- Causa: al guardar se vuelve a pintar la tabla con los datos guardados.
+- Arreglo: lo pendiente se conserva al repintar y también al ir a otra sección y volver. Se pierde si recargas o cierras la app.
+- Con cambios sin guardar no se puede abrir el invierno ni pasar de temporada: avisa para que los guardes o los descartes.
+
+### Copia automática antes de los pasos sin vuelta atrás
+
+- Antes de abrir el invierno, pasar de temporada o restaurar la plantilla, la app guarda sola una copia. Está en «Cargar partida», en «Copias automáticas», con el botón «Recuperar».
+- Se conserva la última de cada paso. No ocupan el sitio de tus 3 copias.
+- Si la copia no se puede hacer, el paso no se da y la partida no cambia.
+- Al pasar de temporada, la copia se hace después de las preguntas de cierre: incluye lo que ya hayas contestado.
+
+### Aviso de promesas que chocan
+
+- La Bandeja avisa cuando dos promesas abiertas sobre el mismo jugador no se pueden cumplir a la vez, con un botón para cancelar una sin castigo. Ejemplo: «Ceder a Artem Kravchuk» y «Dar continuidad a Artem Kravchuk», las dos hasta el cierre de invierno.
+- También avisa antes de responder, si una respuesta promete algo que choca con lo que ya tienes. Solo avisa: puedes elegirla.
+- Chocan vender o ceder con dar minutos o renovar, y vender con retener al jugador o con la regla «No puedes vender a X». No avisa si da tiempo a las dos, por ejemplo jugar hasta el invierno y salir a final de temporada.
+
+Archivos: `overlay.py` (`update_players`), `save_copies.py` (`before_step`), `inbox.py` (`_clashes`), `main.py`, `views/squad-editor.js`, `views/inbox.js`, `ui/save-copies.js`, `ui/feature-finder.js`, `everyday-tools.css`, `panels.css`, `README.md` y los tests `test_save_all` (nuevo), `test_save_copies` y `test_inbox_rules`.
+
+API: `POST /api/squad-editor` admite `action: "update_many"` con `updates` {id: cambios} y devuelve `stepCopy` tras `winter`, `advance` y `reset`. `GET /api/save-copies` añade `steps`. `GET /api/inbox` añade `clashes` en promesas y respuestas.
+
+## Sueldos de la base corregidos (24 de diciembre de 2026)
+
+Las partidas con plantilla guardada no cambian: cada jugador conserva su sueldo, incluidos los corregidos a mano. Los CSV de `data/` tampoco se tocan; la corrección se aplica al cargarlos.
+
+- Fallo: en FIFA 17 casi todos los sueldos estaban mal. Ejemplo: Fontanello (Ural) cobraba 5.000 €/semana y Messi, 340.000 €.
+- Causa: los de `data/players_17.csv` no siguen la fórmula del juego.
+- Arreglo: en FIFA 17 mandan los sueldos de `other_dataset_15_22`: Fontanello, 40.000 €, y Messi, 575.000 €. FIFA 18, 19 y 20 siguen con la base principal.
+- Fallo: clubes buenos con todos los sueldos entre 500 y 3.000 €: Shakhtar, Olympiacos, PAOK y Panathinaikos (FIFA 17 a 20), AEK y Sparta de Praga (18 a 20), y Dinamo de Kiev, Dinamo de Zagreb, Slavia, Viktoria Plzeň, CSKA, Spartak y Lokomotiv (19 y 20).
+- Causa: las dos fuentes traen mal esos clubes.
+- Arreglo: se calculan con la fórmula del modo carrera (media, edad, posición y un factor por club ajustado con FIFA Index).
+- Sin plantilla guardada (`squad.json`), la plantilla se lee de la base, así que muestra los sueldos nuevos.
+- Sin cambios en FIFA 15, 16, 21 y 22.
+
+Archivos: `wage_fixes.py` (nuevo), `dataset_extra.py` (`enrich_base`), `data.py` (`load_players_frame`) y el test `test_wage_fixes` (nuevo).
+
+## Retos del club (24 de diciembre de 2026)
+
+Los tienen los 1.016 clubes de FIFA 15 a 22, de 46 países. Las partidas antiguas siguen igual: nada está activo hasta que lo enciendes.
+
+- **Reglas** tiene la pestaña «Retos del club», con el deber del club y sus hazañas.
+- **El deber** sale del estatus del club y de la división en la que juega. Ejemplo: el Zaragoza de FIFA 17 está en Segunda y es un «Histórico caído», así que su deber es «Ascender a Primera».
+- Si activas el deber, sustituye al objetivo de liga de la junta: cumplirlo suma Junta +4 y fallarlo resta Junta −4. Nunca es más fácil que lo que ya pide la junta. Ejemplo: al Ural se le mantiene «Terminar en la mitad alta».
+- El deber cambia con tu partida: tras ascender toca salvarse y, con buenos puestos, pide más.
+- **Temporadas épicas** son hazañas reales anteriores a tu versión, por liga, copa, Europa, ascenso y dobletes. **Lo que pasó después** son las posteriores. **Hacer historia** es lo que el club nunca ha logrado; al conseguirlo puede aparecer el siguiente escalón.
+- Las hazañas se comprueban con la clasificación y las copas que apuntas en el cierre. Cuentan desde que las activas y dan los puntos al pasar de temporada, una sola vez: Junta +3 y Afición +3, o +5 y +5 en «Hacer historia». No lograrlas no resta.
+- Lo que ya habías logrado sale como hecho y sin puntos. Ejemplo: la Copa de Rusia de 2017/18 en el Ural.
+- Al cerrar la temporada, la app pregunta en qué división jugarás. No lo pregunta si tu deber es ganar la liga o quedar entre los 4 primeros, ni si ya apuntaste un puesto lejos del descenso.
+- Límite: tras un ascenso o un descenso cambian el deber y las hazañas, pero la liga, los rivales y el mercado siguen siendo los de tu versión.
+- Los datos llegan hasta 2024/25 y cada club enlaza sus fuentes en «De dónde salen los datos». La IA no añade nada.
+
+Archivos: `club_challenges.py`, `data/club_history.json`, `views/club-challenges.js`, `club-challenges.css` y el test `test_club_challenges` (nuevos); `data.py` (`club_realism`), `inbox.py` (`_cup_board_marks`), `season_close.py`, `main.py`, `api.js`, `ui/season-close.js`, `ui/feature-finder.js`, `views/realism.js`, `views/squad-editor.js` y `README.md`. La partida guarda sus retos en `club_challenges.json`.
+
+API: `GET` y `POST /api/club-challenges` (`duty`, o `feat` y `active`). `GET /api/season-close` puede traer una pregunta `division` con `options`, y su respuesta admite `up`, `stay` y `down`. `POST /api/squad-editor` con `advance` devuelve `clubFeats`.
+
+## Retos del club para todos los clubes (24 de diciembre de 2026)
+
+«Retos del club» pasa de 64 clubes a los 1.016 de FIFA 15 a 22. Las partidas antiguas siguen igual y los retos de los 64 primeros no cambian, salvo dos detalles: un filial que baja ya no tiene como deber ascender, porque la app no le deja apuntar un ascenso, y su explicación es otra.
+
+- **Cada país habla su idioma**: divisiones, copa y competición continental propias. Ejemplo: a Boca se le pide la Libertadores y al Al Hilal la Liga de Campeones de Asia. El Ural sigue con la Liga Premier y la Copa de Rusia.
+- **Inglaterra y Alemania** llegan hasta la League Two y la 3. Liga. Un club que ya empieza en tercera o cuarta no tiene siempre como deber ascender: depende de dónde ha jugado antes. Ejemplo: el Sunderland de FIFA 19 debe «Ascender a la Championship» y el Fleetwood, «Evitar el descenso en la League One».
+- **Ligas sin descenso** (Estados Unidos, México, Australia e India): no se pregunta la división en el cierre ni se pide la permanencia.
+- **Ligas desaparecidas**: los títulos soviéticos y de Alemania Oriental cuentan para el estatus. Ejemplo: el Dynamo Dresden en 3. Liga es un «Histórico caído».
+- **Para cualquier club**: grupo nuevo con retos generales (Junta +3 y Afición +3). Completa la lista de los clubes con poca historia o sin datos fiables, como los de la India. No se inventa ninguna hazaña.
+- **Qué se da por seguro**: los puestos se calculan con los resultados de cada temporada. Cuando son aproximados (segunda fase, empates a puntos, sanciones, dos torneos al año) solo sirven para medir el nivel reciente y se dice «en torno al puesto». Si algo no sale en las fuentes, pone «no consta».
+- **Nombres**: se reconocen todos los que usa la app en cada edición. Ejemplo: «Milan» y «AC Milan» son el mismo club.
+- **Clubes sin liga en FIFA 20** («Rest of World», como el Spartak o el Olympiacos): el cierre ya ofrece la copa y las competiciones de su país en vez de una copa genérica.
+
+Archivos: `data/club_history.json`, `club_challenges.py`, `competitions.py` (`catalog` y `for_club`), `views/club-challenges.js` y los tests `test_club_challenges` y `test_competitions`.
+
+API: sin cambios. `GET /api/club-challenges` puede traer el grupo `general` y la categoría `Continental`.
+
+## Ficha completa en el Archivo de clubes (25 de diciembre de 2026)
+
+En el **Archivo de clubes**, al hacer clic en una versión del juego (o en su botón «Ver ficha completa») se abre un pop-up con todo lo de ese club en esa edición. Las partidas no cambian.
+
+- Une los datos de la tarjeta (medias, jugadores, liga, jóvenes y mayores de 32) con los de **Selección aleatoria**: nacionalidades, jugadores clave, dos promesas con su potencial y dos veteranos. Ejemplo: en el Barcelona de FIFA 17 salen S. Umtiti y Paco Alcácer como promesas.
+- Funciona igual en la pantalla de inicio y en la sección «Archivo de clubes» de la partida.
+- Los títulos de esos bloques en **Selección aleatoria** pasan al español.
+- **Fallo**: el club de la partida abierta salía con la plantilla de esa partida. Ejemplo: el Leganés de FIFA 17 aparecía con 16 jugadores en vez de 25.
+- **Causa**: las dos vistas leían la plantilla editada. Además, los fichajes de la partida desaparecían de sus clubes de origen.
+- **Arreglo**: las dos leen siempre la base original de cada juego. También la tarjeta del archivo en **Resumen**. La partida no se toca.
+
+Archivos: `ui/club-sheet.js` (nuevo), `views/club-archive.js`, `views/setup.js`, `utils/csv.js`, `styles.css` y `data.py` (`squad_highlights`, `club_archive` y `random_club`).
+
+API: `GET /api/clubs/archive` añade `prospects` y `seniors` en cada edición.

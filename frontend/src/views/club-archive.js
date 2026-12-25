@@ -1,4 +1,5 @@
 import { escapeHtml, nationalitiesToShow, positionTags } from "../ui.js";
+import { openClubSheet } from "../ui/club-sheet.js";
 import { formatLoadError } from "../ui/combobox.js";
 import { renderLoadComplete, renderLoadingPanel, startLoadTimer } from "../ui/loading.js";
 import { resolveClubIndex } from "../utils/clubs.js";
@@ -59,7 +60,7 @@ function renderEditionCard(edition, summary, activeEdition, league) {
     .join("");
 
   return `
-    <article class="era-card${activeClass}">
+    <article class="era-card era-card-clickable${activeClass}" data-era-edition="${edition}">
       <div class="era-card-head">
         <div style="display: flex; flex-direction: column; gap: 0.15rem;">
           <strong>FIFA ${edition}</strong>
@@ -84,6 +85,7 @@ function renderEditionCard(edition, summary, activeEdition, league) {
       ${nationalityLine}
       ${ageLine}
       <ul class="era-top-list">${topList}</ul>
+      <button type="button" class="btn btn-ghost btn-sm era-card-open" aria-haspopup="dialog" aria-label="Ver ficha completa de FIFA ${edition}">Ver ficha completa</button>
     </article>
   `;
 }
@@ -147,6 +149,17 @@ export function bindClubArchive({ config, career, scope, params = {} }) {
     step: "Empezando…",
   });
 
+  // Clic en una versión del juego: ficha completa del club en esa edición.
+  let shown = { club: "", editions: [] };
+  timeline.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-era-edition]");
+    if (!card || window.getSelection()?.toString()) return; // seleccionar texto no abre la ficha
+    const entry = shown.editions.find(({ edition }) => String(edition) === card.dataset.eraEdition);
+    if (!entry) return;
+    card.querySelector(".era-card-open")?.focus({ preventScroll: true }); // al cerrar, el foco vuelve aquí
+    openClubSheet(shown.club, entry);
+  });
+
   let clubPicker = null;
   let pickerReady = false;
 
@@ -198,6 +211,7 @@ export function bindClubArchive({ config, career, scope, params = {} }) {
       statusRoot.innerHTML = renderLoadComplete(`Evolución de ${clubName} lista`, {
         detail: `Aparece en ${present} de ${config.editions.length} ediciones.`,
       });
+      shown = { club: clubName, editions: editionData };
       timeline.innerHTML = renderTimeline(editionData, initialEdition ?? career.edition);
     } catch (error) {
       if (!scope.isActive()) return;

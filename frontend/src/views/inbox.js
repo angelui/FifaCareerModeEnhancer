@@ -48,12 +48,19 @@ function effectChip(effect) {
   return `<span class="ib-fx ib-fx-${escapeHtml(tone)}"${title}>${escapeHtml(effect.label)}${nominal}</span>`;
 }
 
+/** Aviso de compromisos que no se pueden cumplir a la vez (los calcula el backend). */
+function clashNote(texts, action = "") {
+  if (!texts?.length) return "";
+  return `<span class="ib-clash"><strong>Choca con ${texts.map((t) => `«${escapeHtml(t)}»`).join(" y ")}.</strong> No podrás cumplir todo.${action}</span>`;
+}
+
 function renderOption(msg, opt) {
   const details = (opt.effects ?? []).filter((e) => e.detail && (e.t === "promise" || e.t === "objective"));
   return `<button type="button" class="ib-option" data-answer="${escapeHtml(msg.id)}" data-option="${escapeHtml(opt.id)}">
       <span class="ib-option-label">${escapeHtml(opt.label)}</span>
       <span class="ib-fx-row">${(opt.effects ?? []).map(effectChip).join("") || `<span class="ib-fx ib-fx-muted">Sin efecto</span>`}</span>
       ${details.map((e) => `<span class="ib-fx-detail">${escapeHtml(e.detail)}</span>`).join("")}
+      ${clashNote(opt.clashes)}
     </button>`;
 }
 
@@ -120,9 +127,11 @@ function closureText(c) {
 function renderSide(view) {
   const open = view.promises.filter((p) => p.status === "open");
   const closed = view.promises.filter((p) => p.status !== "open").slice(0, 12);
+  const clashing = open.filter((p) => p.clashes?.length).length;
   const promiseRow = (p) => `<li>${statusPill(p.status, PROMISE_STATUS)}<div><strong>${escapeHtml(p.text)}</strong>${p.kind === "word" ? ` <span class="ib-word-tag" title="No se puede comprobar con los datos: al vencer te preguntarán si la cumpliste (o se cierra sola si apuntas el suceso)">De palabra</span>` : ""}
       <span class="muted small">${p.status === "open" ? `${p.pendingUntil ? `${escapeHtml(p.pendingUntil)} · ` : ""}Se revisa en el ${escapeHtml(p.dueLabel ?? closureText(p.due))}` : escapeHtml(p.note ?? "")}</span>
       ${p.status === "open" && p.nearDue ? `<span class="ib-fx ib-fx-down">${escapeHtml(p.nearText || "Vence en el próximo mercado")}</span>` : ""}
+      ${p.status === "open" ? clashNote(p.clashes, ` <button type="button" class="link-btn" data-cancel-promise="${escapeHtml(p.id)}">Cancelar esta sin castigo</button>`) : ""}
       ${p.status === "open" && (p.onKept?.length || p.onBroken?.length) ? `<span class="ib-fx-row">${(p.onKept ?? []).map((e) => `<span class="ib-fx ib-fx-up">Si cumples: ${escapeHtml(e.label)}</span>`).join("")}${(p.onBroken ?? []).map((e) => `<span class="ib-fx ib-fx-down">Si no: ${escapeHtml(e.label)}</span>`).join("")}</span>` : ""}
       ${(p.applied ?? []).length ? `<span class="muted small">${escapeHtml(p.applied.join(" · "))}</span>` : ""}</div>
       ${["open", "asking", "unknown"].includes(p.status) ? `<span class="ib-close-row" role="group" aria-label="Cerrar la promesa">
@@ -138,7 +147,7 @@ function renderSide(view) {
   const checks = view.boardChecks.slice(0, 8);
   return `
     <section class="card ib-side-card">
-      <header class="card-head"><h2>Promesas</h2><span class="muted small">${open.length} abiertas</span></header>
+      <header class="card-head"><h2>Promesas</h2><span class="muted small">${open.length} abiertas${clashing ? ` · ${clashing} ${clashing === 1 ? "choca" : "chocan"}` : ""}</span></header>
       ${open.length ? `<ul class="ib-list">${open.map(promiseRow).join("")}</ul>` : `<p class="muted small">Ninguna promesa abierta. Las abren tus respuestas y algunos sucesos.</p>`}
       ${closed.length ? `<details class="ib-details"><summary>Resueltas (${closed.length})</summary><ul class="ib-list">${closed.map(promiseRow).join("")}</ul></details>` : ""}
     </section>

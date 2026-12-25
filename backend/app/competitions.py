@@ -318,9 +318,11 @@ def _public(c: dict, year: int) -> dict:
     return {"id": c["id"], "name": c["name"](int(year)), "rounds": list(c["rounds"]), "kind": c["kind"]}
 
 
-def catalog(league_name: str | None, year: int) -> dict:
+def catalog(league_name: str | None, year: int, country_of_club: str | None = None) -> dict:
     """Competiciones de un club según su liga (dataset) y el año de inicio de temporada."""
     code, namer = find_country(league_name)
+    if not code and country_of_club in COUNTRIES:
+        code, namer = country_of_club, next(iter(COUNTRIES[country_of_club]["leagues"].values()))
     country = COUNTRIES.get(code or "") or {}
     cups = [c for c in country.get("cups") or [] if c["since"] <= year <= c["until"]] or [GENERIC_CUP]
     conts = [c for c in CONTINENTAL.get(country.get("conf") or "uefa", []) if c["since"] <= year <= c["until"]]
@@ -392,7 +394,13 @@ def club_league(edition: int, team: str) -> str | None:
 
 def for_club(edition: int, team: str, year: int) -> dict:
     """Catálogo para un club en la temporada que empieza en `year`."""
-    return catalog(club_league(edition, team), int(year))
+    league = club_league(edition, team)
+    if find_country(league)[0] is None:
+        # «Rest of World»: el dataset no dice la liga, pero el país sale de la historia del club.
+        from . import club_challenges
+
+        return catalog(league, int(year), country_of_club=club_challenges.country_of(team))
+    return catalog(league, int(year))
 
 
 def for_offset(edition: int, team: str, offset: int) -> dict:

@@ -70,7 +70,7 @@ def _labels(effects: list[dict] | None) -> list[str]:
 
 def questions(edition: int, team: str, profile: str) -> dict:
     """Lo que hay que contestar antes de pasar de temporada (en orden de los pop-ups)."""
-    from . import game_context, inbox, overlay, season_goals
+    from . import club_challenges, game_context, inbox, overlay, season_goals
 
     edited = overlay.load(edition, team, profile) or {}
     offset = int(edited.get("seasonOffset") or 0)
@@ -78,6 +78,9 @@ def questions(edition: int, team: str, profile: str) -> dict:
     ctx = game_context.build(edition, team, profile)
     season = ctx["game"]["season"]
     out: list[dict] = []
+    division = club_challenges.division_question(edition, team, profile)  # solo clubes con retos propios
+    if division:
+        out.append(division)
 
     state = inbox.load(edition, team, profile)
     if state:
@@ -146,11 +149,48 @@ def questions(edition: int, team: str, profile: str) -> dict:
 # Respuestas
 # --------------------------------------------------------------------------------------
 
+def _answer_division(edition: int, team: str, profile: str, key: str, move: str) -> dict:
+    """División de la próxima temporada (up | stay | down). Si tu deber activo era ascender, aquí se juzga:
+    marca el objetivo de liga de la junta como cumplido o fallado, con los mismos puntos que los demás."""
+    from . import club_challenges, inbox, overlay
+
+    offset = int((overlay.load(edition, team, profile) or {}).get("seasonOffset") or 0)
+    if key != f"division:{offset}":
+        raise ValueError("Esa pregunta es de otra temporada")
+    season = inbox._season_label(edition, offset)
+    with inbox._LOCK:
+        store = _load(edition, team, profile)
+        block = store.setdefault(str(offset), {"answers": {}})
+        if key in block["answers"]:
+            raise ValueError("Esa pregunta ya está respondida")
+        res = club_challenges.answer_division(edition, team, profile, offset, move)
+        applied: list[str] = []
+        note = f"La próxima temporada el equipo juega en {res['label']}"
+        state = inbox.load(edition, team, profile)
+        if state is not None:
+            if res["judged"]:
+                state["boardChecks"] = [c for c in state["boardChecks"] if not (c["objective"] == res["text"] and c["season"] == season)]
+                state["boardChecks"].insert(0, {"objective": res["text"], "category": "Éxito nacional", "status": "done" if res["met"] else "failed",
+                                                "event": "closing", "source": "closing", "season": season,
+                                                "note": "Según la división que apuntaste al cerrar la temporada", "at": inbox._now()})
+                applied = [f"Junta {'+' if res['met'] else '-'}{BOARD_POINTS} al cerrar la temporada"]
+                note += f". Deber del club «{res['text']}»: {'cumplido' if res['met'] else 'no cumplido'}"
+            state.setdefault("closingNotes", []).append(note)
+            inbox._history(state, note, season=season, window="end", kind="closure")
+            inbox._store(edition, team, profile, state)
+        block["answers"][key] = {"kind": "division", "text": note, "verdict": move, "verdictLabel": res["label"],
+                                 "applied": applied, "at": datetime.now(timezone.utc).isoformat()}
+        _save(edition, team, profile, store)
+    return {"key": key, "verdict": move, "applied": applied, "note": note}
+
+
 def answer(edition: int, team: str, profile: str, key: str, verdict: str) -> dict:
     """Aplica una respuesta (yes | partial | no) con sus consecuencias. Solo una vez por pregunta."""
     from . import game_context, inbox, overlay, season_goals
     from .saves import list_profiles, save_state, CareerSaveState
 
+    if key.startswith("division:"):
+        return _answer_division(edition, team, profile, key, verdict)
     if verdict not in VERDICTS:
         raise ValueError("Respuesta no válida")
     edited = overlay.load(edition, team, profile) or {}

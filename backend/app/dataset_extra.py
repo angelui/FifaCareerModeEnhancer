@@ -5,6 +5,7 @@ dataset secundario se toma solo lo que la base no tiene:
 
 * la liga y el nivel de liga de cada jugador (`league_name`, `league_level`);
 * valor, sueldo y cláusula reales cuando la base los trae a 0 o vacíos (sobre todo FIFA 15);
+* el sueldo de las ediciones en las que el de la base está mal (FIFA 17, ver `wage_fixes`);
 * las ediciones que la base no cubre (FIFA 21 y 22), convertidas al esquema de la base.
 
 Para que todo el ecosistema (ciudades de `teams_15_20.csv`, partidas guardadas, reglas de
@@ -21,6 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 from .config import DATA_DIR, players_csv_path
+from .wage_fixes import WAGE_FROM_OTHER
 
 OTHER_DIR = DATA_DIR / "other_dataset_15_22"
 
@@ -129,7 +131,10 @@ def league_level(league: str | None) -> int | None:
 
 
 def enrich_base(frame: pd.DataFrame, edition: int) -> pd.DataFrame:
-    """Añade liga/nivel y rellena valor, sueldo y cláusula vacíos desde el dataset secundario."""
+    """Añade liga/nivel y rellena valor, sueldo y cláusula vacíos desde el dataset secundario.
+
+    En las ediciones de `WAGE_FROM_OTHER` el sueldo del secundario manda aunque la base traiga uno.
+    """
     if not has_other(edition) or "sofifa_id" not in frame.columns:
         return frame
     try:
@@ -148,9 +153,11 @@ def enrich_base(frame: pd.DataFrame, edition: int) -> pd.DataFrame:
             continue
         current = pd.to_numeric(frame[col], errors="coerce").astype("float64")
         extra = extra.astype("float64")
-        empty = current.isna() | (current <= 0)
+        replace = current.isna() | (current <= 0)
+        if col == "wage_eur" and int(edition) in WAGE_FROM_OTHER:
+            replace[:] = True
         usable = extra.notna() & (extra > 0)
-        frame[col] = extra.where(empty & usable, current)
+        frame[col] = extra.where(replace & usable, current)
     return frame
 
 

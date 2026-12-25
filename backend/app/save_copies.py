@@ -10,8 +10,11 @@ restaurar solo una parte dejaría datos que no cuadran entre sí. Se guardan fue
 ``info.json`` se escribe al final: una carpeta sin él es una copia a medias y no se ofrece. Antes de
 cargar una copia se guarda sola la partida que había (``kind: "auto"``), para poder deshacerlo.
 
-Solo se conservan las 3 copias más nuevas del usuario y la última automática: al guardar o cargar bien,
-las demás se borran.
+También se guarda sola antes de los pasos sin vuelta atrás del Editor (``kind: "step"``, con ``step`` =
+winter, advance o reset): ver ``before_step``.
+
+Solo se conservan las 3 copias más nuevas del usuario, la última automática de carga y la última de cada
+paso: al guardar, cargar o dar el paso bien, las demás se borran.
 """
 
 from __future__ import annotations
@@ -31,7 +34,12 @@ from .saves import save_dir
 COPIES_ROOT = PROJECT_ROOT / "_backups" / "partidas"
 KEEP_MANUAL, KEEP_AUTO = 3, 1
 LOCK_TIMEOUT_S = 15
-KIND_MANUAL, KIND_AUTO = "manual", "auto"
+KIND_MANUAL, KIND_AUTO, KIND_STEP = "manual", "auto", "step"
+STEP_LABEL = {  # acciones del Editor que no se pueden deshacer
+    "winter": "Antes de abrir el invierno",
+    "advance": "Antes de pasar de temporada",
+    "reset": "Antes de restaurar la plantilla",
+}
 MOVE_LABEL = {  # tipos de movimiento de overlay
     "signing": "Llega", "free_in": "Llega libre", "loan_in": "Llega cedido", "youth": "Sube de la cantera",
     "sale": "Vendido", "loan_out": "Sale cedido", "exit": "Sale", "release": "Rescindido",
@@ -114,32 +122,56 @@ def _all(edition: int, team: str, profile: str) -> list[dict]:
     return sorted(found, key=lambda c: c["id"], reverse=True)
 
 
+def _split(copies: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
+    """Separa las copias (de más nueva a más antigua) en: del usuario, de carga y de pasos del Editor."""
+    auto = [c for c in copies if c.get("kind") == KIND_AUTO]
+    steps = [c for c in copies if c.get("kind") == KIND_STEP]
+    return [c for c in copies if c.get("kind") not in (KIND_AUTO, KIND_STEP)], auto, steps
+
+
+def _latest_steps(steps: list[dict]) -> list[dict]:
+    """La copia más nueva de cada paso."""
+    latest: dict[str, dict] = {}
+    for copy in steps:
+        latest.setdefault(str(copy.get("step")), copy)
+    return list(latest.values())
+
+
 def listing(edition: int, team: str, profile: str) -> dict:
-    """Las 3 copias más nuevas hechas por el usuario y, aparte, la automática de la última carga."""
-    copies = _all(edition, team, profile)
-    manual = [c for c in copies if c.get("kind") != KIND_AUTO]
-    auto = next((c for c in copies if c.get("kind") == KIND_AUTO), None)
+    """Las 3 copias más nuevas hechas por el usuario y, aparte, las automáticas: la de la última carga
+    (``undo``) y la última de cada paso sin vuelta atrás (``steps``)."""
+    manual, auto, steps = _split(_all(edition, team, profile))
     # Las características se leen de la propia copia, no de su ficha: así mejoran también en las antiguas.
     root = _root(edition, team, profile)
-    fresh = [{**c, **describe(root / c["id"] / "partida", edition)} for c in manual[:KEEP_MANUAL] + ([auto] if auto else [])]
-    return {"copies": fresh[:-1] if auto else fresh, "undo": fresh[-1] if auto else None}
+
+    def fresh(copy: dict) -> dict:
+        return {**copy, **describe(root / copy["id"] / "partida", edition)}
+
+    return {
+        "copies": [fresh(c) for c in manual[:KEEP_MANUAL]],
+        "undo": fresh(auto[0]) if auto else None,
+        "steps": [{**fresh(c), "stepLabel": STEP_LABEL.get(str(c.get("step")), "Copia automática")} for c in _latest_steps(steps)],
+    }
 
 
 def _prune(edition: int, team: str, profile: str) -> None:
-    """Borra las copias que sobran. Se llama solo después de guardar o cargar bien."""
-    copies = _all(edition, team, profile)
-    manual = [c for c in copies if c.get("kind") != KIND_AUTO]
-    auto = [c for c in copies if c.get("kind") == KIND_AUTO]
-    for copy in manual[KEEP_MANUAL:] + auto[KEEP_AUTO:]:
-        folder = _root(edition, team, profile) / copy["id"]
-        try:
-            (folder / "info.json").unlink()  # primero la ficha: a medio borrar ya no se ofrece
-        except OSError:
-            continue  # en uso: se borrará la próxima vez
-        shutil.rmtree(folder, ignore_errors=True)
+    """Borra las copias que sobran. Se llama solo después de guardar, cargar o dar un paso bien."""
+    manual, auto, steps = _split(_all(edition, team, profile))
+    keep = {c["id"] for c in _latest_steps(steps)}
+    for copy in manual[KEEP_MANUAL:] + auto[KEEP_AUTO:] + [c for c in steps if c["id"] not in keep]:
+        _remove(edition, team, profile, copy["id"])
 
 
-def _write(edition: int, team: str, profile: str, kind: str) -> dict:
+def _remove(edition: int, team: str, profile: str, copy_id: str) -> None:
+    folder = _root(edition, team, profile) / copy_id
+    try:
+        (folder / "info.json").unlink()  # primero la ficha: a medio borrar ya no se ofrece
+    except OSError:
+        return  # en uso: se borrará la próxima vez
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def _write(edition: int, team: str, profile: str, kind: str, **extra) -> dict:
     source = save_dir(edition, team, profile)
     files = _files(source)
     if not files:
@@ -158,7 +190,7 @@ def _write(edition: int, team: str, profile: str, kind: str) -> dict:
     if not _same(source, data):
         shutil.rmtree(target, ignore_errors=True)
         raise ValueError("La partida cambió mientras se guardaba. Vuelve a intentarlo.")
-    info = {"createdAt": now.isoformat(), "kind": kind, **describe(data, edition)}
+    info = {"createdAt": now.isoformat(), "kind": kind, **extra, **describe(data, edition)}
     (target / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     return {**info, "id": target.name}
 
@@ -166,12 +198,36 @@ def _write(edition: int, team: str, profile: str, kind: str) -> dict:
 def save(edition: int, team: str, profile: str) -> dict:
     """Guarda la partida. Si no ha cambiado desde la última copia no crea otra igual."""
     with _quiet():
-        latest = next((c for c in _all(edition, team, profile) if c.get("kind") != KIND_AUTO), None)
+        latest = next(iter(_split(_all(edition, team, profile))[0]), None)
         if latest and _same(save_dir(edition, team, profile), _root(edition, team, profile) / latest["id"] / "partida"):
             return {"copy": latest, "unchanged": True}
         copy = _write(edition, team, profile, KIND_MANUAL)
         _prune(edition, team, profile)
         return {"copy": copy, "unchanged": False}
+
+
+def before_step(edition: int, team: str, profile: str, step: str) -> dict | None:
+    """Copia la partida antes de un paso sin vuelta atrás. None si la partida aún no tiene archivos.
+
+    No borra la copia anterior del mismo paso: eso lo hace ``step_done`` cuando el paso sale bien. Si el
+    paso se rechaza, ``step_failed`` quita esta copia y la anterior sigue ahí."""
+    if not _files(save_dir(edition, team, profile)):
+        return None
+    try:
+        with _quiet():
+            return _write(edition, team, profile, KIND_STEP, step=step)
+    except (OSError, ValueError) as error:
+        detail = str(error) if isinstance(error, ValueError) else "Comprueba que queda espacio en el disco."
+        raise ValueError(f"No se pudo hacer la copia de seguridad previa, así que no se ha cambiado nada. {detail}") from error
+
+
+def step_done(edition: int, team: str, profile: str) -> None:
+    _prune(edition, team, profile)
+
+
+def step_failed(edition: int, team: str, profile: str, copy: dict | None) -> None:
+    if copy:
+        _remove(edition, team, profile, copy["id"])
 
 
 def _replace(source: Path, target: Path) -> None:

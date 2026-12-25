@@ -13,6 +13,109 @@
  },
  "messages": [
   {
+   "id": "msg-2bd617b530",
+   "key": "moves:minor:3:summer:1",
+   "kind": "move_minor",
+   "sender": "press",
+   "senderLabel": "Prensa",
+   "subject": "Cierre de operaciones menores (verano)",
+   "body": "Míster, repasamos el mercado de verano: venta de Gabriel (81 de media, 10,6 M€). ¿Era lo que buscaba?",
+   "templateBody": "Míster, repasamos el mercado de verano: venta de Gabriel (81 de media, 10,6 M€). ¿Era lo que buscaba?",
+   "facts": [
+    "Quién pregunta: El enviado de una web de información del club.",
+    "Movimiento: venta de Gabriel (81 de media, 10,6 M€)."
+   ],
+   "options": [
+    {
+     "id": "equilibrio",
+     "label": "Son ajustes para equilibrar la plantilla. Era lo que necesitábamos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 2,
+       "label": "Junta +2",
+       "tone": "up"
+      }
+     ],
+     "stance": "plantilla equilibrada, con calma",
+     "profile": "calm"
+    },
+    {
+     "id": "apuestas",
+     "label": "Son apuestas: jugadores con hambre que pueden darnos mucho.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": 1,
+       "label": "Afición +1",
+       "tone": "up"
+      },
+      {
+       "t": "meter",
+       "m": "dressing",
+       "d": 1,
+       "label": "Vestuario +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "apostar por jugadores con hambre"
+    },
+    {
+     "id": "cerrado",
+     "label": "No espero más operaciones. Ahora toca trabajar con lo que tenemos.",
+     "effects": [
+      {
+       "t": "meter",
+       "m": "fans",
+       "d": -3,
+       "label": "Afición -3",
+       "tone": "down"
+      },
+      {
+       "t": "meter",
+       "m": "board",
+       "d": 1,
+       "label": "Junta +1",
+       "tone": "up"
+      }
+     ],
+     "stance": "dar por cerrado el mercado"
+    }
+   ],
+   "season": "2019/20",
+   "seasonOffset": 3,
+   "window": "summer",
+   "windowLabel": "verano",
+   "createdAt": "2026-12-25T10:27:13.180680+00:00",
+   "status": "pending",
+   "answer": null,
+   "text": {
+    "source": "template",
+    "ai": "off"
+   },
+   "mids": [
+    "fb1883bb23dd"
+   ],
+   "moveLines": [
+    "venta de Gabriel (81 de media, 10,6 M€)"
+   ],
+   "voice": "move.minor.press",
+   "voiceData": {
+    "list_txt": "venta de Gabriel (81 de media, 10,6 M€)",
+    "count": 1,
+    "window": "verano",
+    "count_txt": "un movimiento"
+   },
+   "speaker": "El enviado de una web de información del club",
+   "qTemplate": "Míster, repasamos el mercado de {window}: {list_txt}. ¿Era lo que buscaba?",
+   "moveKeys": {
+    "fb1883bb23dd": "move:sale:208141:3:summer"
+   },
+   "balanced": true
+  },
+  {
    "id": "msg-792cbb5e21",
    "key": "rivals:season:3",
    "kind": "rivals_pick",
@@ -4906,14 +5009,18 @@
   "closure:1:end",
   "closure:2:winter",
   "closure:2:end",
-  "rivals:season:3"
+  "rivals:season:3",
+  "move:sale:208141:3:summer",
+  "moves:minor:3:summer:1"
  ],
- "seenMids": [],
+ "seenMids": [
+  "fb1883bb23dd"
+ ],
  "snapshot": {
   "190156": {
    "name": "Rubén Pérez",
    "overall": 75,
-   "role": "Rotación",
+   "role": "Importante",
    "value": 3170000,
    "age": 30,
    "potential": 75,
@@ -5003,7 +5110,7 @@
   "212060": {
    "name": "Luciano",
    "overall": 79,
-   "role": "Importante",
+   "role": "Crucial",
    "value": 5836000,
    "age": 26,
    "potential": 81,
@@ -5113,7 +5220,7 @@
   "236392": {
    "name": "Chiki",
    "overall": 67,
-   "role": "Suplente",
+   "role": "Rotación",
    "value": 619000,
    "age": 22,
    "potential": 68,
@@ -5194,7 +5301,7 @@
     "cantera"
    ],
    "atRisk": [],
-   "at": "2026-12-17T01:34:05.086979+00:00"
+   "at": "2026-12-25T10:27:13.192512+00:00"
   }
  },
  "budgetRef": 11085540,
@@ -5479,7 +5586,7 @@
    "delivered": "2026-12-14T15:58:33.459137+00:00"
   }
  ],
- "updatedAt": "2026-12-17T01:34:05.087856+00:00",
+ "updatedAt": "2026-12-25T10:27:13.193585+00:00",
  "rivals": {
   "clubs": [
    "Getafe CF"
@@ -5545,5 +5652,38 @@
    "s": "near",
    "n": 0
   }
+ },
+ "voiceUse": {
+  "speaker.press": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "move.minor.press.q": [
+   0,
+   1,
+   0
+  ],
+  "move.minor.press.a.equilibrio": [
+   1,
+   0,
+   0
+  ],
+  "move.minor.press.a.apuestas": [
+   1,
+   0,
+   0
+  ],
+  "move.minor.press.a.cerrado": [
+   0,
+   1,
+   0
+  ],
+  "move.minor.press.qt": [
+   1,
+   0,
+   0
+  ]
  }
 }

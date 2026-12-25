@@ -808,6 +808,35 @@ h1 {
   background: rgba(124, 227, 168, 0.05);
 }
 
+.era-card-clickable {
+  cursor: pointer;
+}
+
+.era-card-clickable:hover {
+  border-color: var(--line-strong);
+}
+
+.era-card-open {
+  margin-top: 1rem;
+}
+
+.app-dialog.club-sheet {
+  width: min(100%, 46rem);
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+}
+
+.club-sheet-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(7rem, 30%), 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.club-row-fixed {
+  white-space: nowrap;
+}
+
 .era-card-empty {
   opacity: 0.72;
 }

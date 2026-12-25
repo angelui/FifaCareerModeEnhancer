@@ -10,10 +10,21 @@ import { escapeHtml } from "../ui.js";
  */
 
 const esc = (v) => escapeHtml(v ?? "");
-const KIND_ICON = { promise: "🤝", rule: "📜", board: "🏛️", inbox_objective: "📬", own: "🎯" };
+const KIND_ICON = { division: "↕️", promise: "🤝", rule: "📜", board: "🏛️", inbox_objective: "📬", own: "🎯" };
 
 function effects(list, tone) {
   return list?.length ? `<span class="sc-eff sc-${tone}">${list.map(esc).join(", ")}</span>` : `<span class="sc-eff muted">sin efecto</span>`;
+}
+
+/** Respuestas propias de la pregunta (p. ej. la división) o, si no trae, Sí / A medias / No. */
+function options(q) {
+  if (q.options?.length) {
+    return q.options.map((o) => `<li><button type="button" class="btn btn-ghost" data-sc="${esc(o.value)}">${esc(o.label)}</button> ${o.effects?.length ? effects(o.effects, o.value === "up" ? "up" : "down") : ""}</li>`).join("");
+  }
+  return `
+        <li><button type="button" class="btn btn-primary" data-sc="yes">Sí, lo cumplí</button> ${effects(q.ifYes, "up")}</li>
+        ${q.partial ? `<li><button type="button" class="btn btn-ghost" data-sc="partial">A medias</button> ${effects(q.ifPartial, "mid")}</li>` : ""}
+        <li><button type="button" class="btn btn-ghost" data-sc="no">No</button> ${effects(q.ifNo, "down")}</li>`;
 }
 
 function card(q, index, total) {
@@ -25,11 +36,7 @@ function card(q, index, total) {
     <div class="app-dialog-body">
       <p class="sc-text">${esc(q.text)}</p>
       ${q.context ? `<p class="muted small">${esc(q.context)}</p>` : ""}
-      <ul class="sc-options">
-        <li><button type="button" class="btn btn-primary" data-sc="yes">Sí, lo cumplí</button> ${effects(q.ifYes, "up")}</li>
-        ${q.partial ? `<li><button type="button" class="btn btn-ghost" data-sc="partial">A medias</button> ${effects(q.ifPartial, "mid")}</li>` : ""}
-        <li><button type="button" class="btn btn-ghost" data-sc="no">No</button> ${effects(q.ifNo, "down")}</li>
-      </ul>
+      <ul class="sc-options">${options(q)}</ul>
       <p class="small" id="sc-status" aria-live="polite"></p>
       <div class="sc-progress" aria-hidden="true"><span style="width:${Math.round(((index) / total) * 100)}%"></span></div>
       <div class="app-dialog-actions"><button type="button" class="btn btn-ghost" data-sc-cancel>Ahora no (no pasar de temporada)</button></div>

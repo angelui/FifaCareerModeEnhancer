@@ -1,0 +1,18 @@
+/* Pestaña «Retos del club» (Reglas). Reutiliza .card, .rule-card, .rule-switch y .story-chip. */
+[data-club-challenges] { display: grid; gap: 1.1rem; min-width: 0; }
+[data-club-challenges] .rule-group { display: grid; gap: 0.6rem; }
+[data-club-challenges] .rule-group > p, [data-club-challenges] .rule-group-title { margin: 0; }
+.cc-duty { border-left: 3px solid var(--line-strong); }
+.cc-duty.is-on { border-left-color: var(--club); }
+.cc-duty p { margin: 0.45rem 0 0; }
+.cc-goal { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+.cc-how { margin: 0; }
+.cc-feat p { margin: 0; }
+.cc-feat h3 { margin: 0.15rem 0 0; }
+.cc-feat .rule-head > div { min-width: 0; }
+.cc-feat.is-on { border-color: var(--club); }
+.cc-when { white-space: normal; }
+.cc-when::before { content: "· "; }
+.cc-sources summary { cursor: pointer; font-weight: 600; }
+.cc-sources a { overflow-wrap: anywhere; }
+.cc-sources ul { display: grid; gap: 0.35rem; margin: 0.5rem 0 0; padding-left: 1.1rem; }

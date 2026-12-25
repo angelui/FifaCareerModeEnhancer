@@ -580,6 +580,9 @@ def _cup_board_marks(edition: int, team: str, profile: str, state: dict, ctx: di
     cp = _checkpoint(edition, team, profile, closure["offset"], closure["moment"])
     if not cp:
         return []
+    from . import club_challenges
+
+    ctx = club_challenges.season_board(ctx, edition, team, profile, closure["offset"])  # el deber de la temporada que se juzga
     season = _season_label(edition, closure["offset"])
     notes = []
 
@@ -729,6 +732,49 @@ def _promise_key(item: dict) -> tuple:
 
 def _open_promise_keys(state: dict) -> set:
     return {_promise_key(p) for p in state.get("promises") or [] if p.get("status") == "open"}
+
+
+# Promesas que piden que el jugador siga en la plantilla y que una salida hace imposibles. Un cedido cuenta
+# como «sigue en el club» para retenerle, pero ni suma minutos ni se le ve la renovación (_check_promise).
+_BROKEN_BY_LEAVING = {"sell": {"minutes", "renew", "keep"}, "loan": {"minutes", "renew"}}
+
+
+def _clash(a: dict, b: dict) -> bool:
+    """¿No se pueden cumplir las dos? Solo si es el mismo jugador y tiene que irse antes de (o en) el cierre
+    en que la otra lo necesita en la plantilla. Al revés (jugar en verano, venderlo en invierno) sí se puede."""
+    if str((a.get("player") or {}).get("id") or "") != str((b.get("player") or {}).get("id") or "-"):
+        return False
+    return any(
+        stay.get("kind") in _BROKEN_BY_LEAVING.get(leave.get("kind"), ()) and _closure_rank(leave["due"]) <= _closure_rank(stay["due"])
+        for leave, stay in ((a, b), (b, a))
+    )
+
+
+def _as_commitment(item: dict) -> dict:
+    """La regla «No puedes vender a X» obliga a lo mismo que prometer retenerle hasta que termine."""
+    return {**item, "kind": "keep", "due": item["until"]} if item.get("kind") == "no_sell" else item
+
+
+def _clashes(item: dict, state: dict) -> list[str]:
+    """Textos de las promesas abiertas y reglas activas que chocan con esta promesa o regla. Solo avisa."""
+    others = [p for p in state.get("promises") or [] if p.get("status") == "open"]
+    others += [r for r in state.get("rules") or [] if r.get("status") == "active" and r.get("kind") == "no_sell"]
+    mine = _as_commitment(item)
+    return [o["text"] for o in others if o.get("id") != item.get("id") and _clash(mine, _as_commitment(o))]
+
+
+def _with_clashes(msg: dict, state: dict) -> dict:
+    """Para la vista: cada respuesta pendiente dice con qué compromisos abiertos chocaría lo que promete."""
+    if msg.get("status") != "pending":
+        return msg
+    options = []
+    for opt in msg.get("options") or []:
+        found: list[str] = []
+        for e in opt.get("effects") or []:
+            if e.get("t") == "promise" or (e.get("t") == "rule" and e.get("kind") == "no_sell"):
+                found += [text for text in _clashes(e, state) if text not in found]
+        options.append({**opt, "clashes": found} if found else opt)
+    return {**msg, "options": options}
 
 
 def _drop_active_promises(msg: dict, state: dict) -> dict:
@@ -4448,6 +4494,7 @@ def view(edition: int, team: str, profile: str, state: dict | None = None) -> di
     for item in state["promises"] + state["objectives"]:
         if item.get("due"):
             item["dueLabel"] = _closure_label(edition, item["due"])
+    clashes = {p["id"]: _clashes(p, state) for p in state["promises"] if p.get("status") == "open"}
     for item in state["promises"]:
         if item.get("due") and item.get("kind") in ("sell", "loan"):
             # Las promesas de venta y cesión siguen pendientes entre ventanas: solo se muestra hasta cuándo.
@@ -4458,12 +4505,15 @@ def view(edition: int, team: str, profile: str, state: dict | None = None) -> di
         "nextClosure": {**next_closure(offset, window), "label": _closure_label(edition, next_closure(offset, window))},
         "meters": [{"key": k, "label": v, "value": int(state["meters"].get(k, 50))} for k, v in METERS.items()],
         "messages": [
-            _with_real_effects(_drop_active_promises(copy.deepcopy(m), state) if m.get("status") == "pending" else m, state["meters"])
+            _with_clashes(
+                _with_real_effects(_drop_active_promises(copy.deepcopy(m), state) if m.get("status") == "pending" else m, state["meters"]),
+                state,
+            )
             for m in state["messages"]
         ],
         "pending": _pending_count(state),
         "events": state["events"][:60],
-        "promises": state["promises"][:80],
+        "promises": [{**p, "clashes": clashes[p["id"]]} if clashes.get(p["id"]) else p for p in state["promises"][:80]],
         "rules": state["rules"][:40],
         "objectives": state["objectives"][:40],
         "boardChecks": state["boardChecks"][:20],

@@ -629,6 +629,19 @@ let infoHost = null;
 let infoHostScopeId = null;
 let lastSquadHtml = "";
 
+// Cambios de la tabla sin guardar, por partida: id del jugador -> { campo: { from, to } }. Viven fuera de la
+// vista para que no se pierdan al repintar (guardar otra fila, vender…) ni al ir a otra sección y volver.
+const unsavedByCareer = new Map();
+
+function unsavedFor(career) {
+  const key = `${career.edition}|${career.team}|${career.profileId ?? "default"}`;
+  if (!unsavedByCareer.has(key)) unsavedByCareer.set(key, new Map());
+  return unsavedByCareer.get(key);
+}
+
+const changesOf = (fields) => Object.fromEntries(Object.entries(fields).map(([key, { to }]) => [key, to]));
+const playersText = (n) => `${n} ${n === 1 ? "jugador" : "jugadores"}`;
+
 function tabBar() {
   return `<nav class="subtabs ed-tabs" role="tablist">${EDITOR_TABS.map(
     (t) => `<button type="button" role="tab" class="subtab${t.id === activeEditorTab ? " active" : ""}" data-ed-tab="${t.id}" aria-current="${t.id === activeEditorTab ? "page" : "false"}">${escapeHtml(t.label)}</button>`,
@@ -701,6 +714,11 @@ function paint(root, view, flash = "") {
           <thead><tr>${SORT_COLUMNS.map((c) => `<th><button type="button" class="sort-btn" data-sort="${c.key}" title="Clic: descendente · otro clic: ascendente · otro clic: orden original">${escapeHtml(c.label)} <span class="sort-dir sort-dir-muted">↕</span></button></th>`).join("")}<th></th></tr></thead>
           <tbody>${renderPlayerRows(view)}</tbody>
         </table>
+      </div>
+      <div class="ed-savebar">
+        <span id="ed-unsaved" role="status"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="ed-discard-all">Descartar</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ed-save-all">Guardar todo</button>
       </div>
     </section>
     </div>`;
@@ -875,6 +893,7 @@ export function bindSquadEditor({ career, scope }) {
 
   let view = null;
   let busy = false;
+  const unsaved = unsavedFor(career);
   // Orden de la tabla: null = orden original; se mantiene al guardar cambios.
   let sortKey = null;
   let sortDir = "desc";
@@ -939,12 +958,77 @@ export function bindSquadEditor({ career, scope }) {
     paintSortIndicators(root, ".ed-table [data-sort]", { key: sortKey, dir: sortDir });
   };
 
+  const originalValue = (id, field) => String((view.players ?? []).find((p) => String(p.id) === id)?.[field] ?? "");
+
+  const showUnsaved = () => {
+    const count = unsaved.size;
+    root.querySelectorAll("[data-player-row]").forEach((row) => {
+      const dirty = unsaved.has(row.getAttribute("data-player-row"));
+      row.classList.toggle("row-dirty", dirty);
+      row.querySelector("[data-save]").disabled = !dirty;
+    });
+    const label = document.getElementById("ed-unsaved");
+    if (label) label.textContent = count ? `${playersText(count)} con cambios sin guardar` : "Todo guardado";
+    label?.parentElement.classList.toggle("has-changes", count > 0);
+    for (const id of ["ed-save-all", "ed-discard-all"]) {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = !count;
+    }
+  };
+
+  const noteChange = (id, field, value) => {
+    const fields = { ...unsaved.get(id) };
+    const from = originalValue(id, field);
+    if (value === from) delete fields[field];
+    else fields[field] = { from, to: value };
+    if (Object.keys(fields).length) unsaved.set(id, fields);
+    else unsaved.delete(id);
+    showUnsaved();
+  };
+
+  // Tras guardar, deja de estar pendiente lo enviado (no lo que se haya tecleado mientras tanto).
+  const settleUnsaved = (action, extra) => {
+    if (action === "reset") unsaved.clear();
+    const sent = action === "update" ? { [extra.playerId]: extra.changes } : action === "update_many" ? extra.updates : {};
+    for (const [id, changes] of Object.entries(sent)) {
+      const fields = Object.fromEntries(Object.entries(unsaved.get(id) ?? {}).filter(([key, edit]) => changes[key] !== edit.to));
+      // Lo tecleado durante el guardado parte ya del valor recién guardado.
+      for (const [key, edit] of Object.entries(fields)) if (key in changes) fields[key] = { ...edit, from: changes[key] };
+      if (Object.keys(fields).length) unsaved.set(id, fields);
+      else unsaved.delete(id);
+    }
+  };
+
+  // Vuelve a poner en la tabla recién pintada lo que estaba sin guardar. Si el dato de debajo ha cambiado
+  // por otra vía (o el jugador ya no está), esa edición se descarta: ya no parte de lo que se veía.
+  const restoreUnsaved = () => {
+    const rows = new Map([...root.querySelectorAll("[data-player-row]")].map((row) => [row.getAttribute("data-player-row"), row]));
+    for (const [id, fields] of [...unsaved]) {
+      unsaved.delete(id);
+      for (const [field, { from, to }] of Object.entries(fields)) {
+        const input = rows.get(id)?.querySelector(`[data-field="${field}"]`);
+        if (!input || originalValue(id, field) !== from) continue;
+        input.value = to;
+        input.dispatchEvent(new Event("input", { bubbles: true })); // color de la media, importes y masa salarial
+      }
+    }
+    showUnsaved();
+  };
+
+  /** Con cambios a medias no se cambia de ventana ni de temporada: cambiarían los valores de debajo. */
+  const blockedByUnsaved = () => {
+    if (!unsaved.size) return false;
+    toast(`Tienes ${playersText(unsaved.size)} con cambios sin guardar. Guárdalos o descártalos antes en la pestaña «Plantilla».`, "warn");
+    return true;
+  };
+
   const run = async (action, extra, flashFn) => {
     if (busy) return;
     busy = true;
     root.classList.add("is-busy");
     try {
       const result = await postSquadEditor(career, action, extra);
+      settleUnsaved(action, extra);
       if (!scope.isActive()) return;
       view = result.view;
       view.cpPreset = checkpointPreset(view, career);
@@ -952,6 +1036,7 @@ export function bindSquadEditor({ career, scope }) {
       const message = flashFn ? flashFn(result) : "";
       if (message) toast(message, "ok");
       if (result.warning) toast(escapeHtml(result.warning), "info");
+      if (result.stepCopy) toast("Antes se ha guardado una copia. Si quieres volver atrás, está en «Cargar partida».", "info");
       bind();
       applySort();
       if (action === "advance") {
@@ -1038,8 +1123,7 @@ export function bindSquadEditor({ career, scope }) {
       const saveBtn = row.querySelector("[data-save]");
       row.querySelectorAll("[data-field]").forEach((input) => {
         input.addEventListener("input", () => {
-          saveBtn.disabled = false;
-          row.classList.add("row-dirty");
+          noteChange(id, input.getAttribute("data-field"), input.value);
           if (input.getAttribute("data-field") === "wage") {
             const box = document.getElementById("ed-wagebill");
             if (box) box.innerHTML = wageBillHtml(view, liveWageTotal(root, view));
@@ -1054,12 +1138,7 @@ export function bindSquadEditor({ career, scope }) {
         });
       });
       saveBtn.addEventListener("click", () => {
-        const changes = {};
-        row.querySelectorAll("[data-field]").forEach((input) => {
-          const original = (view.players ?? []).find((p) => String(p.id) === id) ?? {};
-          const key = input.getAttribute("data-field");
-          if (String(original[key] ?? "") !== String(input.value)) changes[key] = input.value;
-        });
+        const changes = changesOf(unsaved.get(id) ?? {});
         const name = row.querySelector(".ed-name strong")?.textContent ?? "";
         run("update", { playerId: id, changes }, () => `${escapeHtml(name)} actualizado.`);
       });
@@ -1097,6 +1176,28 @@ export function bindSquadEditor({ career, scope }) {
           run("remove", { playerId: id, kind, fee, extraSlot, adjustBudget }, () => `${escapeHtml(player.name ?? "")}: ${label}${fee ? ` por ${formatMoney(fee)}${adjustBudget ? " (sumado al presupuesto)" : ""}` : ""}${extraSlot ? ". Tienes un fichaje más para reemplazarlo" : ""}.`);
         });
       });
+    });
+
+    document.getElementById("ed-save-all")?.addEventListener("click", () => {
+      const updates = Object.fromEntries([...unsaved].map(([id, fields]) => [id, changesOf(fields)]));
+      run("update_many", { updates }, () => `Guardados los cambios de ${playersText(Object.keys(updates).length)}.`);
+    });
+    const discardBtn = document.getElementById("ed-discard-all");
+    discardBtn?.addEventListener("click", () => {
+      if (discardBtn.dataset.confirm !== "1") {
+        discardBtn.dataset.confirm = "1";
+        discardBtn.textContent = "Pulsa otra vez para descartar";
+        window.setTimeout(() => {
+          discardBtn.dataset.confirm = "";
+          discardBtn.textContent = "Descartar";
+        }, 4000);
+        return;
+      }
+      unsaved.clear();
+      paint(root, view);
+      bind();
+      applySort();
+      toast("Cambios descartados.", "info");
     });
 
     root.querySelectorAll("[data-slots]").forEach((btn) =>
@@ -1164,6 +1265,7 @@ export function bindSquadEditor({ career, scope }) {
 
     const advanceBtn = document.getElementById("ed-advance");
     advanceBtn?.addEventListener("click", async () => {
+      if (blockedByUnsaved()) return;
       if (advanceBtn.dataset.confirm !== "1") {
         advanceBtn.dataset.confirm = "1";
         advanceBtn.textContent = "Confirmar: pasar de temporada";
@@ -1187,7 +1289,7 @@ export function bindSquadEditor({ career, scope }) {
       run(
         "advance",
         { renewIds, boardMet: board ? board === "yes" : null, checkpoint },
-        (result) => `Nueva temporada: ${escapeHtml(result.summary?.season ?? "")}.${result.checkpoint ? " Cierre de temporada guardado." : ""} Se abre el mercado de verano.`,
+        (result) => `Nueva temporada: ${escapeHtml(result.summary?.season ?? "")}.${result.checkpoint ? " Cierre de temporada guardado." : ""} Se abre el mercado de verano.${result.clubFeats?.length ? ` Retos del club logrados: ${result.clubFeats.map((f) => escapeHtml(f.goal)).join("; ")}.` : ""}`,
       );
     });
 
@@ -1306,6 +1408,7 @@ export function bindSquadEditor({ career, scope }) {
     });
     const winterBtn = document.getElementById("ed-winter");
     winterBtn?.addEventListener("click", () => {
+      if (blockedByUnsaved()) return;
       if (winterBtn.dataset.confirm !== "1") {
         winterBtn.dataset.confirm = "1";
         winterBtn.textContent = "Confirmar: cerrar el verano y abrir el invierno";
@@ -1435,6 +1538,7 @@ export function bindSquadEditor({ career, scope }) {
     search?.addEventListener("keydown", (event) => {
       if (event.key === "Escape") close();
     });
+    restoreUnsaved();
   };
 
   fetchSquadEditor(career.edition, career.team, career.profileId)

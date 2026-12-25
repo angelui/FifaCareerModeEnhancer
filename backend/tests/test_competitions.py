@@ -23,6 +23,9 @@ def test_nombres_por_temporada() -> None:
     # País sin catálogo: copa genérica con nombre editable.
     gen = c.catalog("Rest of World", 2016)
     assert gen["generic"] and gen["cups"][0]["id"] == "copa_nacional"
+    # «Rest of World» en FIFA 20: el país sale de la historia del club.
+    piraeus = c.catalog("Rest of World", 2019, country_of_club="greece")
+    assert not piraeus["generic"] and piraeus["cups"][0]["id"] == "copa_grecia"
 
 
 def test_limpieza_del_cierre() -> None:

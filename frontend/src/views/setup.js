@@ -2,7 +2,8 @@ import { loadClubsFromPlayersCsv } from "../utils/csv.js";
 import { getCachedClubs } from "../data-cache.js";
 import { saveCareer } from "../state.js";
 import { navigate } from "../router.js";
-import { escapeHtml, icon, nationalitiesToShow, positionTags, ratingBadge } from "../ui.js";
+import { escapeHtml, icon, positionTags, ratingBadge } from "../ui.js";
+import { renderClubBlocks } from "../ui/club-sheet.js";
 import { formatLoadError, mountCombobox, renderCombobox } from "../ui/combobox.js";
 import {
   fetchCareerSaveProfiles,
@@ -76,38 +77,7 @@ function renderSetupActions(config) {
 
 
 function renderRandomClubInfo(data) {
-  const { club, edition, league, best11Overall, nationalityCounts, topPlayers, prospects, seniors } = data;
-
-  const sortedNations = nationalitiesToShow(Object.entries(nationalityCounts), 8);
-  const moreNationsCount = Math.max(0, Object.keys(nationalityCounts).length - sortedNations.length);
-  const nationsHtml = sortedNations
-    .map(([nation, count]) => `<span class="pill pill-muted">${escapeHtml(nation)} (${count})</span>`)
-    .join(" ");
-  const moreNationsHtml = moreNationsCount ? `<span class="pill pill-muted">+${moreNationsCount} más</span>` : "";
-
-  const topPlayersHtml = topPlayers
-    .map(p => `
-      <li class="su-1">
-        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${positionTags(p.positions)}</small></span>
-        <span><span class="rating">${p.overall}</span> OVR</span>
-      </li>
-    `).join("");
-
-  const prospectsHtml = prospects.length ? prospects
-    .map(p => `
-      <li class="su-1">
-        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${positionTags(p.positions)} (Age ${p.age})</small></span>
-        <span><span class="rating">${p.overall}</span> OVR · ${ratingBadge(p.potential)} POT</span>
-      </li>
-    `).join("") : `<p class="status status-muted">No hay promesas sub-23.</p>`;
-
-  const seniorsHtml = seniors.length ? seniors
-    .map(p => `
-      <li class="su-1">
-        <span><strong>${escapeHtml(p.name)}</strong> <small class="su-2">${positionTags(p.positions)} (Age ${p.age})</small></span>
-        <span><span class="rating">${p.overall}</span> OVR</span>
-      </li>
-    `).join("") : `<p class="status status-muted">Sin veteranos.</p>`;
+  const { club, edition, league, best11Overall } = data;
 
   return `
     <div class="panel section-panel su-38">
@@ -122,43 +92,7 @@ function renderRandomClubInfo(data) {
         </div>
       </div>
 
-      <div class="su-8">
-        <h4 class="su-9">Nacionalidades</h4>
-        <div class="su-10">
-          ${nationsHtml}
-          ${moreNationsHtml}
-        </div>
-      </div>
-
-      <div class="su-11">
-        <div>
-          <h4 class="su-12">
-            ${icon("shield", "icon-inline")} Key Players (Top 3)
-          </h4>
-          <ul class="su-13">
-            ${topPlayersHtml}
-          </ul>
-        </div>
-      </div>
-
-      <div class="su-14">
-        <div>
-          <h4 class="su-12">
-            ${icon("target", "icon-inline")} Prospects (Under 23)
-          </h4>
-          <ul class="su-13">
-            ${prospectsHtml}
-          </ul>
-        </div>
-        <div>
-          <h4 class="su-12">
-            ${icon("users", "icon-inline")} Senior Leaders
-          </h4>
-          <ul class="su-13">
-            ${seniorsHtml}
-          </ul>
-        </div>
-      </div>
+      ${renderClubBlocks(data)}
 
       <div class="su-15">
         <button type="button" class="btn btn-ghost su-41" id="random-club-inspect-btn">
